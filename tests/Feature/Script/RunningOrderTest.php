@@ -22,7 +22,7 @@ function addScene(string $title, array $extra = [])
     ]);
 }
 
-function titles(): array
+function orderTitles(): array
 {
     return array_map(fn ($row) => $row['scene']['title'] ?? $row['music']['title'], RunningOrder::toArray(test()->production));
 }
@@ -41,13 +41,13 @@ test('scenes and music share one order that can be rearranged', function () {
     addScene('Koffie');
     $first = $this->production->runningOrder()->first()->id;
     $this->post(route('productions.music.store', $this->production), ['title' => 'Avond', 'after' => $first])->assertSessionHasNoErrors();
-    expect(titles())->toBe(['Het vertrek', 'Avond', 'Koffie']);
+    expect(orderTitles())->toBe(['Het vertrek', 'Avond', 'Koffie']);
 
     $ids = $this->production->runningOrder()->pluck('id');
     $this->put(route('productions.running-order.update', $this->production), [
         'items' => $ids->reverse()->values()->map(fn ($id) => ['id' => $id])->all(),
     ])->assertSessionHasNoErrors();
-    expect(titles())->toBe(['Koffie', 'Avond', 'Het vertrek']);
+    expect(orderTitles())->toBe(['Koffie', 'Avond', 'Het vertrek']);
 });
 
 test('parts move within their scene', function () {
@@ -74,14 +74,14 @@ test('an order from an old screen changes nothing', function () {
 
     $this->put($url, ['items' => [['id' => $two]]])->assertSessionHasErrors('items');
     $this->put($url, ['items' => [['id' => $two], ['id' => $two]]])->assertSessionHasErrors('items');
-    expect(titles())->toBe(['Een', 'Twee']);
+    expect(orderTitles())->toBe(['Een', 'Twee']);
 });
 
 test('a removed scene leaves the running order', function () {
     addScene('Een');
     $this->delete(route('productions.scenes.destroy', [$this->production, $this->production->scenes()->sole()]))->assertRedirect();
 
-    expect(titles())->toBe([])->and($this->production->runningOrder()->count())->toBe(0);
+    expect(orderTitles())->toBe([])->and($this->production->runningOrder()->count())->toBe(0);
 });
 
 test('an actor reads the running order but cannot change it', function () {

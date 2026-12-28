@@ -24,7 +24,7 @@ function text(string $text, array $extra = []): array
     ];
 }
 
-function place(array $block, ?array $after = null, ?array $before = null): array
+function placement(array $block, ?array $after = null, ?array $before = null): array
 {
     return ['uid' => $block['uid'], 'after' => $after['uid'] ?? null, 'before' => $before['uid'] ?? null];
 }
@@ -46,7 +46,7 @@ function script(): array
 test('new paragraphs are stored in order, with their spaces', function () {
     [$a, $b, $c] = [text('Een '), text(''), text(' Drie')];
 
-    sync($this->govert, ['upserts' => [$a, $b, $c], 'places' => [place($a), place($b, $a), place($c, $b)]])
+    sync($this->govert, ['upserts' => [$a, $b, $c], 'places' => [placement($a), placement($b, $a), placement($c, $b)]])
         ->assertOk()
         ->assertJsonPath('order', [$a['uid'], $b['uid'], $c['uid']])
         ->assertJsonPath('blocks.0.content.0.text', 'Een ');
@@ -56,7 +56,7 @@ test('new paragraphs are stored in order, with their spaces', function () {
 
 test('others receive only what changed', function () {
     [$a, $b] = [text('Een'), text('Twee')];
-    $version = sync($this->govert, ['upserts' => [$a, $b], 'places' => [place($a), place($b, $a)]])->json('version');
+    $version = sync($this->govert, ['upserts' => [$a, $b], 'places' => [placement($a), placement($b, $a)]])->json('version');
 
     sync($this->jolijn, ['since' => $version])->assertJsonCount(0, 'blocks')->assertJsonCount(2, 'order');
 
@@ -69,10 +69,10 @@ test('others receive only what changed', function () {
 
 test('a block keeps its id when it changes and moves', function () {
     [$a, $b, $c] = [text('Een'), text('Twee'), text('Drie')];
-    $version = sync($this->govert, ['upserts' => [$a, $b, $c], 'places' => [place($a), place($b, $a), place($c, $b)]])->json('version');
+    $version = sync($this->govert, ['upserts' => [$a, $b, $c], 'places' => [placement($a), placement($b, $a), placement($c, $b)]])->json('version');
     $id = $this->scene->blocks()->where('uid', $c['uid'])->value('id');
 
-    sync($this->govert, ['upserts' => [[...$c, 'base' => $version, 'type' => 'heading']], 'places' => [place($c, null, $a)]]);
+    sync($this->govert, ['upserts' => [[...$c, 'base' => $version, 'type' => 'heading']], 'places' => [placement($c, null, $a)]]);
 
     expect(script())->toBe(['Drie', 'Een', 'Twee'])
         ->and($this->scene->blocks()->first()->id)->toBe($id)
@@ -81,11 +81,11 @@ test('a block keeps its id when it changes and moves', function () {
 
 test('inserting in the same spot many times keeps the order', function () {
     [$first, $last] = [text('eerste'), text('laatste')];
-    sync($this->govert, ['upserts' => [$first, $last], 'places' => [place($first), place($last, $first)]]);
+    sync($this->govert, ['upserts' => [$first, $last], 'places' => [placement($first), placement($last, $first)]]);
 
     foreach (range(1, 15) as $number) {
         $new = text((string) $number);
-        sync($this->govert, ['upserts' => [$new], 'places' => [place($new, $first, $last)]])->assertOk();
+        sync($this->govert, ['upserts' => [$new], 'places' => [placement($new, $first, $last)]])->assertOk();
     }
 
     expect(script())->toBe(['eerste', ...array_map(strval(...), range(15, 1)), 'laatste']);
@@ -93,7 +93,7 @@ test('inserting in the same spot many times keeps the order', function () {
 
 test('the paragraph with the cursor is locked for others until it is left', function () {
     $a = text('Een');
-    $version = sync($this->govert, ['upserts' => [$a], 'places' => [place($a)], 'focus' => $a['uid']])->json('version');
+    $version = sync($this->govert, ['upserts' => [$a], 'places' => [placement($a)], 'focus' => $a['uid']])->json('version');
     $change = ['upserts' => [[...$a, 'base' => $version, 'content' => [['type' => 'text', 'text' => 'Anders']]]]];
 
     sync($this->jolijn, ['focus' => $a['uid']])->assertJsonPath("locks.{$a['uid']}", 'Govert');
@@ -108,7 +108,7 @@ test('the paragraph with the cursor is locked for others until it is left', func
 
 test('a lock ends after half a minute without a sign of life', function () {
     $a = text('Een');
-    sync($this->govert, ['upserts' => [$a], 'places' => [place($a)], 'focus' => $a['uid']]);
+    sync($this->govert, ['upserts' => [$a], 'places' => [placement($a)], 'focus' => $a['uid']]);
 
     $this->travel(20)->seconds();
     sync($this->govert, ['focus' => $a['uid']]);
@@ -122,7 +122,7 @@ test('a lock ends after half a minute without a sign of life', function () {
 
 test('a change on an old version is refused and returns the current text', function () {
     $a = text('Een');
-    $version = sync($this->govert, ['upserts' => [$a], 'places' => [place($a)]])->json('version');
+    $version = sync($this->govert, ['upserts' => [$a], 'places' => [placement($a)]])->json('version');
     $latest = sync($this->govert, ['upserts' => [[...$a, 'base' => $version, 'content' => [['type' => 'text', 'text' => 'Van Govert']]]]])->json('version');
 
     sync($this->jolijn, ['since' => $latest, 'upserts' => [[...$a, 'base' => $version, 'content' => [['type' => 'text', 'text' => 'Van Jolijn']]]]])
@@ -132,7 +132,7 @@ test('a change on an old version is refused and returns the current text', funct
 
 test('a change can be sent again after a lost answer', function () {
     $a = text('Een');
-    $save = ['upserts' => [$a], 'places' => [place($a)]];
+    $save = ['upserts' => [$a], 'places' => [placement($a)]];
     sync($this->govert, $save);
     sync($this->govert, $save)->assertJsonPath('refused', []);
 
@@ -144,11 +144,11 @@ test('a change can be sent again after a lost answer', function () {
 
 test('a paragraph someone else removed comes back when it was being written', function () {
     [$a, $b, $c] = [text('Een'), text('Twee'), text('Drie')];
-    $version = sync($this->govert, ['upserts' => [$a, $b, $c], 'places' => [place($a), place($b, $a), place($c, $b)]])->json('version');
+    $version = sync($this->govert, ['upserts' => [$a, $b, $c], 'places' => [placement($a), placement($b, $a), placement($c, $b)]])->json('version');
     sync($this->govert, ['deletes' => [['uid' => $a['uid'], 'base' => $version], ['uid' => $b['uid'], 'base' => $version]]]);
 
     $again = [...$b, 'base' => $version, 'content' => [['type' => 'text', 'text' => 'Twee, van Jolijn']]];
-    sync($this->jolijn, ['upserts' => [$again], 'places' => [place($b, $a, $c)]])->assertJsonPath('refused', []);
+    sync($this->jolijn, ['upserts' => [$again], 'places' => [placement($b, $a, $c)]])->assertJsonPath('refused', []);
 
     expect(script())->toBe(['Twee, van Jolijn', 'Drie']);
 });
@@ -180,7 +180,7 @@ test('unknown content is refused as a whole', function (mixed $content) {
 
 test('an actor reads along but does not write or lock', function () {
     $a = text('Een');
-    sync($this->govert, ['upserts' => [$a], 'places' => [place($a)]]);
+    sync($this->govert, ['upserts' => [$a], 'places' => [placement($a)]]);
     $actor = ProductionMember::factory()->for($this->production)->create();
 
     sync($actor)->assertOk()->assertJsonCount(1, 'blocks');
@@ -221,7 +221,7 @@ test('Cas becomes an alias of Cassander and his lines elsewhere follow', functio
 test('the text of a removed part stays, and open editors hear of it', function () {
     $part = $this->scene->parts()->create(['title' => 'Deel', 'position' => 0]);
     $a = text('Een', ['part_id' => $part->id]);
-    $version = sync($this->govert, ['upserts' => [$a], 'places' => [place($a)]])->assertJsonPath('blocks.0.part_id', $part->id)->json('version');
+    $version = sync($this->govert, ['upserts' => [$a], 'places' => [placement($a)]])->assertJsonPath('blocks.0.part_id', $part->id)->json('version');
 
     $this->delete(route('productions.parts.destroy', [$this->production, $this->scene, $part]))->assertRedirect();
 
@@ -250,7 +250,7 @@ test('an unknown speaker can become a new character', function () {
 
 test('a whole play fits in one save', function () {
     $blocks = array_map(fn (int $i) => text("Regel {$i}"), range(1, 2500));
-    $places = array_map(fn (int $i) => place($blocks[$i], $blocks[$i - 1] ?? null), array_keys($blocks));
+    $places = array_map(fn (int $i) => placement($blocks[$i], $blocks[$i - 1] ?? null), array_keys($blocks));
 
     $start = microtime(true);
     sync($this->govert, ['upserts' => $blocks, 'places' => $places])->assertOk();

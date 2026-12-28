@@ -45,7 +45,7 @@ function bothSay(): Block
     ]);
 }
 
-function castAs(string $character, ?string $generation = null): ProductionMember
+function castPlayer(string $character, ?string $generation = null): ProductionMember
 {
     return Casting::query()
         ->whereRelation('character', 'name', $character)
@@ -80,7 +80,7 @@ function finishScene()
 
 test('a line sounds as the player of the generation of the scene, else as the computer', function () {
     $line = spokenLine('Antoon');
-    $player = castAs('Antoon');
+    $player = castPlayer('Antoon');
     $clip = clip($line, $player);
 
     expect(heard($line)['recording'])->toMatchArray(['id' => $clip->id, 'by' => $player->display_name])
@@ -92,7 +92,7 @@ test('a line sounds as the player of the generation of the scene, else as the co
 
 test('a recording of the other generation is never used', function () {
     $line = spokenLine('Maria');
-    clip($line, castAs('Maria', 'B'));
+    clip($line, castPlayer('Maria', 'B'));
 
     expect(heard($line)['recording'])->toBeNull();
 
@@ -102,7 +102,7 @@ test('a recording of the other generation is never used', function () {
 
 test('only a good recording sounds, and the card says who has to record again', function (RecordingStatus $status, bool $isAwaited) {
     $line = spokenLine('Antoon');
-    $player = castAs('Antoon');
+    $player = castPlayer('Antoon');
     clip($line, $player, $status);
 
     expect(heard($line)['recording'])->toBeNull()
@@ -125,7 +125,7 @@ test('a part without a generation sounds as its only player', function () {
 
 test('with two generations on stage the generation of the line decides', function () {
     $line = bothSay();
-    $other = clip($line, castAs('Maria', 'B'));
+    $other = clip($line, castPlayer('Maria', 'B'));
 
     // Open: the computer says it, and both can practise it as their own.
     expect(heard($line))->toMatchArray(['recording' => null, 'is_mine' => true]);
