@@ -1193,5 +1193,11 @@
     "display.ideas": "Ideeën",
     "display.plan": "Scèneplan",
     "display.cast": "Personages",
-    "display.replies": ":count reacties"
+    "display.replies": ":count reacties",
+    "display.dark": "Donker",
+    "display.hide": "Verbergen",
+    "display.back": "Terug naar overzicht",
+    "display.which": "Scherm",
+    "display.fullscreen": "Volledig scherm",
+    "display.scenes": "Scènes"
 }

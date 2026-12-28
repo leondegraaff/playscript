@@ -85,7 +85,7 @@ test('a waiting screen keeps its code until that expires, and then has a new one
 test('whoever does not write links nothing', function (MemberRole $role, ?Department $department) {
     [$code] = waitingScreen();
     $member = ProductionMember::factory()->for($this->production)->role($role, $department)->create(['is_department_head' => $department !== null]);
-    $display = $this->production->displays()->create(['linked_by' => $this->writer->id, 'token_hash' => 'x', 'code' => 'AAAA', 'expires_at' => now()->addHour()]);
+    $display = $this->production->displays()->create(['linked_by' => $this->writer->id, 'token_hash' => hash('sha256', 'x'), 'code' => 'AAAA', 'expires_at' => now()->addHour()]);
     $this->actingAs($member->user);
 
     $this->get("/scherm/{$code}")->assertNotFound();
@@ -173,11 +173,11 @@ test('one address does not get codes without end', function () {
 
 test('screens that ended are cleared away', function () {
     $extra = ['linked_by' => $this->writer->id, 'code' => 'AAAA'];
-    $this->production->displays()->create([...$extra, 'token_hash' => 'old', 'expires_at' => now()->subMinute()]);
-    $this->production->displays()->create([...$extra, 'token_hash' => 'new', 'expires_at' => now()->addMinute()]);
+    $this->production->displays()->create([...$extra, 'token_hash' => hash('sha256', 'old'), 'expires_at' => now()->subMinute()]);
+    $this->production->displays()->create([...$extra, 'token_hash' => hash('sha256', 'new'), 'expires_at' => now()->addMinute()]);
     $this->artisan('model:prune', ['--model' => [Display::class]]);
 
-    expect(Display::query()->pluck('token_hash')->all())->toBe(['new']);
+    expect(Display::query()->pluck('token_hash')->all())->toBe([hash('sha256', 'new')]);
 });
 
 test('a code is a square of dark modules', function () {

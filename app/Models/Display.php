@@ -67,17 +67,86 @@ class Display extends Model
     /**
      * Another view starts at its first page. How many there are, the screen
      * tells as soon as it knows.
+     *
+     * @param  array{view?: string, page?: int|string, focus_id?: int|string|null, is_dark?: bool, is_hidden?: bool}  $choice
      */
-    public function show(DisplayView $view): void
+    public function choose(array $choice): void
     {
+        $view = DisplayView::from($choice['view'] ?? $this->view->value);
+
         if ($view !== $this->view) {
-            $this->fill(['view' => $view, 'page' => 0, 'page_count' => 1]);
+            $this->fill(['view' => $view, 'page' => 0, 'page_count' => 1, 'focus_id' => null, 'focus_page' => 0]);
+        }
+
+        if (array_key_exists('focus_id', $choice)) {
+            $this->focusOn($choice['focus_id'] === null ? null : (int) $choice['focus_id']);
+        }
+
+        if (isset($choice['page'])) {
+            $this->turnTo((int) $choice['page']);
+        }
+
+        if (isset($choice['is_dark'])) {
+            $this->is_dark = (bool) $choice['is_dark'];
+        }
+
+        if (isset($choice['is_hidden'])) {
+            $this->fill(['hidden_at' => $choice['is_hidden'] ? $this->hidden_at ?? now() : null]);
+        }
+
+        $this->save();
+    }
+
+    /**
+     * What the screen measured. It may be about something that is not on it
+     * any more, because the remote was faster.
+     */
+    public function measured(DisplayView $view, ?int $focusId, int $pageCount): void
+    {
+        if ($view === $this->view && $focusId === $this->focus_id) {
+            $this->page_count = $pageCount;
+            $this->turnTo($focusId === null ? $this->page : $this->focus_page);
+            $this->save();
         }
     }
 
-    public function turnTo(int $page): void
+    /**
+     * One idea or scene fills the screen. The pages below it stay where they
+     * are.
+     */
+    private function focusOn(?int $id): void
     {
-        $this->page = max(0, min($page, $this->page_count - 1));
+        if ($id !== $this->focus_id) {
+            $this->fill(['focus_id' => $id, 'focus_page' => 0, 'page_count' => 1]);
+        }
+    }
+
+    private function turnTo(int $page): void
+    {
+        $this->setAttribute($this->focus_id === null ? 'page' : 'focus_page', max(0, min($page, $this->page_count - 1)));
+    }
+
+    /**
+     * Whether there is something with this number in the view.
+     */
+    public function has(int $id): bool
+    {
+        return match ($this->view) {
+            DisplayView::Ideas => $this->production->ideas()->whereNull('parked_at')->whereKey($id)->exists(),
+            DisplayView::Plan => $this->production->planScenes()->whereKey($id)->exists(),
+            DisplayView::Cast => false,
+        };
+    }
+
+    /**
+     * What was removed or put aside leaves the spotlight.
+     */
+    public function dropLostFocus(): void
+    {
+        if ($this->focus_id !== null && ! $this->has($this->focus_id)) {
+            $this->focusOn(null);
+            $this->save();
+        }
     }
 
     /**

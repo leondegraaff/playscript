@@ -39,10 +39,12 @@ class DisplayScreenController extends Controller
             ]);
         }
 
+        $display->dropLostFocus();
+
         return Inertia::render('display/show', [
             'display' => $this->state($display),
             // The state is asked for more often than what is on the pages.
-            'content' => fn () => $this->content($display),
+            'content' => fn () => $display->hidden_at === null ? $this->content($display) : null,
         ]);
     }
 
@@ -54,14 +56,33 @@ class DisplayScreenController extends Controller
         $display = DisplayPairing::current($request) ?? abort(404);
         $data = $request->validate([
             'view' => ['required', Rule::enum(DisplayView::class)],
+            'focus_id' => ['present', 'nullable', 'integer'],
             'page_count' => ['required', 'integer', 'min:1', 'max:10000'],
         ]);
 
-        // The remote may have changed it in the meantime.
-        if ($display->view === DisplayView::from($data['view'])) {
-            $display->page_count = (int) $data['page_count'];
-            $display->turnTo($display->page);
-            $display->save();
+        $display->measured(
+            DisplayView::from($data['view']),
+            isset($data['focus_id']) ? (int) $data['focus_id'] : null,
+            (int) $data['page_count'],
+        );
+
+        return to_route('display.show');
+    }
+
+    /**
+     * With the keys of a laptop. What was hidden from a phone only comes back
+     * from a phone.
+     */
+    public function choose(Request $request): RedirectResponse
+    {
+        $display = DisplayPairing::current($request) ?? abort(404);
+        $data = $request->validate([
+            'view' => ['sometimes', Rule::enum(DisplayView::class)],
+            'page' => ['sometimes', 'integer', 'min:0'],
+        ]);
+
+        if ($display->hidden_at === null) {
+            $display->choose($data);
         }
 
         return to_route('display.show');
@@ -70,6 +91,7 @@ class DisplayScreenController extends Controller
     public function photo(Request $request, int $idea): StreamedResponse
     {
         $display = DisplayPairing::current($request) ?? abort(404);
+        abort_if($display->hidden_at !== null, 404);
         $response = Photos::response($display->production->ideas()->whereNull('parked_at')->findOrFail($idea)->photo_path);
         $response->headers->set('Cache-Control', 'no-store, private');
 
@@ -92,9 +114,15 @@ class DisplayScreenController extends Controller
      */
     private function state(Display $display): array
     {
+        $isHidden = $display->hidden_at !== null;
+
         return [
-            'title' => $display->production->title ?? $display->production->name,
-            ...$display->only('page', 'page_count'),
+            'title' => $isHidden ? null : $display->production->title ?? $display->production->name,
+            // To tell the screens in one room apart.
+            'code' => ! $isHidden && $display->production->displays()->count() > 1 ? $display->code : null,
+            'is_hidden' => $isHidden,
+            ...$display->only('page_count', 'focus_id', 'is_dark'),
+            'page' => $display->focus_id === null ? $display->page : $display->focus_page,
             'view' => $display->view->value,
         ];
     }

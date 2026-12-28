@@ -73,6 +73,7 @@ Route::middleware('throttle:30,1')->group(function () {
 Route::prefix('scherm')->name('display.')->middleware('cache.headers:no_store')->group(function () {
     Route::get('/', [DisplayScreenController::class, 'show'])->name('show');
     Route::patch('/', [DisplayScreenController::class, 'update'])->name('update');
+    Route::put('/', [DisplayScreenController::class, 'choose'])->name('choose');
     Route::get('ideas/{idea}/photo', [DisplayScreenController::class, 'photo'])->whereNumber('idea')->name('photo');
 });
 

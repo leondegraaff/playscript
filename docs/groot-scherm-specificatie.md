@@ -45,7 +45,7 @@ Op een laptop is koppelen niet nodig. 'Toon in dit venster' opent het scherm in 
 
 ### Waar het staat
 
-Bij Ideeën en Scèneplan komt een knop 'Groot scherm'. Die opent de afstandsbediening als er een scherm is gekoppeld. Is dat er niet, dan staan er het veld voor de code en 'Toon in dit venster'.
+Bij Ideeën en Scèneplan staat een knop 'Groot scherm'. Die opent de afstandsbediening als er een scherm is gekoppeld. Is dat er niet, dan staan er het veld voor de code en 'Toon in dit venster'.
 
 ## Op het scherm
 
@@ -63,7 +63,7 @@ Verder geldt:
 
 - 'Niet nu' komt nooit op het scherm.
 - Een lege stapel staat er wel, zodat de groep ziet dat hij er is.
-- Een kaartje met veel tekst wordt op het bord na acht regels afgekapt. Uitgelicht is het helemaal te lezen.
+- Een kaartje met veel tekst wordt op het bord na acht regels afgekapt. Op een scènekaart geldt dat na vier regels van de kern, of drie als er muziek onder staat. Uitgelicht is het helemaal te lezen.
 - Bij het scèneplan staat bovenaan de verwachte duur van het stuk. Een muzieknummer staat als regel onder de scène waar het na komt.
 - Een nieuw kaartje heeft vijf seconden een groene rand. Het scherm bladert er niet uit zichzelf naartoe.
 - Het scherm valt niet in slaap zolang het gekoppeld is, als de browser dat toestaat.
@@ -78,10 +78,10 @@ Voor een laptop zonder telefoon in de buurt werken de pijltjestoetsen om te blad
 - **Weergave** kiezen: Ideeën, Scèneplan of Personages.
 - **Bladeren**, als er meer dan één blad is.
 - **Nieuw idee** typen, met een knop voor een foto. Dit is hetzelfde veld als op het bord.
-- **Uitlichten**: tik op een kaart in de lijst en hij staat schermvullend in beeld. Bij een idee staan de foto en de reacties erbij. Bij een scène staan er de kern, plek, personages en duur. Nog een keer tikken, of 'Terug naar overzicht', brengt het blad terug.
+- **Uitlichten**: tik op een kaart in de lijst en hij staat schermvullend in beeld. Bij een idee staan de foto en de reacties erbij. Bij een scène staan er de kern, plek, personages en duur. Past het niet op één blad, dan blader je erdoorheen. Nog een keer tikken, of 'Terug naar overzicht', brengt het blad terug.
 - **Donker** of licht, los van de instelling van de telefoon.
 - **Verbergen**: het scherm wordt zwart tot iemand het weer aanzet.
-- **Stoppen**: de koppeling vervalt en het scherm toont weer een QR-code.
+- **Stoppen**: staat onderaan, bij de naam van het scherm. De koppeling vervalt en het scherm toont weer een QR-code.
 
 Elke schrijver, de regie en de beheerder kunnen het scherm bedienen. Doen twee mensen dat tegelijk, dan geldt de laatste. Ieders telefoon laat zien wat er op het scherm staat.
 
@@ -125,11 +125,12 @@ Eén nieuwe tabel. Bestaande tabellen veranderen niet.
 
 | Tabel | Kolommen |
 | --- | --- |
-| `displays` | `production_id`, `linked_by` (lid), `token_hash` (uniek), `code`, `view` (`ideas`, `plan`, `cast`), `page`, `page_count`, `focus_type` (`idea`, `scene`, nullable), `focus_id` (nullable), `is_dark`, `hidden_at` (nullable), `expires_at` |
+| `displays` | `production_id`, `linked_by` (lid), `token_hash` (uniek), `code`, `view` (`ideas`, `plan`, `cast`), `page`, `focus_id` (nullable), `focus_page`, `page_count`, `is_dark`, `hidden_at` (nullable), `expires_at` |
 
 - Verdwijnt de productie of het lid, dan verdwijnt de koppeling mee.
 - Een scherm dat nog wacht, staat niet in de database. De code staat tien minuten in de cache, net als een inloglink. Zo laat een bezoek aan `/scherm` geen rijen achter.
 - De code blijft na het koppelen bewaard als naam van het scherm. Als sleutel telt hij dan niet meer.
+- `focus_id` is een idee of een scène, afhankelijk van de weergave. `focus_page` telt apart, zodat het overzicht na het uitlichten op hetzelfde blad staat.
 - `page_count` meldt het scherm zelf, want alleen daar is te meten wat er op een blad past.
 - Verlopen koppelingen worden dagelijks opgeruimd. Tot die tijd werken ze ook niet meer.
 
@@ -176,17 +177,17 @@ Een laptop, mini-pc of een ander kastje met een gewone, actuele browser aan de h
 
 - [ ] Scannen, bevestigen en het bord in beeld lukt zonder iets te typen, als je op de telefoon bent ingelogd.
 - [ ] Hetzelfde lukt met de code, vanuit de app op het beginscherm van een iPhone.
-- [ ] Een verlopen code koppelt niets, en het scherm toont dan al een nieuwe.
-- [ ] Een speler en een afdelingshoofd kunnen geen scherm koppelen of bedienen, ook niet met een directe URL.
-- [ ] Een idee van een andere telefoon staat binnen acht seconden in beeld, met een groene rand.
-- [ ] Wisselen en bladeren op de telefoon is binnen drie seconden op het scherm te zien.
-- [ ] Een kaartje in 'Niet nu' komt niet op het scherm en niet in het antwoord van de server.
-- [ ] Na Verbergen bevat het antwoord van de server geen inhoud, en geeft het adres van een foto 'niet gevonden'.
-- [ ] Verliest degene die koppelde zijn schrijfrecht, dan toont het scherm binnen drie seconden weer een QR-code.
-- [ ] Met de sleutel van het scherm is geen enkele andere pagina van de productie te openen.
-- [ ] Twee schermen tonen tegelijk iets anders.
-- [ ] Geen kaart valt buiten het blad, ook niet met een idee van vijfduizend tekens of een lange titel.
-- [ ] De afstandsbediening werkt met het toetsenbord en op een scherm van 375 pixels breed, in licht en donker.
+- [x] Een verlopen code koppelt niets, en het scherm toont dan al een nieuwe.
+- [x] Een speler en een afdelingshoofd kunnen geen scherm koppelen of bedienen, ook niet met een directe URL.
+- [x] Een idee van een andere telefoon staat binnen acht seconden in beeld, met een groene rand.
+- [x] Wisselen en bladeren op de telefoon is binnen drie seconden op het scherm te zien.
+- [x] Een kaartje in 'Niet nu' komt niet op het scherm en niet in het antwoord van de server.
+- [x] Na Verbergen bevat het antwoord van de server geen inhoud, en geeft het adres van een foto 'niet gevonden'.
+- [x] Verliest degene die koppelde zijn schrijfrecht, dan toont het scherm binnen drie seconden weer een QR-code.
+- [x] Met de sleutel van het scherm is geen enkele andere pagina van de productie te openen.
+- [x] Twee schermen tonen tegelijk iets anders.
+- [x] Geen kaart valt buiten het blad, ook niet met een idee van vijfduizend tekens of een lange titel.
+- [x] De afstandsbediening werkt met het toetsenbord en op een scherm van 375 pixels breed, in licht en donker.
 - [ ] De letters zijn achter in de zaal te lezen.
 
 ## Open vragen

@@ -75,7 +75,7 @@ class IdeaBoard
      *
      * @return list<array<string, mixed>>
      */
-    private static function scenes(Production $production): array
+    public static function scenes(Production $production): array
     {
         $scenes = $production->planScenes()->get(['id', 'number', 'title'])->keyBy('id');
 

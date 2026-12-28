@@ -118,6 +118,10 @@ Alleen voor wie schrijft, zie `docs/fase-5-specificatie.md`.
 | `idea_replies` | `idea_id`, `production_member_id` nullable, `author`, `body` | `author` bewaart de naam als het lid weg is |
 | `idea_uses` | `idea_id`, `usable_type`, `usable_id`, `made_as` nullable | Wat er van een idee werd, of de scène waar het aan hangt. Verdwijnt met het ding of met het idee. |
 
+### `displays`
+
+Een groot scherm dat nu het bord en het plan van een productie toont. De kolommen en regels staan in `docs/groot-scherm-specificatie.md`. Een rij leeft hoogstens twaalf uur en verdwijnt met het lid dat koppelde.
+
 ### `scene_parts`
 
 | Kolom | Type | Toelichting |

@@ -49,7 +49,7 @@ test('the screen shows the board without what was put aside', function () {
 });
 
 test('the remote chooses the view and the page', function () {
-    $this->patch('/scherm', ['view' => 'ideas', 'page_count' => 3])->assertRedirect('/scherm');
+    $this->patch('/scherm', ['view' => 'ideas', 'focus_id' => null, 'page_count' => 3])->assertRedirect('/scherm');
     remote(['page' => 1])->assertSessionHasNoErrors();
     expect($this->display->refresh()->page)->toBe(1);
 
@@ -69,13 +69,13 @@ test('the remote chooses the view and the page', function () {
 
 test('a number of pages for the view before is not counted', function () {
     remote(['view' => 'plan']);
-    $this->patch('/scherm', ['view' => 'ideas', 'page_count' => 5]);
+    $this->patch('/scherm', ['view' => 'ideas', 'focus_id' => null, 'page_count' => 5]);
     expect($this->display->refresh()->page_count)->toBe(1);
 });
 
 test('with fewer pages the screen goes to the last one', function () {
     $this->display->update(['page' => 4, 'page_count' => 5]);
-    $this->patch('/scherm', ['view' => 'ideas', 'page_count' => 2]);
+    $this->patch('/scherm', ['view' => 'ideas', 'focus_id' => null, 'page_count' => 2]);
     expect($this->display->refresh()->page)->toBe(1);
 });
 
@@ -108,7 +108,7 @@ test('a photo is there for the screen only, and only when it is on the board', f
 });
 
 test('a screen without a link reports nothing', function () {
-    $this->withCookie(DisplayPairing::COOKIE, 'wrong')->patch('/scherm', ['view' => 'ideas', 'page_count' => 5])->assertNotFound();
+    $this->withCookie(DisplayPairing::COOKIE, 'wrong')->patch('/scherm', ['view' => 'ideas', 'focus_id' => null, 'page_count' => 5])->assertNotFound();
 });
 
 test('the screen shows the plan in the order of the evening', function (string $view) {
@@ -130,3 +130,97 @@ test('the screen shows the plan in the order of the evening', function (string $
         ->where('content.duration.seconds', 540)
         ->where('content.characters', [['id' => $hanna->id, 'name' => 'Hanna']]));
 })->with(['plan', 'cast']);
+
+test('an idea fills the screen, and after that the board is where it was', function () {
+    $idea = ideaBy($this->writer, 'Een storm');
+    $this->display->update(['page' => 2, 'page_count' => 3]);
+
+    remote(['focus_id' => $idea->id])->assertSessionHasNoErrors();
+    $this->get('/scherm')->assertInertia(fn (AssertableInertia $page) => $page->where('display.focus_id', $idea->id)->where('display.page', 0));
+
+    // Pages of the idea itself, and one report that is too late.
+    $this->patch('/scherm', ['view' => 'ideas', 'focus_id' => null, 'page_count' => 1]);
+    $this->patch('/scherm', ['view' => 'ideas', 'focus_id' => $idea->id, 'page_count' => 2]);
+    remote(['page' => 1]);
+    expect($this->display->refresh())->page->toBe(2)->focus_page->toBe(1);
+
+    remote(['focus_id' => null]);
+    expect($this->display->refresh())->page->toBe(2)->focus_id->toBeNull();
+});
+
+test('only what is in the view can be in the spotlight', function () {
+    $idea = ideaBy($this->writer, 'Weg', ['parked_at' => now()]);
+    $scene = plannedScene($this->production);
+    $other = ideaBy(ProductionMember::factory()->role(MemberRole::Writer)->create(), 'Van een ander');
+
+    remote(['focus_id' => $idea->id])->assertNotFound();
+    remote(['focus_id' => $other->id])->assertNotFound();
+    remote(['view' => 'plan']);
+    remote(['focus_id' => $scene->id])->assertSessionHasNoErrors();
+    expect($this->display->refresh()->focus_id)->toBe($scene->id);
+    remote(['view' => 'cast']);
+    expect($this->display->refresh()->focus_id)->toBeNull();
+    remote(['focus_id' => $scene->id])->assertNotFound();
+});
+
+test('what is removed or put aside leaves the spotlight', function (Closure $lose) {
+    $idea = ideaBy($this->writer, 'Een storm');
+    remote(['focus_id' => $idea->id]);
+    $lose($idea);
+
+    $this->get('/scherm')->assertInertia(fn (AssertableInertia $page) => $page->where('display.focus_id', null));
+})->with([
+    'removed' => [fn ($idea) => $idea->delete()],
+    'put aside' => [fn ($idea) => $idea->update(['parked_at' => now()])],
+]);
+
+test('a hidden screen gets nothing of the plan, and cannot show itself', function () {
+    $this->production->update(['title' => 'GeheimStuk']);
+    $idea = ideaBy($this->writer, 'GeheimIdee', ['photo_path' => UploadedFile::fake()->image('x.jpg')->store('x')]);
+    $this->get("/scherm/ideas/{$idea->id}/photo")->assertOk();
+    remote(['is_hidden' => true]);
+
+    foreach (['ideas', 'plan', 'cast'] as $view) {
+        $this->display->refresh()->update(['view' => $view]);
+        $this->get('/scherm')->assertDontSee('GeheimIdee')->assertDontSee('GeheimStuk')
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('display.is_hidden', true)->where('content', null));
+    }
+
+    $this->get("/scherm/ideas/{$idea->id}/photo")->assertNotFound();
+    $this->put('/scherm', ['view' => 'ideas', 'is_hidden' => false]);
+    expect($this->display->refresh())->hidden_at->not->toBeNull()->view->value->toBe('cast');
+
+    remote(['is_hidden' => false, 'view' => 'ideas']);
+    $this->get('/scherm')->assertSee('GeheimIdee');
+});
+
+test('light and dark come from the remote', function () {
+    remote(['is_dark' => true]);
+    $this->get('/scherm')->assertSee('data-theme="light"', false)->assertInertia(fn (AssertableInertia $page) => $page->where('display.is_dark', true));
+    remote(['page' => 0]);
+    expect($this->display->refresh()->is_dark)->toBeTrue();
+});
+
+test('the keys of a laptop choose a view and a page', function () {
+    $this->display->update(['page_count' => 2]);
+    $this->put('/scherm', ['page' => 1])->assertRedirect('/scherm');
+    expect($this->display->refresh()->page)->toBe(1);
+    $this->put('/scherm', ['view' => 'plan']);
+    expect($this->display->refresh())->view->value->toBe('plan')->page->toBe(0);
+    $this->withCookie(DisplayPairing::COOKIE, 'wrong')->put('/scherm', ['page' => 1])->assertNotFound();
+});
+
+test('two screens show different things, and then have their code on them', function () {
+    $this->get('/scherm')->assertInertia(fn (AssertableInertia $page) => $page->where('display.code', null));
+    $second = $this->production->displays()->create([
+        'linked_by' => $this->writer->id, 'token_hash' => hash('sha256', 'second'), 'code' => 'PQRT', 'expires_at' => now()->addHour(),
+    ]);
+    $this->actingAs($this->writer->user)->patch(route('productions.displays.update', [$this->production, $second]), ['view' => 'plan']);
+
+    $this->get('/scherm')->assertInertia(fn (AssertableInertia $page) => $page->where('display.code', 'K7M4')->where('display.view', 'ideas'));
+    $this->withCookie(DisplayPairing::COOKIE, 'second')->get('/scherm')
+        ->assertInertia(fn (AssertableInertia $page) => $page->where('display.code', 'PQRT')->where('display.view', 'plan'));
+    $this->get(route('productions.displays.index', $this->production))->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('displays', fn ($displays) => collect($displays)->pluck('code')->all() === ['PQRT', 'K7M4'])
+        ->has('board.ideas')->has('scenes'));
+});

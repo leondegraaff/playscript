@@ -9,23 +9,36 @@ import { t } from '@/lib/i18n';
 import { planVisit } from '@/lib/visits';
 import { show as screen } from '@/routes/display';
 import { here, store } from '@/routes/productions/displays';
-import type { LinkedDisplay } from '@/types';
+import type { DisplayIdeas, IdeaScene, LinkedDisplay } from '@/types';
 
 /** How soon this phone knows what another one did. */
 const POLL_MS = 3000;
+/** And what there is to put in the spotlight. */
+const BOARD_MS = 10_000;
 
 /** The remote of the large screen, or the way to get one. */
-export default function Displays({ displays }: { displays: LinkedDisplay[] }) {
+export default function Displays({
+    displays,
+    board,
+    scenes,
+}: {
+    /** The one that was linked last comes first. */
+    displays: LinkedDisplay[];
+    board: DisplayIdeas;
+    scenes: IdeaScene[];
+}) {
     const production = usePage().props.currentProduction;
     const [isLinking, setIsLinking] = useState(false);
+    const [chosen, setChosen] = useState<number | null>(null);
     usePoll(POLL_MS, { only: ['displays'] });
+    usePoll(BOARD_MS, { only: ['board', 'scenes'] });
 
     if (!production) {
         return null;
     }
 
     const { slug, closed_on: closed } = production;
-    const [display] = displays;
+    const display = displays.find(({ id }) => id === chosen) ?? displays[0];
 
     return (
         <>
@@ -35,18 +48,41 @@ export default function Displays({ displays }: { displays: LinkedDisplay[] }) {
                 title={t('display.title')}
                 subtitle={production.title ?? production.name}
             />
+            {displays.length > 1 && (
+                <div
+                    role="group"
+                    aria-label={t('display.which')}
+                    className="flex flex-wrap gap-2"
+                >
+                    {displays.map(({ id, code }) => (
+                        <Button
+                            key={id}
+                            variant={id === display.id ? 'chosen' : 'outline'}
+                            aria-pressed={id === display.id}
+                            onClick={() => setChosen(id)}
+                        >
+                            {code}
+                        </Button>
+                    ))}
+                </div>
+            )}
             {display && (
                 <Remote
                     key={display.id}
                     production={slug}
                     display={display}
                     canAdd={!closed}
+                    board={board}
+                    scenes={scenes}
                 />
             )}
             {(!display || isLinking) && (
                 <LinkForm
                     production={slug}
-                    onLinked={() => setIsLinking(false)}
+                    onLinked={() => {
+                        setIsLinking(false);
+                        setChosen(null);
+                    }}
                 />
             )}
             {display && !isLinking && (

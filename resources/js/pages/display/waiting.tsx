@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
 import Brand from '@/components/brand';
+import FullscreenButton from '@/components/display/fullscreen-button';
 import Stage from '@/components/display/stage';
 import { useScreenPoll } from '@/hooks/use-screen-poll';
 import { t } from '@/lib/i18n';
@@ -37,6 +38,7 @@ export default function Waiting({
             >
                 <path d={qr.path} fill="var(--print-ink)" />
             </svg>
+            <FullscreenButton />
         </Stage>
     );
 }

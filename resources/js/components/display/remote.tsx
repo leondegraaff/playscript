@@ -6,10 +6,24 @@ import IdeaEntry from '@/components/idea-entry';
 import { Button } from '@/components/ui/button';
 import { useIdeaQueue } from '@/hooks/use-idea-queue';
 import { t } from '@/lib/i18n';
+import { shortUrl } from '@/lib/ideas';
 import { cn } from '@/lib/utils';
 import { planVisit } from '@/lib/visits';
 import { destroy, update } from '@/routes/productions/displays';
-import type { DisplayView, LinkedDisplay } from '@/types';
+import type {
+    DisplayIdeas,
+    DisplayView,
+    IdeaScene,
+    LinkedDisplay,
+} from '@/types';
+
+type Choice = {
+    view?: DisplayView;
+    page?: number;
+    focus_id?: number | null;
+    is_dark?: boolean;
+    is_hidden?: boolean;
+};
 
 const views: DisplayView[] = ['ideas', 'plan', 'cast'];
 
@@ -18,17 +32,21 @@ export default function Remote({
     production,
     display,
     canAdd,
+    board,
+    scenes,
 }: {
     production: string;
     display: LinkedDisplay;
     canAdd: boolean;
+    board: DisplayIdeas;
+    scenes: IdeaScene[];
 }) {
-    const { view, page, page_count: pages } = display;
+    const { view, page, page_count: pages, focus_id: focusId } = display;
     const [text, setText] = useState('');
     const { add } = useIdeaQueue(production, (refused) =>
         setText((now) => [refused, now].filter(Boolean).join('\n')),
     );
-    const change = (data: { view?: DisplayView; page?: number }) =>
+    const change = (data: Choice) =>
         router.patch(update({ production, display: display.id }), data, {
             ...planVisit,
             only: ['displays'],
@@ -82,9 +100,56 @@ export default function Remote({
                     </Turn>
                 </div>
             )}
+            {focusId !== null && (
+                <Button
+                    variant="outline"
+                    onClick={() => change({ focus_id: null })}
+                >
+                    {t('display.back')}
+                </Button>
+            )}
+            <div className="grid grid-cols-2 gap-3">
+                <Toggle
+                    isOn={display.is_dark}
+                    onChange={(isDark) => change({ is_dark: isDark })}
+                >
+                    {t('display.dark')}
+                </Toggle>
+                <Toggle
+                    isOn={display.is_hidden}
+                    onChange={(isHidden) => change({ is_hidden: isHidden })}
+                >
+                    {t('display.hide')}
+                </Toggle>
+            </div>
             {view === 'ideas' && canAdd && (
                 <IdeaEntry text={text} onChange={setText} onAdd={add} />
             )}
+            {pickable(view, board, scenes).map(({ name, items }) => (
+                <section key={name} className="flex flex-col gap-2">
+                    <h2 className="text-small font-semibold">{name}</h2>
+                    {items.map(({ id, label }) => (
+                        <button
+                            key={id}
+                            type="button"
+                            aria-pressed={focusId === id}
+                            onClick={() =>
+                                change({ focus_id: focusId === id ? null : id })
+                            }
+                            className={cn(
+                                'min-h-11 rounded-lg border px-3 py-2 text-left md:rounded-md',
+                                focusId === id
+                                    ? 'bg-slate font-semibold text-on-slate'
+                                    : 'bg-surface hover:bg-soft',
+                            )}
+                        >
+                            <span className="line-clamp-2 [overflow-wrap:anywhere]">
+                                {label}
+                            </span>
+                        </button>
+                    ))}
+                </section>
+            ))}
             <div className="flex items-center justify-between gap-3 border-t-1 border-soft pt-4">
                 <p className="min-w-0 text-small text-muted">
                     <span className="font-semibold text-ink">
@@ -108,6 +173,59 @@ export default function Remote({
                 </Button>
             </div>
         </section>
+    );
+}
+
+/** What can be in the spotlight, as it is on the screen. */
+function pickable(
+    view: DisplayView,
+    { stacks, ideas }: DisplayIdeas,
+    scenes: IdeaScene[],
+): { name: string; items: { id: number; label: string }[] }[] {
+    const piles = {
+        ideas: [{ id: null, name: t('ideas.fresh') }, ...stacks].map(
+            (stack) => ({
+                name: stack.name,
+                items: ideas
+                    .filter(({ stack_id }) => stack_id === stack.id)
+                    .map(({ id, text, url }) => ({
+                        id,
+                        label: text ?? (url ? shortUrl(url) : t('ideas.photo')),
+                    })),
+            }),
+        ),
+        plan: [
+            {
+                name: t('display.scenes'),
+                items: scenes.map(({ id, number, title }) => ({
+                    id,
+                    label: [number, title].filter(Boolean).join(' '),
+                })),
+            },
+        ],
+        cast: [],
+    };
+
+    return piles[view].filter(({ items }) => items.length > 0);
+}
+
+function Toggle({
+    isOn,
+    onChange,
+    children,
+}: {
+    isOn: boolean;
+    onChange: (isOn: boolean) => void;
+    children: ReactNode;
+}) {
+    return (
+        <Button
+            variant={isOn ? 'chosen' : 'outline'}
+            aria-pressed={isOn}
+            onClick={() => onChange(!isOn)}
+        >
+            {children}
+        </Button>
     );
 }
 

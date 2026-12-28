@@ -1,3 +1,5 @@
+import type { DisplayContent, DisplayState } from '@/types';
+
 /** A pile on a large screen, or as much of it as fits in one column. */
 export type Column<T> = {
     key: string;
@@ -48,6 +50,14 @@ export function fillColumns<T>(
     });
 }
 
+/** In the spotlight few words are large, and many still readable. */
+export const spotlightSize = (text: string): string =>
+    text.length < 160
+        ? 'text-[68px] leading-[1.25]'
+        : text.length < 420
+          ? 'text-[50px] leading-[1.3]'
+          : 'text-[36px] leading-[1.4]';
+
 /** At least one page, also when it is empty. */
 export function inPages<T>(items: T[], size: number): T[][] {
     const pages: T[][] = [];
@@ -57,4 +67,24 @@ export function inPages<T>(items: T[], size: number): T[][] {
     }
 
     return pages;
+}
+
+/**
+ * Whether what came in is what the remote asks for. The state is there first,
+ * and an idea can be in the spotlight sooner than it is on the board.
+ */
+export function isReady(
+    { view, focus_id: focusId, is_hidden: isHidden }: DisplayState,
+    content: DisplayContent | null,
+): boolean {
+    if (isHidden || content?.view !== view) {
+        return false;
+    }
+
+    return (
+        focusId === null ||
+        (content.view === 'ideas'
+            ? content.ideas.some(({ id }) => id === focusId)
+            : content.rows.some(({ scene }) => scene?.id === focusId))
+    );
 }

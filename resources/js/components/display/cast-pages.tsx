@@ -84,7 +84,10 @@ export default function CastPages({
                     </thead>
                     <tbody>
                         {people.map(({ id, name }) => (
-                            <tr key={id} className="h-[68px] border-t-2 border-soft">
+                            <tr
+                                key={id}
+                                className="h-[68px] border-t-2 border-soft"
+                            >
                                 <th
                                     scope="row"
                                     className="truncate pr-3 pl-7 text-left text-[32px] font-semibold"

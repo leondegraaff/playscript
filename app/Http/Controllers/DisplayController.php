@@ -7,6 +7,7 @@ use App\Models\Display;
 use App\Models\Production;
 use App\Models\ProductionMember;
 use App\Support\DisplayPairing;
+use App\Support\IdeaBoard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -23,6 +24,9 @@ class DisplayController extends Controller
     {
         return Inertia::render('productions/displays', [
             'displays' => $this->displays($production),
+            // To put in the spotlight.
+            'board' => fn () => IdeaBoard::forScreen($production),
+            'scenes' => fn () => IdeaBoard::scenes($production),
         ]);
     }
 
@@ -56,17 +60,13 @@ class DisplayController extends Controller
         $data = $request->validate([
             'view' => ['sometimes', Rule::enum(DisplayView::class)],
             'page' => ['sometimes', 'integer', 'min:0'],
+            'focus_id' => ['sometimes', 'nullable', 'integer'],
+            'is_dark' => ['sometimes', 'boolean'],
+            'is_hidden' => ['sometimes', 'boolean'],
         ]);
+        abort_if(isset($data['focus_id']) && ! $display->has((int) $data['focus_id']), 404);
 
-        if (isset($data['view'])) {
-            $display->show(DisplayView::from($data['view']));
-        }
-
-        if (isset($data['page'])) {
-            $display->turnTo((int) $data['page']);
-        }
-
-        $display->save();
+        $display->choose($data);
 
         return back();
     }
@@ -89,7 +89,9 @@ class DisplayController extends Controller
             ->each(fn (Display $display) => $display->setRelation('production', $production))
             ->filter(fn (Display $display) => $display->isAllowed())
             ->map(fn (Display $display) => [
-                ...$display->only('id', 'code', 'page', 'page_count'),
+                ...$display->only('id', 'code', 'page_count', 'focus_id', 'is_dark'),
+                'page' => $display->focus_id === null ? $display->page : $display->focus_page,
+                'is_hidden' => $display->hidden_at !== null,
                 'view' => $display->view->value,
                 'linked_by' => $display->linker->display_name,
                 'linked_at' => $display->created_at->timezone((string) config('app.local_timezone'))->format('H:i'),
