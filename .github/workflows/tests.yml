@@ -35,4 +35,7 @@ jobs:
         run: composer setup
 
       - name: Run CI Checks
+        env:
+          # Ubuntu blocks the sandbox of Chrome on a runner.
+          CHROMIUM_SANDBOX: 'false'
         run: composer ci:check
