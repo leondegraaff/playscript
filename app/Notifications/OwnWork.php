@@ -35,7 +35,7 @@ abstract class OwnWork extends Notice
         $production = $this->member->production;
         $work = DepartmentWork::of($production)
             ->filter(fn (Workable&Model $work) => in_array(WorkLink::key($work), $this->keys, true)
-                && $work->isOwnedBy($this->member)
+                && $work->isFor($this->member)
                 && $work->statusGroup() !== StatusGroup::Done
                 && ! $work->isOrphaned())
             ->sortBy(fn (Workable&Model $work) => $work->getAttribute('due_date') ?? '9999')

@@ -3,26 +3,26 @@ import { Link2, Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import ConfirmDialog from '@/components/confirm-dialog';
 import CustomRoles from '@/components/custom-roles';
-import JoinLinkCard from '@/components/join-link';
 import MemberDialog from '@/components/member-dialog';
+import MembersTabs from '@/components/members-tabs';
 import PageHeader from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { t } from '@/lib/i18n';
 import { roleLabel } from '@/lib/members';
 import { destroy } from '@/routes/productions/members';
-import type { CustomRole, Job, JoinLink, Member } from '@/types';
+import type { CustomRole, Job, Member } from '@/types';
 
 export default function Members({
     members,
     customRoles,
-    joinLink,
+    applications,
     jobs,
 }: {
     members: Member[];
     customRoles: CustomRole[];
-    joinLink: JoinLink | null;
-    /** What the link can offer. */
+    /** How many wait. */
+    applications: number;
     jobs: Job[];
 }) {
     const production = usePage().props.currentProduction;
@@ -43,13 +43,7 @@ export default function Members({
                 </MemberDialog>
             </PageHeader>
 
-            {(!production.closed_on || joinLink) && (
-                <JoinLinkCard
-                    production={production}
-                    link={joinLink}
-                    jobs={jobs}
-                />
-            )}
+            <MembersTabs production={production.slug} waiting={applications} />
 
             <ul className="divide-y-1 divide-soft rounded-lg border bg-surface">
                 {members.map((member) => (
@@ -58,6 +52,7 @@ export default function Members({
                         production={production.slug}
                         member={member}
                         customRoles={customRoles}
+                        jobs={jobs}
                     />
                 ))}
             </ul>
@@ -82,14 +77,24 @@ function MemberRow({
     production,
     member,
     customRoles,
+    jobs,
 }: {
     production: string;
     member: Member;
     customRoles: CustomRole[];
+    jobs: Job[];
 }) {
     const [, copy] = useClipboard();
     const name = member.display_name;
     const inviteUrl = member.invite_url;
+    const has = [
+        ...member.does,
+        ...member.departments.map((department) => `department:${department}`),
+        ...member.custom.map(({ id }) => `custom:${id}`),
+    ];
+    const more = jobs.filter(
+        ({ key }) => member.asked.includes(key) && !has.includes(key),
+    );
 
     const remove = () =>
         router.delete(destroy({ production, member: member.id }), {
@@ -119,6 +124,13 @@ function MemberRow({
                                       custom: [],
                                   }),
                               })}
+                    </p>
+                )}
+                {more.length > 0 && (
+                    <p className="text-small text-muted">
+                        {t('members.also_wants', {
+                            jobs: more.map(({ label }) => label).join(', '),
+                        })}
                     </p>
                 )}
             </div>

@@ -13,6 +13,7 @@ import { script } from '@/routes/productions';
 import { open as openScript } from '@/routes/productions/script';
 import { destroy, store } from '@/routes/productions/closure';
 import { index as departmentsIndex } from '@/routes/productions/departments';
+import { index as applicationsIndex } from '@/routes/productions/applications';
 import { index as membersIndex } from '@/routes/productions/members';
 import { show as showScene } from '@/routes/productions/scenes';
 import type { Department, SceneRef, SceneStatus } from '@/types';
@@ -155,7 +156,7 @@ export default function Dashboard({
         bars: { department: Department; done: number; total: number }[];
         attention: number;
     };
-    members: { total: number; invited: number } | null;
+    members: { total: number; invited: number; applied: number } | null;
 }) {
     const production = usePage().props.currentProduction;
 
@@ -281,6 +282,15 @@ export default function Dashboard({
                         <TextLink href={membersIndex(slug)}>
                             {t('dashboard.open_members')}
                         </TextLink>
+                        {members.applied > 0 && (
+                            <TextLink href={applicationsIndex(slug)}>
+                                {members.applied === 1
+                                    ? t('dashboard.applied_one')
+                                    : t('dashboard.applied_many', {
+                                          count: members.applied,
+                                      })}
+                            </TextLink>
+                        )}
                     </Card>
                 )}
             </div>

@@ -191,6 +191,17 @@ export type Job = { key: string; label: string };
 
 export type PartSize = 'large' | 'small' | 'any';
 
+/** Someone who asked to take part. */
+export type Applicant = {
+    id: number;
+    name: string;
+    email: string;
+    /** The keys of what was chosen. */
+    choices: string[];
+    part_size: PartSize | null;
+    note: string | null;
+};
+
 /** The one link for the whole group. */
 export type JoinLink = {
     url: string;
@@ -206,6 +217,8 @@ export type Member = Does & {
     email: string | null;
     has_account: boolean;
     invite_url: string | null;
+    /** What was asked for before, by key. */
+    asked: string[];
 };
 
 export type CharacterKind = 'lead' | 'supporting' | 'group';

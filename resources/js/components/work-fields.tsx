@@ -39,6 +39,7 @@ export default function WorkFields({
     members,
     hasCosts,
     hasOwner = true,
+    onOwner,
     errors,
 }: {
     kind: WorkKind;
@@ -47,6 +48,7 @@ export default function WorkFields({
     hasCosts: boolean;
     /** Off when it can only be for oneself. */
     hasOwner?: boolean;
+    onOwner?: (id: number | null) => void;
     errors: Record<string, string>;
 }) {
     return (
@@ -79,6 +81,9 @@ export default function WorkFields({
                             id="owner_member_id"
                             name="owner_member_id"
                             defaultValue={work?.owner_member_id ?? ''}
+                            onChange={({ target }) =>
+                                onOwner?.(Number(target.value) || null)
+                            }
                         >
                             <option value="">{t('work.nobody')}</option>
                             {members.map(({ id, display_name }) => (

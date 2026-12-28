@@ -10,8 +10,10 @@ use App\Policies\WorkPolicy;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * Work that is nowhere else. What comes from the script has its own table and
@@ -30,12 +32,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonInterface|null $done_at
  * @property-read Production $production
  * @property-read ProductionMember|null $owner
+ * @property-read Collection<int, ProductionMember> $helpers
  */
 #[Fillable(['department', 'title', 'status', 'owner_member_id', 'due_date', 'cost_cents', 'note', 'created_by'])]
 #[UsePolicy(WorkPolicy::class)]
 class Task extends Model implements Workable
 {
-    use IsWork;
+    use IsWork {
+        toWork as private toWorkOfAll;
+    }
 
     /**
      * @var array<string, string>
@@ -63,6 +68,53 @@ class Task extends Model implements Workable
     public function production(): BelongsTo
     {
         return $this->belongsTo(Production::class);
+    }
+
+    /**
+     * They do it together with the owner, who arranges it.
+     *
+     * @return BelongsToMany<ProductionMember, $this>
+     */
+    public function helpers(): BelongsToMany
+    {
+        return $this->belongsToMany(ProductionMember::class, 'task_helpers')->orderBy('display_name');
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function helperIds(): array
+    {
+        return array_values($this->helpers->modelKeys());
+    }
+
+    /**
+     * @param  list<int>  $ids
+     */
+    public function setHelpers(array $ids): void
+    {
+        // Whoever owns it does not help as well.
+        $changes = $this->helpers()->sync(array_diff($ids, [$this->owner_member_id]));
+        $this->load('helpers');
+        WorkAssignment::query()
+            ->where(['work_type' => $this->getMorphClass(), 'work_id' => $this->id])
+            ->whereIn('production_member_id', $changes['detached'])
+            ->where('production_member_id', '!=', $this->owner_member_id ?? 0)
+            ->delete();
+        $this->helpers->only($changes['attached'])->each($this->tellOf(...));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toWork(ProductionMember $member): array
+    {
+        return [
+            ...$this->toWorkOfAll($member),
+            'helpers' => $this->helpers->map(fn (ProductionMember $helper) => $helper->only('id', 'display_name'))->values()->all(),
+            'can_manage' => $member->canManageWork($this->department),
+            'is_helper' => in_array($member->id, $this->helperIds(), true),
+        ];
     }
 
     public function department(): ?Department

@@ -35,6 +35,8 @@ return [
         'work_due' => '{1} Je deadline|[2,*] Je deadlines',
         'work_due_on' => 'Klaar op :date',
         'work_late' => 'Te laat: klaar op :date',
+        'admitted' => 'Je doet mee',
+        'to_production' => 'Open de productie',
         'to_task' => 'Bekijk taak',
         'to_my_tasks' => 'Bekijk mijn taken',
         'lines' => '{1} 1 regel|[2,*] :count regels',

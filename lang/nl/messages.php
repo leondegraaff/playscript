@@ -18,6 +18,7 @@ return [
     'no_help_needed' => 'Niemand nodig',
     'mark_in_use' => 'Iemand werkt nu in deze alinea.',
     'scenes' => 'Scène :numbers',
+    'admitted' => '{0} Er is niemand toegelaten.|{1} :name doet mee.|[2,*] :count mensen doen mee.',
     'application_withdrawn' => 'Je aanmelding is ingetrokken.',
     'custom_role_in_use' => ':name is nog in gebruik.',
     'already_member' => 'Je bent al lid van deze productie.',

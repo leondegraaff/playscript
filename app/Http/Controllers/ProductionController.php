@@ -115,6 +115,7 @@ class ProductionController extends Controller
             'members' => $canManageMembers ? [
                 'total' => $production->members()->count(),
                 'invited' => $production->members()->whereNotNull('invite_token')->count(),
+                'applied' => $production->applications()->where('status', ApplicationStatus::Open)->count(),
             ] : null,
         ]);
     }

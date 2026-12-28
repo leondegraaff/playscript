@@ -35,11 +35,24 @@ export type WorkCard = Work & {
     department: Department | null;
     /** 'Scène 1 en 4' */
     scenes: string | null;
+    /** Of a loose task: who do it together with the owner. */
+    helpers?: WorkOwner[];
+    is_helper?: boolean;
+    /** Also who helps, and not only the work itself. */
+    can_manage?: boolean;
     /** Where it opens; the pages with tasks open those themselves. */
     url: string;
 };
 
 export type WorkOwner = { id: number; display_name: string };
+
+/** Someone who can help, with what makes them likely. */
+export type HelperOption = WorkOwner & {
+    departments: Department[];
+    /** Asked for once. */
+    wanted: Department[];
+    custom: number[];
+};
 
 export type Prop = Work & {
     name: string;

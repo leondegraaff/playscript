@@ -1,6 +1,6 @@
 # PlayScript: aanmelden en rolverdeling
 
-28 december 2026 · Leon · akkoord. Stap 1 en 2 zijn gebouwd.
+28 december 2026 · Leon · akkoord. Stap 1 tot en met 3 zijn gebouwd.
 
 ## Samenvatting
 
@@ -36,7 +36,7 @@ Elke stap werkt ook los. Een productie die haar mensen al heeft, begint bij stap
 
 ## De groepslink
 
-De link staat bij Mensen. De regie kiest tot en met welke dag hij werkt en welke functies erop staan. De link is te kopiëren, te delen met de deelknop van het apparaat en te tonen als QR-code. Vernieuwen maakt de oude link onbruikbaar. Uitzetten kan altijd.
+De link staat bij Mensen, op de tab Aanmeldingen. De regie kiest tot en met welke dag hij werkt en welke functies erop staan. De link is te kopiëren, te delen met de deelknop van het apparaat en te tonen als QR-code. Vernieuwen maakt de oude link onbruikbaar. Uitzetten kan altijd.
 
 De persoonlijke uitnodiging blijft bestaan. Die is voor wie de regie zelf al heeft ingedeeld.
 
@@ -59,14 +59,16 @@ Mensen krijgt twee tabs: Leden en Aanmeldingen. Bij elke aanmelding staan de naa
 
 - **Toelaten.** De keuzes van de persoon staan aangevinkt. De regie haalt weg wat niet nodig is of voegt iets toe. Daarna is diegene lid.
 - **Meer tegelijk.** De regie vinkt mensen aan en deelt ze samen in voor een of meer functies.
-- **Koppelen.** Staat iemand al zonder account in de ledenlijst, dan koppelt de regie de aanmelding daaraan. Rollen en taken blijven dan staan.
+- **Koppelen.** Staat iemand al zonder account in de ledenlijst, dan koppelt de regie de aanmelding daaraan. Rollen, taken en functies blijven dan staan; de aangevinkte functies komen erbij.
 - **Afwijzen.** De aanmelding verdwijnt uit de lijst. De persoon krijgt geen automatisch bericht; dat vertelt de regie liever zelf.
 
 Wie is toegelaten, krijgt één bericht met de functies erin. Wat iemand wilde, blijft bij het lid staan. Zoekt de regie in maart nog hulp voor het decor, dan is te zien wie dat had aangevinkt.
 
 ### Kiezen voor een klus
 
-Op het takenbord heeft een losse taak nu één eigenaar. Daar komen helpers bij. Bij het kiezen staan eerst de mensen die zijn ingedeeld voor die afdeling, dan wie dat had aangevinkt, dan de rest. De eigenaar regelt het, de helpers zien de taak in hun eigen lijst.
+Op het takenbord heeft een losse taak nu één eigenaar. Daar komen helpers bij. Bij het kiezen staan eerst de mensen die zijn ingedeeld voor die afdeling, dan wie dat had aangevinkt, dan de rest. Wie iets had aangevinkt, ziet alleen de regie; een afdelingshoofd krijgt die mensen bij de rest. Met een knop per eigen functie voegt de regie een hele groep toe.
+
+De eigenaar regelt het, de helpers zien de taak in hun eigen lijst. Een helper krijgt één keer bericht. De herinnering aan de deadline en de kosten blijven bij de eigenaar.
 
 ## Meer functies per persoon
 
@@ -153,7 +155,7 @@ Regel 12 geldt ook hier: 'geen reactie' is geen 'kan', en ook geen 'kan weinig'.
 | `join_links` (gebouwd) | `production_id` (uniek), `token` (uniek), `until`, `options` (json) |
 | `applications` (gebouwd) | `production_id`, `user_id`, `part_size` (`large`, `small`, `any`, nullable), `note`, `status` (`open`, `admitted`, `declined`, `withdrawn`), `production_member_id` (nullable), `decided_at` |
 | `application_choices` (gebouwd) | `application_id`, `role`, `department` (nullable), `custom_role_id` (nullable) |
-| `task_helpers` (nieuw) | `task_id`, `production_member_id` |
+| `task_helpers` (gebouwd) | `task_id`, `production_member_id` |
 | `casting_drafts` (nieuw) | `production_id`, `character_id`, `generation_id` (nullable), `production_member_id` (nullable) |
 | `availability_rounds` | Erbij: `is_for_casting` |
 

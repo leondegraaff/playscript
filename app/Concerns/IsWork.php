@@ -25,14 +25,18 @@ trait IsWork
             }
 
             $key = ['work_type' => $work->getMorphClass(), 'work_id' => $work->id];
-            WorkAssignment::query()->where($key)->delete();
-            $owner = $work->owner()->first();
-
-            if ($owner?->user_id !== null && Auth::check() && $owner->user_id !== Auth::id()) {
-                $row = WorkAssignment::query()->create(['production_member_id' => $owner->id, ...$key]);
-                SendAssignments::dispatch($owner, $row->id);
-            }
+            WorkAssignment::query()->where($key)->whereNotIn('production_member_id', $work->helperIds())->delete();
+            $work->tellOf($work->owner()->first());
         });
+    }
+
+    /** That there is something to do, once and not to who gave it. */
+    protected function tellOf(?ProductionMember $member): void
+    {
+        if ($member?->user_id !== null && Auth::check() && $member->user_id !== Auth::id()) {
+            $row = WorkAssignment::query()->create(['production_member_id' => $member->id, 'work_type' => $this->getMorphClass(), 'work_id' => $this->id]);
+            SendAssignments::dispatch($member, $row->id);
+        }
     }
 
     /**
@@ -59,6 +63,21 @@ trait IsWork
     public function isOwnedBy(ProductionMember $member): bool
     {
         return $this->owner_member_id === $member->id;
+    }
+
+    public function isFor(ProductionMember $member): bool
+    {
+        return $this->isOwnedBy($member) || in_array($member->id, $this->helperIds(), true);
+    }
+
+    /**
+     * Only a loose task has them; see App\Models\Task.
+     *
+     * @return list<int>
+     */
+    public function helperIds(): array
+    {
+        return [];
     }
 
     public function costCents(): int

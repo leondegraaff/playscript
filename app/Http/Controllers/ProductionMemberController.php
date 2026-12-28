@@ -3,13 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Actions\SyncAttendees;
+use App\Enums\ApplicationStatus;
 use App\Http\Requests\Productions\MemberRequest;
 use App\Models\Production;
 use App\Models\ProductionMember;
 use App\Notifications\ProductionInvitation;
 use App\Support\Job;
 use App\Support\LookFiles;
-use App\Support\QrCode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -21,20 +21,12 @@ class ProductionMemberController extends Controller
 {
     public function index(Production $production): Response
     {
-        $link = $production->joinLink;
-
         return Inertia::render('productions/members', [
             'customRoles' => $production->customRoles()->get(['id', 'name']),
             'jobs' => Job::toList(Job::options($production)),
-            'joinLink' => $link === null ? null : [
-                'url' => $link->url(),
-                'until' => $link->until,
-                'is_open' => $link->isOpen(),
-                'options' => array_keys($link->jobs()),
-                'qr' => QrCode::of($link->url()),
-            ],
+            'applications' => $production->applications()->where('status', ApplicationStatus::Open)->count(),
             'members' => $production->members()
-                ->with('user')
+                ->with(['user', 'application.choices'])
                 ->orderBy('display_name')
                 ->get()
                 ->map(fn (ProductionMember $member) => [
@@ -44,6 +36,7 @@ class ProductionMemberController extends Controller
                     'email' => $member->user?->email,
                     'has_account' => $member->user_id !== null,
                     'invite_url' => $member->inviteUrl(),
+                    'asked' => $member->application?->keys() ?? [],
                 ]),
         ]);
     }

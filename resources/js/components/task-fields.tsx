@@ -1,10 +1,17 @@
 import { usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import Field from '@/components/field';
+import HelperPicker from '@/components/helper-picker';
 import { Input, Select } from '@/components/ui/input';
 import WorkFields from '@/components/work-fields';
 import { t } from '@/lib/i18n';
-import type { Department, WorkCard, WorkOwner } from '@/types';
+import type {
+    CustomRole,
+    Department,
+    HelperOption,
+    WorkCard,
+    WorkOwner,
+} from '@/types';
 
 /**
  * A loose task. Whoever has no department to manage adds only what they do
@@ -13,10 +20,15 @@ import type { Department, WorkCard, WorkOwner } from '@/types';
 export default function TaskFields({
     task,
     members,
+    helperOptions,
+    customRoles,
     errors,
 }: {
     task?: WorkCard;
     members: WorkOwner[];
+    /** None for whoever cannot choose. */
+    helperOptions: HelperOption[];
+    customRoles: CustomRole[];
     errors: Record<string, string>;
 }) {
     const { can, member } = usePage().props.currentProduction!;
@@ -24,6 +36,7 @@ export default function TaskFields({
     const [department, setDepartment] = useState<Department | ''>(
         task ? (task.department ?? '') : (own ?? ''),
     );
+    const [owner, setOwner] = useState(task?.owner_member_id ?? null);
     const isManager = department ? can.manage.includes(department) : can.plan;
     const seesCosts = department
         ? can.see_costs.includes(department)
@@ -75,8 +88,19 @@ export default function TaskFields({
                     seesCosts || task?.is_mine === true || (!task && !isManager)
                 }
                 hasOwner={task !== undefined || isManager}
+                onOwner={setOwner}
                 errors={errors}
             />
+            {isManager && helperOptions.length > 0 && (
+                <HelperPicker
+                    options={helperOptions}
+                    customRoles={customRoles}
+                    department={department || null}
+                    owner={owner}
+                    helpers={task?.helpers?.map(({ id }) => id) ?? []}
+                    error={errors.helpers}
+                />
+            )}
         </>
     );
 }

@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -413,6 +414,16 @@ class ProductionMember extends Model
     public function canSeeCostOf(Workable $work): bool
     {
         return $this->canSeeCosts($work->department()) || $work->isOwnedBy($this);
+    }
+
+    /**
+     * What someone asked for before they were let in.
+     *
+     * @return HasOne<Application, $this>
+     */
+    public function application(): HasOne
+    {
+        return $this->hasOne(Application::class);
     }
 
     public function renewCalendar(): void

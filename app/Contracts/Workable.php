@@ -32,6 +32,14 @@ interface Workable
 
     public function isOwnedBy(ProductionMember $member): bool;
 
+    /** On someone's own list: the owner, and whoever helps. */
+    public function isFor(ProductionMember $member): bool;
+
+    /**
+     * @return list<int> the ids of the members
+     */
+    public function helperIds(): array;
+
     public function costCents(): int;
 
     /**

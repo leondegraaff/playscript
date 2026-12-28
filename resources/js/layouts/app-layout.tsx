@@ -149,6 +149,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 label: t('nav.members'),
                 href: members(slug),
                 isExtra: true,
+                hasPagesBelow: true,
             });
         }
     }

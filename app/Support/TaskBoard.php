@@ -38,7 +38,7 @@ class TaskBoard
     public function columns(?Department $department, bool $isMine, ?string $only = null): array
     {
         $chosen = $this->work->filter(fn (Workable $work) => ($department === null || $work->department() === $department)
-            && (! $isMine || $work->isOwnedBy($this->member))
+            && (! $isMine || $work->isFor($this->member))
             && match ($only) {
                 'late' => $work->isLate(),
                 'unowned' => $this->isUnowned($work),
@@ -73,7 +73,7 @@ class TaskBoard
     public function mine(): array
     {
         [$done, $open] = $this->work
-            ->filter(fn (Workable $work) => $work->isOwnedBy($this->member))
+            ->filter(fn (Workable $work) => $work->isFor($this->member))
             ->partition(fn (Workable $work) => $work->statusGroup() === StatusGroup::Done);
 
         return ['open' => $this->cards($open, StatusGroup::Todo), 'done' => $this->cards($done, StatusGroup::Done)];

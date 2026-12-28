@@ -6,6 +6,8 @@ use App\Enums\Department;
 use App\Enums\MemberRole;
 use App\Models\CustomRole;
 use App\Models\Production;
+use App\Models\ProductionMember;
+use App\Models\RoleAssignment;
 
 /**
  * One thing to do in a production, wherever someone chooses from them.
@@ -64,6 +66,21 @@ readonly class Job
         }
 
         return $options;
+    }
+
+    /**
+     * What someone does, as they asked for it, with 'Regie' for who does that.
+     *
+     * @return list<string>
+     */
+    public static function labelsOf(ProductionMember $member): array
+    {
+        return array_values($member->roleAssignments->map(fn (RoleAssignment $does) => match (true) {
+            $does->customRole !== null => $does->customRole->name,
+            $does->department !== null && $does->is_head => (string) __('join.head', ['department' => __("print.department.{$does->department->value}")]),
+            $does->department !== null => (string) __("print.department.{$does->department->value}"),
+            default => (string) __("join.role.{$does->role->value}"),
+        })->all());
     }
 
     /**

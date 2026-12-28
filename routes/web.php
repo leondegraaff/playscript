@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\AudioController;
 use App\Http\Controllers\Auth\LoginLinkController;
 use App\Http\Controllers\CastingController;
@@ -381,6 +382,9 @@ Route::middleware('auth')->group(function () {
                 Route::delete('members/{member}', [ProductionMemberController::class, 'destroy'])->name('members.destroy');
                 Route::post('members/{member}/invite', [ProductionMemberController::class, 'renewInvite'])->name('members.renew-invite');
 
+                Route::get('members/applications', [ApplicationController::class, 'index'])->name('applications.index');
+                Route::post('members/applications/admit', [ApplicationController::class, 'admit'])->name('applications.admit');
+                Route::post('members/applications/{application}/decline', [ApplicationController::class, 'decline'])->name('applications.decline');
                 Route::put('join-link', [JoinLinkController::class, 'update'])->name('join-link.update');
                 Route::post('join-link/renew', [JoinLinkController::class, 'renew'])->name('join-link.renew');
                 Route::delete('join-link', [JoinLinkController::class, 'destroy'])->name('join-link.destroy');

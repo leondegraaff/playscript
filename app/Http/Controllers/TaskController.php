@@ -5,15 +5,19 @@ namespace App\Http\Controllers;
 use App\Enums\Department;
 use App\Enums\TaskStatus;
 use App\Models\Comment;
+use App\Models\CustomRole;
 use App\Models\Production;
 use App\Models\ProductionMember;
 use App\Models\Scene;
 use App\Models\Task;
 use App\Support\DepartmentCosts;
+use App\Support\HelperOptions;
 use App\Support\TaskBoard;
 use App\Support\WorkFields;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -44,6 +48,7 @@ class TaskController extends Controller
             // Also when the board does not show it.
             'linked' => $linked === null ? null : $board->card($linked),
             'members' => $production->memberOptions(),
+            ...$this->toHelp($production, $member),
         ]);
     }
 
@@ -54,6 +59,7 @@ class TaskController extends Controller
         return Inertia::render('productions/tasks', [
             ...(new TaskBoard($production, $member))->mine(),
             'members' => $production->memberOptions(),
+            ...$this->toHelp($production, $member),
         ]);
     }
 
@@ -64,14 +70,21 @@ class TaskController extends Controller
     {
         $member = $this->member($request, $production);
         $data = $this->validated($request, $member, null);
-        $production->tasks()->create([...$data, 'created_by' => $member->id]);
+        DB::transaction(function () use ($request, $production, $member, $data): void {
+            $task = $production->tasks()->create([...Arr::except($data, 'helpers'), 'created_by' => $member->id]);
+            $this->saveHelpers($request, $task, $data);
+        });
 
         return back();
     }
 
     public function update(Request $request, Production $production, Task $task): RedirectResponse
     {
-        $task->update($this->validated($request, $this->member($request, $production), $task));
+        $data = $this->validated($request, $this->member($request, $production), $task);
+        DB::transaction(function () use ($request, $task, $data): void {
+            $task->update(Arr::except($data, 'helpers'));
+            $this->saveHelpers($request, $task, $data);
+        });
 
         return back();
     }
@@ -116,6 +129,33 @@ class TaskController extends Controller
         return back();
     }
 
+    /**
+     * Who to choose from, for whoever may.
+     *
+     * @return array{helperOptions: list<array<string, mixed>>, customRoles: Collection<int, CustomRole>}
+     */
+    private function toHelp(Production $production, ProductionMember $member): array
+    {
+        $isManager = collect([null, ...Department::cases()])->contains($member->canManageWork(...));
+
+        return [
+            'helperOptions' => $isManager ? HelperOptions::for($production, $member) : [],
+            'customRoles' => $isManager ? $production->customRoles()->get(['id', 'name']) : new Collection,
+        ];
+    }
+
+    /**
+     * The form sends an empty one along, so that it can take the last away.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function saveHelpers(Request $request, Task $task, array $data): void
+    {
+        if ($request->has('helpers') || $task->wasChanged('owner_member_id')) {
+            $task->setHelpers(array_map(intval(...), array_values(array_filter($data['helpers'] ?? $task->helperIds()))));
+        }
+    }
+
     private function member(Request $request, Production $production): ProductionMember
     {
         return $production->memberFor($request->user()) ?? abort(404);
@@ -144,6 +184,8 @@ class TaskController extends Controller
             ...$request->validate([
                 ...WorkFields::rules($member, $department, TaskStatus::class, $isOwn || $request->integer('owner_member_id') === $member->id),
                 'acquire' => ['prohibited'],
+                'helpers' => $isManager ? ['array'] : ['prohibited'],
+                'helpers.*' => ['nullable', 'integer', Rule::exists('production_members', 'id')->where('production_id', $member->production_id)],
                 'title' => [$task === null ? 'required' : 'sometimes', 'string', 'max:100'],
                 'department' => ['nullable', Rule::enum(Department::class)],
             ]),

@@ -14,17 +14,22 @@ import { cn } from '@/lib/utils';
 import { euro } from '@/lib/work';
 import { store } from '@/routes/productions/tasks';
 import { update as updateStatus } from '@/routes/productions/work';
-import type { WorkCard, WorkOwner } from '@/types';
+import type { CustomRole, HelperOption, WorkCard, WorkOwner } from '@/types';
 
 /** Everything someone does, whatever department it is for. */
 export default function MyTasks({
     open: todo,
     done,
     members,
+    helperOptions,
+    customRoles,
 }: {
     open: WorkCard[];
     done: WorkCard[];
     members: WorkOwner[];
+    /** None for whoever cannot choose. */
+    helperOptions: HelperOption[];
+    customRoles: CustomRole[];
 }) {
     const production = usePage().props.currentProduction;
     const { opened, open, close } = useOpened(
@@ -44,36 +49,46 @@ export default function MyTasks({
                     key={`${card.type}:${card.id}`}
                     className="flex items-center gap-1 rounded-lg border bg-surface py-1.5 pr-4 pl-2"
                 >
-                    <button
-                        type="button"
-                        role="checkbox"
-                        aria-checked={card.group === 'done'}
-                        aria-label={t('tasks.is_done', { name: card.title })}
-                        onClick={() =>
-                            router.put(
-                                updateStatus({
-                                    production: slug,
-                                    type: card.type,
-                                    id: card.id,
-                                }),
-                                {
-                                    group:
-                                        card.group === 'done' ? 'todo' : 'done',
-                                },
-                                {
-                                    preserveScroll: true,
-                                    preserveState: true,
-                                    onError: () =>
-                                        toast.error(
-                                            t('common.something_went_wrong'),
-                                        ),
-                                },
-                            )
-                        }
-                        className="flex size-11 shrink-0 items-center justify-center rounded-sm -outline-offset-2"
-                    >
-                        <CheckMark isChecked={card.group === 'done'} />
-                    </button>
+                    {!card.can_progress ? (
+                        <span className="flex size-11 shrink-0" />
+                    ) : (
+                        <button
+                            type="button"
+                            role="checkbox"
+                            aria-checked={card.group === 'done'}
+                            aria-label={t('tasks.is_done', {
+                                name: card.title,
+                            })}
+                            onClick={() =>
+                                router.put(
+                                    updateStatus({
+                                        production: slug,
+                                        type: card.type,
+                                        id: card.id,
+                                    }),
+                                    {
+                                        group:
+                                            card.group === 'done'
+                                                ? 'todo'
+                                                : 'done',
+                                    },
+                                    {
+                                        preserveScroll: true,
+                                        preserveState: true,
+                                        onError: () =>
+                                            toast.error(
+                                                t(
+                                                    'common.something_went_wrong',
+                                                ),
+                                            ),
+                                    },
+                                )
+                            }
+                            className="flex size-11 shrink-0 items-center justify-center rounded-sm -outline-offset-2"
+                        >
+                            <CheckMark isChecked={card.group === 'done'} />
+                        </button>
+                    )}
                     <div className="min-w-0 flex-1">
                         <Title card={card} onOpen={() => open(card.id)} />
                         {card.group !== 'done' && (
@@ -83,6 +98,15 @@ export default function MyTasks({
                                         ? t(`department.${card.department}`)
                                         : t('tasks.general')}
                                 </Pill>
+                                {card.is_helper && (
+                                    <span className="text-small text-muted">
+                                        {card.owner
+                                            ? t('tasks.with', {
+                                                  name: card.owner,
+                                              })
+                                            : t('tasks.helping')}
+                                    </span>
+                                )}
                                 <WorkDue work={card} />
                                 {card.cost_cents ? (
                                     <strong className="text-small">
@@ -136,7 +160,12 @@ export default function MyTasks({
                     }
                     form={store.form(slug)}
                     fields={(errors) => (
-                        <TaskFields members={members} errors={errors} />
+                        <TaskFields
+                            members={members}
+                            helperOptions={helperOptions}
+                            customRoles={customRoles}
+                            errors={errors}
+                        />
                     )}
                 />
             </div>
@@ -146,6 +175,8 @@ export default function MyTasks({
                     production={slug}
                     task={opened}
                     members={members}
+                    helperOptions={helperOptions}
+                    customRoles={customRoles}
                     onClose={close}
                 />
             )}

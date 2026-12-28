@@ -22,7 +22,14 @@ import { cn } from '@/lib/utils';
 import { euro } from '@/lib/work';
 import * as taskRoutes from '@/routes/productions/tasks';
 import { update as updateStatus } from '@/routes/productions/work';
-import type { Department, WorkCard, WorkGroup, WorkOwner } from '@/types';
+import type {
+    CustomRole,
+    Department,
+    HelperOption,
+    WorkCard,
+    WorkGroup,
+    WorkOwner,
+} from '@/types';
 
 const groups: WorkGroup[] = ['todo', 'doing', 'done'];
 
@@ -38,6 +45,8 @@ export default function Tasks({
     filter,
     linked,
     members,
+    helperOptions,
+    customRoles,
 }: {
     /** Of what is done only the last ones; the total counts all. */
     columns: Columns;
@@ -55,6 +64,9 @@ export default function Tasks({
     /** The task that a link opens, on the board or not. */
     linked: WorkCard | null;
     members: WorkOwner[];
+    /** None for whoever cannot choose. */
+    helperOptions: HelperOption[];
+    customRoles: CustomRole[];
 }) {
     const production = usePage().props.currentProduction;
     const [dragged, setDragged] = useState<WorkCard | null>(null);
@@ -139,7 +151,12 @@ export default function Tasks({
                     trigger={<Button>{t('tasks.new')}</Button>}
                     form={taskRoutes.store.form(slug)}
                     fields={(errors) => (
-                        <TaskFields members={members} errors={errors} />
+                        <TaskFields
+                            members={members}
+                            helperOptions={helperOptions}
+                            customRoles={customRoles}
+                            errors={errors}
+                        />
                     )}
                 />
             }
@@ -279,6 +296,8 @@ export default function Tasks({
                     production={slug}
                     task={opened}
                     members={members}
+                    helperOptions={helperOptions}
+                    customRoles={customRoles}
                     onClose={close}
                 />
             )}
@@ -351,6 +370,20 @@ function Card({
             <p className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-small">
                 <span className="text-muted">
                     {card.owner ?? t('work.nobody')}
+                    {card.helpers && card.helpers.length > 0 && (
+                        <span
+                            className="ml-1.5"
+                            title={card.helpers
+                                .map(({ display_name }) => display_name)
+                                .join(', ')}
+                        >
+                            {card.helpers.length === 1
+                                ? t('tasks.helpers_one')
+                                : t('tasks.helpers_many', {
+                                      count: card.helpers.length,
+                                  })}
+                        </span>
+                    )}
                 </span>
                 <WorkDue work={card} />
                 {card.cost_cents ? (
