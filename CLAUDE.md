@@ -23,6 +23,7 @@ De naam staat op één plek (`config/app.php`, `APP_NAME`). Schrijf hem nergens 
 | `docs/fase-4-datamodel.md` | De tabellen van fase 4 en de rekenklassen. |
 | `docs/fase-4-bouwplan.md` | De tien stappen van fase 4 met taken en een klaar-als per stap. |
 | `docs/fase-5-specificatie.md` | Wat fase 5 is: het ideeënbord en het scèneplan. Het datamodel en de zes bouwstappen staan erin. |
+| `docs/groot-scherm-specificatie.md` | Uitbreiding op fase 5: ideeën en scèneplan op een groot scherm. Met datamodel en bouwstappen. |
 | `docs/design/README.md` | Welke ontwerpen er zijn en hoe je ze leest. |
 | `docs/design/tokens.css` | Kleuren, contouren, radii en lettertypes voor licht en donker. |
 | `voorbeelden/README.md` | Vier documenten van een echte productie en waarvoor je ze gebruikt. Alleen lokaal aanwezig, en de inhoud komt nergens in de repository terug. |

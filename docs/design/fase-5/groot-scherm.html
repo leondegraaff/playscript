@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schets: groot scherm</title>
+<link rel="stylesheet" href="schets.css"><script src="schets.js"></script>
+<style>
+body{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px 32px;padding:24px 32px;align-content:center;align-items:center;background:var(--color-soft)}
+.strip{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.strip strong{font:600 20px var(--font-serif);margin-right:auto}
+.wide{grid-template-columns:minmax(0,1fr)}.wide .phone{display:none}
+.wide .tv{max-width:calc((100vh - 130px)*16/9);margin:auto}
+
+/* het scherm: altijd 1920 bij 1080, verkleind tot het past */
+.tv{width:100%;aspect-ratio:16/9;border:10px solid var(--print-ink);border-radius:10px;overflow:hidden;position:relative;background:var(--print-ink)}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--color-ground);color:var(--color-ink);padding:48px 56px;display:flex;flex-direction:column;gap:32px;font-size:30px;line-height:1.35}
+.stage .topline{display:flex;align-items:baseline;gap:28px}
+.stage h1{font-size:50px}
+.stage .topline span{color:var(--color-muted)}
+.stage .topline .page{margin-left:auto}
+.stage .card{border-width:3px;border-radius:12px;padding:22px 24px}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;align-items:start}
+.col{background:var(--color-soft);border-radius:12px;padding:20px}
+.col h2{font-size:32px;font-weight:600;display:flex;justify-content:space-between;padding:0 4px 16px}
+.col h2 span{font-weight:400}
+.col .stackcards{display:grid;gap:16px}
+.stage .txt{white-space:pre-line;overflow-wrap:anywhere}
+.stage .by{font-size:24px;color:var(--color-muted);margin-top:12px;display:flex;justify-content:space-between}
+.stage .by svg{width:26px;height:26px;vertical-align:-5px}
+.stage .pic{display:block;width:100%;height:auto;border-radius:8px;background:var(--print-paper);margin-bottom:16px}
+.stage .fresh{outline:7px solid var(--color-green-bright);outline-offset:0}
+.scenes{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:24px;flex:1;min-height:0}
+.scenes .card{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:hidden}
+.scenes .planned,.spot.planned{border-style:dashed;background:var(--color-paper)}
+.scenes h2{font-size:34px;line-height:1.2;font-weight:600}
+.scenes h2 span{color:var(--color-muted);font-weight:400;margin-right:12px}
+.stage .meta{font-size:25px}
+.scenes .meta{margin-top:auto}
+.scenes .names{font-size:25px}
+.stage table{font-size:34px}
+.stage .scroll{border-width:3px;border-radius:12px;overflow:hidden}
+.stage th,.stage td{padding:30px 10px;border-top-width:2px}
+.stage thead th{font-size:25px}.stage thead th span{font-size:25px}
+.stage tr>:first-child{padding-left:28px;min-width:230px}
+.stage .dot{width:28px;height:28px;border-width:4px}
+.spot{flex:1;min-height:0;border:4px solid var(--color-line);border-radius:18px;background:var(--color-surface);padding:64px 72px;display:grid;grid-template-columns:1fr;gap:64px;align-items:center}
+.spot.two{grid-template-columns:3fr 2fr}
+.spot .big{font-size:68px;line-height:1.25;white-space:pre-line;overflow-wrap:anywhere}
+.spot h2{font:600 80px/1.15 var(--font-serif);margin-bottom:28px}
+.spot .who{gap:14px;margin-top:36px}.spot .pill{font-size:32px;border-width:3px;border-radius:10px;padding:4px 20px}
+.spot .by{font-size:34px;margin-top:32px}
+.spot .side{border-left:3px solid var(--color-line);padding-left:48px;display:grid;gap:30px;font-size:38px}
+.spot .side b{display:block;font-size:28px;font-weight:600;color:var(--color-muted)}
+.pair{flex:1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:80px;padding:0 90px}
+.pair .brand{font-size:44px;gap:18px;margin-bottom:70px}.pair .brand b{font-size:44px}.pair .brand img{width:72px;height:72px}
+.pair h1{font-size:84px;line-height:1.15}
+.pair .code{font-size:104px;font-weight:600;letter-spacing:.12em;margin-top:56px}
+.qr{width:720px;height:720px;background:var(--print-paper);padding:56px;border:4px solid var(--color-line);border-radius:18px}
+.qr path{fill:var(--print-ink)}
+.off{background:var(--print-ink)}
+
+/* de telefoon */
+.phone{height:660px;border:9px solid var(--print-ink);border-radius:34px;background:var(--color-ground);overflow:hidden;display:flex;flex-direction:column}
+.phone .body{flex:1;min-height:0;overflow-y:auto;padding:20px 16px;display:flex;flex-direction:column;gap:14px}
+.phone .body>*{flex:none}
+.phone h1{font-size:20px}
+.phone .foot3{display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--color-line);background:var(--color-surface)}
+.phone .foot3 button{border:0;background:none;min-height:58px;font-size:13px}
+.phone .foot3 button[aria-pressed=true]{background:var(--color-slate);color:var(--color-on-slate);font-weight:600}
+.phone .seg{display:grid;grid-template-columns:repeat(3,auto)}.phone .seg button{padding:0 6px;font-size:13px}
+.pager{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;text-align:center}
+.pager .btn{padding:0;font-size:20px}.btn:disabled{opacity:.4;cursor:default}
+.say{display:flex;gap:8px}.say .in{margin:0;flex:1;min-width:0;font-size:16px}
+.pick{display:grid;gap:8px}
+.pick h2{font-size:13px;font-weight:600;margin-top:6px}
+.pick button{min-height:44px;text-align:left;border:1.5px solid var(--color-line);border-radius:8px;background:var(--color-surface);padding:9px 12px}
+.pick span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.pick button[aria-pressed=true]{background:var(--color-slate);color:var(--color-on-slate);font-weight:600}
+.same{font-size:38px;font-weight:600;letter-spacing:.12em;text-align:center;border:1.5px solid var(--color-line);border-radius:8px;background:var(--color-surface);padding:22px 0}
+@media(max-width:900px){body{grid-template-columns:minmax(0,1fr);padding:16px;justify-items:center}.tv{border-width:5px}.phone{width:100%;max-width:340px}}
+</style></head><body>
+<div class="strip"><strong>Schets: groot scherm</strong>
+<button class="btn" id="other">Femke voegt een idee toe</button><button class="btn" id="wide" aria-pressed="false">Alleen het scherm</button><button class="btn" id="again">Opnieuw</button></div>
+<section class="tv" aria-label="Het grote scherm"><div class="stage"></div></section>
+<section class="phone" aria-label="De telefoon van Noor"></section>
+<script>
+const boot = `<svg class="pic" viewBox="0 0 300 170" role="img" aria-label="Potloodtekening van een veerpont"><g fill="none" stroke="#555" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M38 108 62 134h170l30-27-224 1M41 111l222-2"/><path d="M150 107V62h52v45M145 62l63-2M160 72h13v14h-13zM181 72h13v14h-13z"/><path d="M52 107V88M76 107V88M100 107V88M124 107V88M50 89l99-2M172 60V34l17 7-17 7"/><path d="M16 145q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0M40 157q14-8 28 0t28 0 28 0 28 0 28 0 28 0"/></g></svg>`;
+const QR = 'M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM13 1h1v1h-1zM16 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM17 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM13 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM22 8h1v1h-1zM25 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM28 9h1v1h-1zM0 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM0 11h1v1h-1zM2 11h1v1h-1zM4 11h1v1h-1zM7 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM28 11h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM12 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM1 13h1v1h-1zM4 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM22 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM1 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM27 15h1v1h-1zM0 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM11 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM23 16h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM1 17h1v1h-1zM3 17h1v1h-1zM5 17h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM20 17h1v1h-1zM23 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM9 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM23 18h1v1h-1zM26 18h1v1h-1zM2 19h1v1h-1zM3 19h1v1h-1zM8 19h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM21 19h1v1h-1zM24 19h1v1h-1zM26 19h1v1h-1zM1 20h1v1h-1zM3 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM17 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM16 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM12 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM11 25h1v1h-1zM13 25h1v1h-1zM16 25h1v1h-1zM20 25h1v1h-1zM21 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM13 26h1v1h-1zM17 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM10 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM16 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM14 28h1v1h-1zM16 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM25 28h1v1h-1zM27 28h1v1h-1z';
+const stacks = ['Nieuw', 'Personages', 'Grappen', 'Einde'];
+let n = 0;
+const idea = (stack, by, text, x = {}) => ({ id: 'i' + ++n, stack, by, text, replies: [], ...x });
+const firstIdeas = () => [
+  idea('Nieuw', 'Daan', 'Zo zie ik de pont voor me', { pic: true }),
+  idea('Nieuw', 'Noor', 'Het publiek zit op de boot. We spelen op de reling en de steiger eromheen.', { replies: [['Daan', 'Dan zit iedereen dichtbij. Past dat in het dorpshuis?'], ['Wouter', 'Met tachtig stoelen wel.']] }),
+  idea('Nieuw', 'Femke', 'Wat als de brug wordt uitgesteld?'),
+  idea('Personages', 'Daan', 'Hanna, schipper. Vaart al dertig jaar heen en weer en is nog nooit verder gekomen dan de overkant.', { replies: [['Noor', 'Weet ze zelf dat ze weg wil?'], ['Daan', 'Pas na de storm, denk ik.']] }),
+  idea('Personages', 'Femke', 'Iemand die aan de brug werkt en dat niet durft te zeggen.'),
+  idea('Personages', 'Noor', 'Een reiziger die elke dag meevaart en nooit zegt waarheen.'),
+  idea('Grappen', 'Femke', '"Is dit het veer van half negen?"\n"Dat hangt ervan af hoe laat het is."'),
+  idea('Grappen', 'Daan', 'De koffer met alle kaartjes valt overboord.'),
+  idea('Grappen', 'Noor', 'De misthoorn gaat altijd op het verkeerde moment.'),
+  idea('Einde', 'Noor', 'De laatste overtocht vertrekt voor het eerst precies op tijd.', { replies: [['Femke', 'Ja, dit is hem.']] }),
+  idea('Einde', 'Daan', 'De brug gaat open en niemand loopt eroverheen.'),
+];
+const scene = (nr, title, core, place, min, who) => ({ id: 's' + title, nr, title, core, place, min, who });
+const scenes = [
+  scene(1, 'De eerste overtocht', 'Hanna vaart uit alsof er niets verandert, maar iedereen heeft de brief al gelezen.', 'De steiger, vroege ochtend', 9, ['Hanna', 'Ilse', 'Bram', 'Vera']),
+  scene(2, 'Mist', 'Niemand ziet de overkant, en Hanna geeft toe dat ze het ook niet weet.', 'Op het water', 7, ['Hanna', 'Ilse', 'Bram', 'Douwe']),
+  scene(3, 'De kaartjesknipper', 'De koffer gaat overboord en daarmee het laatste bewijs.', 'Aan dek', 8, ['Ilse', 'Bram', 'Douwe']),
+  scene(null, 'Hoogwater', 'Hanna hoort dat Douwe aan de brug werkt.', 'De stuurhut', 9, ['Hanna', 'Douwe', 'Vera']),
+  scene(null, 'Aan de overkant', 'Drie gesprekken in het donker. Iedereen weet nu iets wat Hanna nog niet weet.', 'De andere steiger', 13, ['Ilse', 'Bram', 'Douwe', 'Vera']),
+  scene(null, 'De bruiloft', 'Het feest gaat door, ook als de motor stilvalt.', 'Op het dek, versierd', 8, ['Hanna', 'Ilse', 'Bram']),
+  scene(null, 'Motorpech', 'Voor het eerst moet Hanna iemand anders laten sturen.', 'Midden op het water', 9, ['Hanna', 'Bram', 'Douwe']),
+  scene(null, 'Het laatste veer', 'Het veer vertrekt op tijd, en Hanna blijft op de kant staan.', 'De steiger, half negen', 7, ['Hanna', 'Ilse']),
+  scene(null, 'De brug', 'De brug gaat open en niemand loopt eroverheen.', 'De nieuwe brug', 4, ['Hanna', 'Douwe', 'Vera']),
+];
+const people = ['Hanna', 'Ilse', 'Bram', 'Douwe', 'Vera'];
+const names = { ideas: 'Ideeën', plan: 'Scèneplan', cast: 'Personages' };
+const start = () => ({ linked: false, view: 'ideas', page: 0, spot: null, off: false, dark: false, fresh: null, ideas: firstIdeas(), draft: '' });
+let s = start(), timer;
+const stage = $('.stage'), phone = $('.phone');
+
+const ideaCard = (i) => `<article class="card ${s.fresh === i.id ? 'fresh' : ''}">${i.pic ? boot : ''}<p class="txt">${esc(i.text)}</p><p class="by"><span>${i.by}</span>${i.replies.length ? `<span>${icon('reply')} ${i.replies.length}</span>` : ''}</p></article>`;
+const column = (name, list, total, isMore) => `<section class="col"><h2>${name}${isMore ? ' (vervolg)' : ''}<span>${total}</span></h2><div class="stackcards">${list.map(ideaCard).join('')}</div></section>`;
+
+// Wat niet in een kolom past, gaat door in de volgende.
+function ideaPages() {
+  stage.innerHTML = `<div class="topline"><h1>.</h1></div><div class="cols"><section class="col"><h2>.</h2><div class="stackcards"></div></section></div>`;
+  const box = $('.stackcards'), room = 1080 - 48 - 20 - (box.getBoundingClientRect().top - stage.getBoundingClientRect().top) / scale();
+  const columns = [];
+  for (const name of stacks) {
+    const all = s.ideas.filter((i) => i.stack === name);
+    let part = [], isMore = false;
+    for (const i of all) {
+      box.innerHTML = [...part, i].map(ideaCard).join('');
+      if (part.length && box.scrollHeight > room) { columns.push([name, part, all.length, isMore]); part = []; isMore = true; }
+      part.push(i);
+    }
+    columns.push([name, part, all.length, isMore]);
+  }
+  return Array.from({ length: Math.ceil(columns.length / 4) }, (_, p) => columns.slice(p * 4, p * 4 + 4));
+}
+const planPages = () => Array.from({ length: Math.ceil(scenes.length / 8) }, (_, p) => scenes.slice(p * 8, p * 8 + 8));
+const scale = () => $('.tv').clientWidth / 1920;
+
+const sceneCard = (c) => `<article class="card ${c.nr ? '' : 'planned'}"><h2>${c.nr ? `<span>${c.nr}</span>` : ''}${c.title}</h2><p>${c.core}</p><p class="names">${c.who.join(', ')}</p><p class="meta"><span>${c.place}</span><span>${c.min} min</span></p></article>`;
+const castTable = () => `<div class="scroll"><table><thead><tr><th></th>${scenes.map((c) => `<th scope="col"><span>${c.nr ?? 'Gepland'}</span>${c.title}</th>`).join('')}</tr></thead><tbody>${people.map((p) => `<tr><th scope="row">${p}</th>${scenes.map((c) => `<td>${c.who.includes(p) ? `<span class="dot ${c.nr ? 'full' : ''}"></span>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+function spotlight(id) {
+  const i = s.ideas.find((x) => x.id === id), c = scenes.find((x) => x.id === id);
+  if (c) return `<article class="spot ${c.nr ? '' : 'planned'}"><div><h2>${c.title}</h2><p class="big">${c.core}</p><p class="who">${c.who.map((w) => `<span class="pill">${w}</span>`).join('')}</p><p class="by"><span>${c.place}</span><span>${c.min} min</span></p></div></article>`;
+  const side = i.replies.length ? `<div class="side">${i.replies.map(([who, text]) => `<p><b>${who}</b>${esc(text)}</p>`).join('')}</div>` : i.pic ? `<div>${boot}</div>` : '';
+  return `<article class="spot ${side ? 'two' : ''}"><div><p class="big">${esc(i.text)}</p><p class="by">${i.by}</p></div>${side}</article>`;
+}
+
+function draw() {
+  stage.dataset.theme = s.dark ? 'dark' : 'light';
+  stage.className = 'stage' + (s.off ? ' off' : '');
+  let pages = 1;
+  if (!s.linked) {
+    stage.innerHTML = `<div class="pair"><div><p class="brand"><img src="../../../public/favicon.svg" alt=""><span>Play<b>Script</b></span></p><h1>Scan met je telefoon</h1><p class="code">K7M4</p></div><svg class="qr" viewBox="0 0 29 29" role="img" aria-label="QR-code"><path d="${QR}"/></svg></div>`;
+  } else {
+    const list = s.view === 'ideas' ? ideaPages() : s.view === 'plan' ? planPages() : [0];
+    pages = list.length;
+    s.page = Math.min(s.page, pages - 1);
+    const body = s.spot ? spotlight(s.spot)
+      : s.view === 'ideas' ? `<div class="cols">${list[s.page].map((c) => column(...c)).join('')}</div>`
+      : s.view === 'plan' ? `<div class="scenes">${list[s.page].map(sceneCard).join('')}</div>` : castTable();
+    stage.innerHTML = s.off ? '' : `<div class="topline"><h1>Het veer van half negen</h1><span>${names[s.view]}</span>${pages > 1 && !s.spot ? `<span class="page">${s.page + 1} van ${pages}</span>` : ''}</div>${body}`;
+  }
+  drawPhone(pages);
+}
+function drawPhone(pages) {
+  const at = $('.body', phone)?.scrollTop ?? 0;
+  if (!s.linked) {
+    phone.innerHTML = `<div class="body"><h1>Scherm koppelen</h1><p class="same">K7M4</p><div class="prod">Voorjaarsstuk 2027<small>Het veer van half negen</small></div><button class="btn main" data-do="link">Toon op dit scherm</button><button class="btn" data-do="none">Annuleren</button></div>`;
+    return;
+  }
+  const items = s.view === 'ideas' ? stacks.map((name) => [name, s.ideas.filter((i) => i.stack === name).map((i) => [i.id, i.text])])
+    : s.view === 'plan' ? [['Scènes', scenes.map((c) => [c.id, [c.nr, c.title].filter(Boolean).join(' ')])]] : [];
+  phone.innerHTML = `<div class="body"><h1>Groot scherm</h1>
+    <div class="seg" role="group" aria-label="Weergave">${Object.entries(names).map(([k, l]) => `<button data-view="${k}" aria-pressed="${s.view === k}">${l}</button>`).join('')}</div>
+    ${s.spot ? `<button class="btn" data-do="back">Terug naar overzicht</button>` : pages < 2 ? '' : `<div class="pager"><button class="btn" data-by="-1" aria-label="Vorig blad" ${s.page ? '' : 'disabled'}>‹</button><span>Blad ${s.page + 1} van ${pages}</span><button class="btn" data-by="1" aria-label="Volgend blad" ${s.page < pages - 1 ? '' : 'disabled'}>›</button></div>`}
+    ${s.view === 'ideas' ? `<form class="say"><input class="in" aria-label="Nieuw idee" placeholder="Nieuw idee" value="${esc(s.draft)}"><button class="btn main">Toevoegen</button></form>` : ''}
+    <div class="pick">${items.map(([name, list]) => `<h2>${name}</h2>${list.map(([id, text]) => `<button data-spot="${id}" aria-pressed="${s.spot === id}"><span>${esc(text)}</span></button>`).join('')}`).join('')}</div></div>
+    <div class="foot3"><button data-do="dark" aria-pressed="${s.dark}">Donker</button><button data-do="off" aria-pressed="${s.off}">Verbergen</button><button data-do="stop">Stoppen</button></div>`;
+  $('.body', phone).scrollTop = at;
+}
+function add(by, text) {
+  const i = idea('Nieuw', by, text);
+  s.ideas.unshift(i); s.fresh = i.id;
+  clearTimeout(timer); timer = setTimeout(() => { s.fresh = null; stage.querySelector('.fresh')?.classList.remove('fresh'); }, 5000);
+  draw();
+}
+const actions = {
+  link: () => (s.linked = true), back: () => (s.spot = null), dark: () => (s.dark = !s.dark), off: () => (s.off = !s.off),
+  stop: () => (s = start()), none: () => {},
+};
+phone.addEventListener('click', ({ target }) => {
+  const b = target.closest('button');
+  if (!b || b.form) return;
+  const { do: act, view, by, spot } = b.dataset;
+  if (act) actions[act]();
+  if (view) Object.assign(s, { view, page: 0, spot: null });
+  if (by) s.page += Number(by);
+  if (spot) s.spot = s.spot === spot ? null : spot;
+  const key = Object.entries(b.dataset)[0];
+  draw();
+  const again = key && phone.querySelector(`[data-${key[0]}="${key[1]}"]:not(:disabled)`);
+  (again ?? $('button', phone)).focus({ preventScroll: true });
+});
+phone.addEventListener('input', ({ target }) => (s.draft = target.value));
+phone.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = s.draft.trim();
+  s.draft = '';
+  if (text) add('Noor', text);
+  $('.say input', phone).focus();
+});
+const extra = ['Een kind dat vraagt waarom het veer geen naam heeft.', 'De kapitein van vroeger zit nog elke dag op de steiger.', 'Mist, en je hoort alleen de motor.'];
+let next = 0;
+$('#other').onclick = () => { s.linked = true; add('Femke', extra[next++ % extra.length]); };
+$('#again').onclick = () => { s = start(); draw(); };
+$('#wide').onclick = ({ currentTarget: b }) => b.setAttribute('aria-pressed', document.body.classList.toggle('wide'));
+new ResizeObserver(() => (stage.style.transform = `scale(${scale()})`)).observe($('.tv'));
+document.fonts.ready.then(draw);
+</script></body></html>

@@ -11,7 +11,7 @@ Deze map bevat de ontwerpen van alle fases en vervangt de eerdere versie in haar
 | `tokens.css` | Kleuren, contouren, radii, lettertypes en maten voor licht, donker en print. Dit is de bron voor de styling. |
 | `schermafbeeldingen/` | Zevenentwintig afbeeldingen van alle ontwerpen. 22 tot en met 27 zijn van fase 4. Begin hier. Boven elk scherm staat de naam van het bronbestand. |
 | `html/` | De bronbestanden uit het ontwerpprogramma, één per scherm. |
-| `fase-5/` | Schetsen van het ideeënbord en het scèneplan. Open de html-bestanden in een browser. Wat je invult, wordt niet bewaard. |
+| `fase-5/` | Schetsen van het ideeënbord, het scèneplan en het grote scherm. Open de html-bestanden in een browser. Wat je invult, wordt niet bewaard. |
 
 `schermafbeeldingen/` en `html/` staan niet in de repository. Ze tonen andere namen dan de specificaties; daar zijn alle namen verzonnen.
 
