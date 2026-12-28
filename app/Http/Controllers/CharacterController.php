@@ -10,11 +10,13 @@ use App\Models\Block;
 use App\Models\Casting;
 use App\Models\Character;
 use App\Models\Production;
+use App\Support\IdeaUses;
 use App\Support\LookFiles;
 use App\Support\TtsGenerator;
 use App\Support\VoiceCast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -47,7 +49,18 @@ class CharacterController extends Controller
 
     public function store(CharacterRequest $request, Production $production, SaveCharacter $save): RedirectResponse
     {
-        return $this->save($request, $production, new Character, $save);
+        $idea = IdeaUses::asked($request, $production);
+
+        return DB::transaction(function () use ($request, $production, $save, $idea): RedirectResponse {
+            $character = new Character;
+            $response = $this->save($request, $production, $character, $save);
+
+            if ($idea !== null) {
+                IdeaUses::made($production, $idea, $character);
+            }
+
+            return $response;
+        });
     }
 
     public function update(CharacterRequest $request, Production $production, Character $character, SaveCharacter $save): RedirectResponse

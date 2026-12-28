@@ -59,6 +59,16 @@ class Idea extends Model
     }
 
     /**
+     * What it became, or what it hangs on.
+     *
+     * @return HasMany<IdeaUse, $this>
+     */
+    public function uses(): HasMany
+    {
+        return $this->hasMany(IdeaUse::class)->orderBy('id');
+    }
+
+    /**
      * @return HasMany<IdeaReply, $this>
      */
     public function replies(): HasMany

@@ -1,15 +1,19 @@
 import Field from '@/components/field';
 import { Input, Textarea } from '@/components/ui/input';
 import { t } from '@/lib/i18n';
+import { SUMMARY_LENGTH } from '@/lib/scene-plan';
 import type { PlanCharacter, PlanScene } from '@/types';
 
 /** What the writers fill in about a scene before there is any text. */
 export default function PlanFields({
     scene,
+    summary = scene?.summary,
     characters,
     errors,
 }: {
     scene?: PlanScene;
+    /** To start from. */
+    summary?: string | null;
     characters: PlanCharacter[];
     errors: Record<string, string>;
 }) {
@@ -17,7 +21,7 @@ export default function PlanFields({
         <>
             <Field
                 name="title"
-                label={t('plan.working_title')}
+                label={t('scene_plan.working_title')}
                 error={errors.title}
             >
                 <Input
@@ -30,7 +34,7 @@ export default function PlanFields({
             </Field>
             <Field
                 name="setting"
-                label={t('plan.setting')}
+                label={t('scene_plan.setting')}
                 error={errors.setting}
             >
                 <Input
@@ -42,19 +46,19 @@ export default function PlanFields({
             </Field>
             <Field
                 name="summary"
-                label={t('plan.summary')}
+                label={t('scene_plan.summary')}
                 error={errors.summary}
             >
                 <Textarea
                     id="summary"
                     name="summary"
-                    maxLength={280}
-                    defaultValue={scene?.summary ?? ''}
+                    maxLength={SUMMARY_LENGTH}
+                    defaultValue={summary?.slice(0, SUMMARY_LENGTH) ?? ''}
                 />
             </Field>
             <Field
                 name="planned_minutes"
-                label={t('plan.minutes')}
+                label={t('scene_plan.minutes')}
                 error={errors.planned_minutes}
             >
                 <Input

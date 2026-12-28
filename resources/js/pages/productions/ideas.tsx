@@ -7,6 +7,7 @@ import Field from '@/components/field';
 import FormDialog from '@/components/form-dialog';
 import type { IdeaAction } from '@/components/idea-card';
 import IdeaCard from '@/components/idea-card';
+import { HangDialog, MakeDialog } from '@/components/idea-dialogs';
 import IdeaEntry from '@/components/idea-entry';
 import Photo from '@/components/photo';
 import ScriptPage from '@/components/script-page';
@@ -36,7 +37,7 @@ import { cn } from '@/lib/utils';
 import { planVisit } from '@/lib/visits';
 import * as stackRoutes from '@/routes/productions/idea-stacks';
 import { destroy, move, photo, update } from '@/routes/productions/ideas';
-import type { Idea, IdeaStack } from '@/types';
+import type { Idea, IdeaScene, IdeaStack } from '@/types';
 
 /** How soon the ideas of someone else are there. */
 const POLL_MS = 10_000;
@@ -46,9 +47,11 @@ type StackAction = { kind: 'rename' | 'remove_stack'; stack: IdeaStack };
 export default function Ideas({
     stacks,
     ideas,
+    scenes,
 }: {
     stacks: IdeaStack[];
     ideas: Idea[];
+    scenes: IdeaScene[];
 }) {
     const production = usePage().props.currentProduction;
     const [text, setText] = useState('');
@@ -91,6 +94,7 @@ export default function Ideas({
                 idea={idea}
                 places={places}
                 canChange={canChange}
+                hasScenes={scenes.length > 0}
                 isFirst={index === 0}
                 isLast={index === list.length - 1}
                 isDragged={drag.dragged === idea.id}
@@ -211,6 +215,22 @@ export default function Ideas({
                             errors={errors}
                         />
                     )}
+                />
+            )}
+            {action?.kind === 'make' && (
+                <MakeDialog
+                    production={slug}
+                    idea={action.idea}
+                    kind={action.thing}
+                    onClose={close}
+                />
+            )}
+            {action?.kind === 'hang' && (
+                <HangDialog
+                    production={slug}
+                    idea={action.idea}
+                    scenes={scenes}
+                    onClose={close}
                 />
             )}
             {action?.kind === 'rename' && (
@@ -336,10 +356,10 @@ function StackMenu({
                     disabled={isFirst}
                     onSelect={() => onMove(-1)}
                 >
-                    {t('plan.earlier')}
+                    {t('scene_plan.earlier')}
                 </DropdownMenuItem>
                 <DropdownMenuItem disabled={isLast} onSelect={() => onMove(1)}>
-                    {t('plan.later')}
+                    {t('scene_plan.later')}
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => onAction('remove_stack')}>
                     {t('common.remove')}

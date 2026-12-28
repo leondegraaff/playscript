@@ -16,6 +16,7 @@ import { planVisit } from '@/lib/visits';
 import {
     destroy,
     order,
+    park,
     start,
     store,
     update,
@@ -60,7 +61,7 @@ export default function ScenePlan({
 
     return (
         <ScriptPage
-            title={t('plan.title')}
+            title={t('scene_plan.title')}
             subtitle={
                 scenes.length > 0
                     ? [
@@ -70,7 +71,7 @@ export default function ScenePlan({
                                     count: scenes.length,
                                 }),
                           ...(planned > 0
-                              ? [t('plan.planned', { count: planned })]
+                              ? [t('scene_plan.planned', { count: planned })]
                               : []),
                       ].join(', ')
                     : undefined
@@ -98,7 +99,7 @@ export default function ScenePlan({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div
                         role="group"
-                        aria-label={t('plan.view')}
+                        aria-label={t('scene_plan.view')}
                         className="flex overflow-hidden rounded-md border bg-surface"
                     >
                         {(['cards', 'characters'] as const).map((each) => (
@@ -116,14 +117,14 @@ export default function ScenePlan({
                             >
                                 {t(
                                     each === 'cards'
-                                        ? 'plan.cards'
+                                        ? 'scene_plan.cards'
                                         : 'characters.title',
                                 )}
                             </button>
                         ))}
                     </div>
                     <p>
-                        {t('plan.duration')}{' '}
+                        {t('scene_plan.duration')}{' '}
                         <strong className="font-semibold">
                             {hours(duration.seconds)}
                         </strong>
@@ -131,8 +132,8 @@ export default function ScenePlan({
                             <span className="text-muted">
                                 {` · ${
                                     duration.unknown === 1
-                                        ? t('plan.unknown_one')
-                                        : t('plan.unknown_many', {
+                                        ? t('scene_plan.unknown_one')
+                                        : t('scene_plan.unknown_many', {
                                               count: duration.unknown,
                                           })
                                 }`}
@@ -192,11 +193,11 @@ export default function ScenePlan({
             <ConfirmDialog
                 open={action?.kind === 'start'}
                 onOpenChange={close}
-                title={t('plan.start')}
-                description={t('plan.start_confirm', {
+                title={t('scene_plan.start')}
+                description={t('scene_plan.start_confirm', {
                     title: action?.scene.title ?? '',
                 })}
-                confirmLabel={t('plan.start')}
+                confirmLabel={t('scene_plan.start')}
                 confirmVariant="default"
                 onConfirm={() =>
                     action &&
@@ -205,6 +206,27 @@ export default function ScenePlan({
                             production: slug,
                             planScene: action.scene.id,
                         }),
+                    )
+                }
+            />
+            <ConfirmDialog
+                open={action?.kind === 'park'}
+                onOpenChange={close}
+                title={t('scene_plan.park')}
+                description={t('scene_plan.park_confirm', {
+                    title: action?.scene.title ?? '',
+                })}
+                confirmLabel={t('scene_plan.park')}
+                confirmVariant="default"
+                onConfirm={() =>
+                    action &&
+                    router.post(
+                        park({
+                            production: slug,
+                            planScene: action.scene.id,
+                        }),
+                        {},
+                        planVisit,
                     )
                 }
             />

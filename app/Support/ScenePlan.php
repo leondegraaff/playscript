@@ -71,6 +71,7 @@ class ScenePlan
     public function rows(): array
     {
         $inUse = array_flip(self::inUse($this->production));
+        $ideas = IdeaUses::byScene($this->production);
 
         return array_map(fn (int $id, array $item) => [
             'id' => $id,
@@ -81,6 +82,7 @@ class ScenePlan
                 'planned' => $item['scene']->plannedCharacters->pluck('id')->all(),
                 'in_text' => $item['in_text'],
                 'seconds' => $item['seconds'],
+                'ideas' => $ideas[$item['scene']->id] ?? [],
             ] : null,
             'music' => isset($item['music']) ? [...$item['music']->only('id', 'title'), 'seconds' => $item['music']->seconds()] : null,
         ], $this->rowIds, $this->items);

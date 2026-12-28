@@ -1,8 +1,11 @@
 <?php
 
 use App\Enums\SceneStatus;
+use App\Models\Idea;
 use App\Models\Production;
+use App\Models\ProductionMember;
 use App\Models\Scene;
+use App\Support\IdeaBoard;
 use App\Support\RunningOrder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -75,4 +78,9 @@ function planTitles(Production $production): array
 function planRow(Production $production, Scene $scene): int
 {
     return $production->planOrder()->where('item_type', 'scene')->where('item_id', $scene->id)->sole()->id;
+}
+
+function ideaBy(ProductionMember $member, string $text, array $extra = []): Idea
+{
+    return IdeaBoard::add($member->production, $member, ['text' => $text, ...$extra]);
 }

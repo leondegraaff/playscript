@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\UsedByIdeas;
 use App\Enums\CharacterKind;
 use Database\Factories\CharacterFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -27,6 +28,8 @@ class Character extends Model
 {
     /** @use HasFactory<CharacterFactory> */
     use HasFactory;
+
+    use UsedByIdeas;
 
     /**
      * @return array<string, string>

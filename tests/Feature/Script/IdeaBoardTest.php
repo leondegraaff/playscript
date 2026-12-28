@@ -6,7 +6,6 @@ use App\Models\Idea;
 use App\Models\IdeaStack;
 use App\Models\Production;
 use App\Models\ProductionMember;
-use App\Support\IdeaBoard;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
@@ -19,11 +18,6 @@ beforeEach(function () {
     $this->director = ProductionMember::factory()->for($this->production)->role(MemberRole::Director)->create();
     $this->actingAs($this->writer->user);
 });
-
-function ideaBy(ProductionMember $member, string $text, array $extra = []): Idea
-{
-    return IdeaBoard::add($member->production, $member, ['text' => $text, ...$extra]);
-}
 
 function stackNamed(Production $production, string $name): IdeaStack
 {

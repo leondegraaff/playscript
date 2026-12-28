@@ -1,7 +1,9 @@
+import { router } from '@inertiajs/react';
 import { Ellipsis, MessageSquare } from 'lucide-react';
 import type { DragEvent } from 'react';
 import { useState } from 'react';
 import IdeaReplies from '@/components/idea-replies';
+import TextLink from '@/components/text-link';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -14,16 +16,44 @@ import { t } from '@/lib/i18n';
 import type { Place } from '@/lib/ideas';
 import { ideaName, isSame, placeOf, shortUrl } from '@/lib/ideas';
 import { cn } from '@/lib/utils';
+import { planVisit } from '@/lib/visits';
+import { index as characters } from '@/routes/productions/characters';
+import { destroy as detach, undo } from '@/routes/productions/idea-uses';
 import { photo } from '@/routes/productions/ideas';
-import type { Idea } from '@/types';
+import { index as plan } from '@/routes/productions/plan';
+import { index as props } from '@/routes/productions/props';
+import { show as showScene } from '@/routes/productions/scenes';
+import type { Idea, IdeaThing, IdeaUse } from '@/types';
 
-export type IdeaAction = { kind: 'edit' | 'remove'; idea: Idea };
+export type IdeaAction =
+    | { kind: 'edit' | 'remove' | 'hang'; idea: Idea }
+    | { kind: 'make'; thing: IdeaThing; idea: Idea };
+
+const things: IdeaThing[] = ['scene', 'character', 'prop'];
+
+/** Where to see what an idea became. */
+function placeOfUse(
+    production: string,
+    { type, thing_id: id, is_planned: isPlanned }: IdeaUse,
+): string {
+    switch (type) {
+        case 'character':
+            return characters.url(production);
+        case 'prop':
+            return props.url(production, { query: { open: id } });
+        default:
+            return isPlanned
+                ? `${plan.url(production)}#scene-${id}`
+                : showScene.url({ production, scene: id });
+    }
+}
 
 export default function IdeaCard({
     production,
     idea,
     places,
     canChange,
+    hasScenes,
     isFirst,
     isLast,
     isDragged,
@@ -37,6 +67,8 @@ export default function IdeaCard({
     idea: Idea;
     places: { name: string; place: Place }[];
     canChange: boolean;
+    /** To hang it on. */
+    hasScenes: boolean;
     isFirst: boolean;
     isLast: boolean;
     isDragged: boolean;
@@ -88,6 +120,16 @@ export default function IdeaCard({
                             {shortUrl(idea.url)}
                         </a>
                     )}
+                    {idea.uses.map((use) => (
+                        <p key={use.id} className="text-small">
+                            <TextLink
+                                href={placeOfUse(production, use)}
+                                draggable={false}
+                            >
+                                {`${t(`ideas.${use.type}`)}: ${use.name}`}
+                            </TextLink>
+                        </p>
+                    ))}
                 </div>
                 {canChange && (
                     <DropdownMenu>
@@ -120,6 +162,53 @@ export default function IdeaCard({
                                     </DropdownMenuItem>
                                 ))}
                             <DropdownMenuSeparator />
+                            <DropdownMenuLabel className="px-3 font-normal text-muted">
+                                {t('ideas.make')}
+                            </DropdownMenuLabel>
+                            {things.map((thing) => (
+                                <DropdownMenuItem
+                                    key={thing}
+                                    onSelect={() =>
+                                        onAction({ kind: 'make', thing, idea })
+                                    }
+                                >
+                                    {t(`ideas.${thing}`)}
+                                </DropdownMenuItem>
+                            ))}
+                            {idea.uses.map((use) => (
+                                <DropdownMenuItem
+                                    key={use.id}
+                                    onSelect={() =>
+                                        router.delete(
+                                            (use.can_undo ? undo : detach)({
+                                                production,
+                                                idea: idea.id,
+                                                use: use.id,
+                                            }),
+                                            planVisit,
+                                        )
+                                    }
+                                >
+                                    <span className="max-w-56 truncate">
+                                        {t(
+                                            use.can_undo
+                                                ? 'ideas.undo'
+                                                : 'ideas.detach',
+                                            { name: use.name },
+                                        )}
+                                    </span>
+                                </DropdownMenuItem>
+                            ))}
+                            <DropdownMenuSeparator />
+                            {hasScenes && (
+                                <DropdownMenuItem
+                                    onSelect={() =>
+                                        onAction({ kind: 'hang', idea })
+                                    }
+                                >
+                                    {t('ideas.hang')}
+                                </DropdownMenuItem>
+                            )}
                             <DropdownMenuItem
                                 disabled={isFirst}
                                 onSelect={() => onMove(-1)}

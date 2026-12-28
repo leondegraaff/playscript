@@ -79,6 +79,7 @@ export type PlanScene = {
     planned: number[];
     /** The characters that the text puts in it; null without text. */
     in_text: number[] | null;
+    ideas: Pick<Idea, 'id' | 'text' | 'url'>[];
 };
 
 export type PlanCharacter = { id: number; name: string };
@@ -114,8 +115,24 @@ export type Idea = {
     /** Gone when the member is. */
     author: string | null;
     can_remove: boolean;
+    uses: IdeaUse[];
     replies: IdeaReply[];
 };
+
+export type IdeaThing = 'scene' | 'character' | 'prop';
+
+/** What an idea became, or the scene it hangs on. */
+export type IdeaUse = {
+    id: number;
+    type: IdeaThing;
+    thing_id: number;
+    name: string;
+    is_planned: boolean;
+    /** Made from the idea, and nobody did anything with it. */
+    can_undo: boolean;
+};
+
+export type IdeaScene = { id: number; number: string | null; title: string };
 
 export type SceneRef = { id: number; number: string; title: string };
 

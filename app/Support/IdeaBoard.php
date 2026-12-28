@@ -7,6 +7,7 @@ use App\Models\IdeaReply;
 use App\Models\IdeaStack;
 use App\Models\Production;
 use App\Models\ProductionMember;
+use App\Models\Scene;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -15,10 +16,12 @@ use Illuminate\Support\Facades\DB;
 class IdeaBoard
 {
     /**
-     * @return array{stacks: list<array<string, mixed>>, ideas: list<array<string, mixed>>}
+     * @return array{stacks: list<array<string, mixed>>, ideas: list<array<string, mixed>>, scenes: list<array<string, mixed>>}
      */
     public static function toArray(Production $production, ProductionMember $member): array
     {
+        $uses = IdeaUses::byIdea($production);
+
         return [
             'stacks' => array_values($production->ideaStacks()->get()->map(fn (IdeaStack $stack) => $stack->only('id', 'name'))->all()),
             'ideas' => array_values($production->ideas()->with(['creator', 'replies'])->get()->map(fn (Idea $idea) => [
@@ -28,13 +31,46 @@ class IdeaBoard
                 'photo' => Photos::tag($idea->photo_path),
                 'author' => $idea->creator?->display_name,
                 'can_remove' => $member->canRemoveIdea($idea),
+                'uses' => $uses[$idea->id] ?? [],
                 'replies' => array_values($idea->replies->map(fn (IdeaReply $reply) => [
                     ...$reply->only('id', 'author', 'body'),
                     'is_mine' => $reply->production_member_id === $member->id,
                     'can_remove' => $member->canRemoveReply($reply),
                 ])->all()),
             ])->all()),
+            // To hang an idea on.
+            'scenes' => self::scenes($production),
         ];
+    }
+
+    /**
+     * In the order of the evening.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function scenes(Production $production): array
+    {
+        $scenes = $production->planScenes()->get(['id', 'number', 'title'])->keyBy('id');
+
+        return array_values($production->planOrder()->where('item_type', 'scene')->pluck('item_id')
+            ->map(fn (int $id) => $scenes[$id]->only('id', 'number', 'title'))
+            ->all());
+    }
+
+    /**
+     * A scene that is not going to be written, as one card among 'not now'.
+     */
+    public static function fromScene(Production $production, ProductionMember $member, Scene $scene): void
+    {
+        DB::transaction(function () use ($production, $member, $scene): void {
+            $production->lock();
+            self::add($production, $member, [
+                'text' => implode("\n", array_filter([$scene->title, $scene->summary, $scene->setting], fn (?string $line) => filled($line))),
+                'parked_at' => now(),
+            ]);
+            RunningOrder::remove($production, $scene);
+            $scene->delete();
+        });
     }
 
     /**

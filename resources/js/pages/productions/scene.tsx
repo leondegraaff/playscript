@@ -461,13 +461,15 @@ function Summary({
 }) {
     return (
         <section className="mt-4 grid gap-1.5">
-            <h2 className="text-small text-muted">{t('plan.summary')}</h2>
+            <h2 className="text-small text-muted">{t('scene_plan.summary')}</h2>
             {production.closed_on ? (
                 <p>{value || t('editor.none')}</p>
             ) : (
                 <SavedText
                     value={value}
-                    aria-label={t('plan.summary_of', { title: scene.title })}
+                    aria-label={t('scene_plan.summary_of', {
+                        title: scene.title,
+                    })}
                     maxLength={280}
                     onSave={(summary) =>
                         router.patch(

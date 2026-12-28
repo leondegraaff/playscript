@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\UsedByIdeas;
 use App\Enums\SceneStatus;
 use Database\Factories\SceneFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -36,6 +37,8 @@ class Scene extends Model
 {
     /** @use HasFactory<SceneFactory> */
     use HasFactory;
+
+    use UsedByIdeas;
 
     /** One sentence, or two. */
     public const SUMMARY_LENGTH = 280;

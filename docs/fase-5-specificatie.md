@@ -64,7 +64,7 @@ In het menu van een kaartje staat 'Maak hiervan'.
 | Personage | Het venster voor een nieuw personage opent. De tekst staat er ter inzage naast. |
 | Rekwisiet | Het venster voor een nieuw rekwisiet opent. De tekst staat klaar als notitie en de foto gaat mee. |
 
-Het kaartje blijft op het bord en toont waar het gebruikt is: 'Scène: Hoogwater'. Een klik opent dat. Eén kaartje kan vaker gebruikt worden. Wordt de scène later verwijderd, dan verdwijnt alleen de verwijzing.
+Het kaartje blijft op het bord en toont waar het gebruikt is: 'Scène: Hoogwater'. Een klik opent dat. Eén kaartje kan vaker gebruikt worden. Met 'Hang aan een scène' komt het bij een scène die er al is, en dat is weer los te maken. Wordt de scène later verwijderd, dan verdwijnt alleen de verwijzing.
 
 Een rekwisiet is daarna zichtbaar voor de afdeling rekwisieten, net als elk ander rekwisiet. Een personage blijft verborgen zolang het alleen in het plan voorkomt, zie 'Wat spelers zien'.
 
@@ -176,10 +176,12 @@ Deze staan als regel 37 tot en met 40 in `CLAUDE.md`:
 | `idea_stacks` | `production_id`, `name`, `position` |
 | `ideas` | `production_id`, `idea_stack_id` (nullable), `created_by` (lid, nullable), `text` (nullable), `url` (nullable), `photo_path` (nullable), `position`, `parked_at` (nullable) |
 | `idea_replies` | `idea_id`, `production_member_id` (nullable), `author`, `body` |
-| `idea_uses` | `idea_id`, `usable_type`, `usable_id` |
+| `idea_uses` | `idea_id`, `usable_type` (`scene`, `character`, `prop`), `usable_id`, `made_as` (nullable), uniek samen |
 | `planned_characters` | `scene_id`, `character_id`, uniek samen |
 
 Zonder stapel ligt een kaartje in 'Nieuw'. Met `parked_at` ligt het in 'Niet nu'. Die twee stapels zijn dus geen rijen in `idea_stacks`.
+
+`made_as` is een vingerafdruk van wat uit het idee ontstond. Klopt die nog en is het ding nergens in gebruik, dan is het omzetten ongedaan te maken. Leeg betekent dat het kaartje aan een bestaande scène is gehangen.
 
 `author` bewaart de naam bij een reactie, zoals bij de reacties in het script, zodat die leesbaar blijft als een lid is verwijderd.
 
@@ -224,7 +226,7 @@ Een test loopt alle GET-routes van een productie na als speler en als afdelingsh
 - **Prints.** Er komt één print bij: het scèneplan, met per scène titel, kern, plek, personages en duur. Alleen voor wie het plan mag zien.
 - **Tijdlijn.** De bron 'scènes geschreven' telt alleen begonnen scènes. Anders is aan het totaal te zien hoeveel er nog gepland staat.
 - **Dashboard.** Schrijvers en regie zien op de kaart 'Script' ook het aantal geplande scènes.
-- **Ongedaan maken.** Een kaartje omzetten is met één keer Ongedaan maken terug te draaien, zolang het nieuwe ding niet is gewijzigd.
+- **Ongedaan maken.** Een kaartje omzetten is met één keer Ongedaan maken terug te draaien, zolang het nieuwe ding niet is gewijzigd en nergens in gebruik is. Dat kan in de melding en later in het menu van het kaartje.
 - **Tegelijk werken.** Twee mensen kunnen tegelijk kaartjes toevoegen en verschuiven. Bij hetzelfde veld wint de laatste. Nieuwe kaartjes van een ander verschijnen zonder verversen.
 
 ## Bouwstappen

@@ -2,6 +2,9 @@ import { t } from '@/lib/i18n';
 import { move } from '@/lib/scenes';
 import type { PlanCharacter, PlanMusic, PlanRow, PlanScene } from '@/types';
 
+/** The core of a scene is a sentence or two. */
+export const SUMMARY_LENGTH = 280;
+
 /** A scene with the music after it. Only the first one can be without a scene. */
 export type PlanCard = {
     scene: PlanScene | null;
@@ -72,8 +75,8 @@ export function hours(seconds: number): string {
     const total = Math.round(seconds / 60);
 
     return total < 60
-        ? t('plan.count_minutes', { count: total })
-        : t('plan.hours', {
+        ? t('scene_plan.count_minutes', { count: total })
+        : t('scene_plan.hours', {
               hours: Math.floor(total / 60),
               minutes: String(total % 60).padStart(2, '0'),
           });

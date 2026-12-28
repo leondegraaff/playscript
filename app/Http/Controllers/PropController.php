@@ -10,6 +10,7 @@ use App\Models\Annotation;
 use App\Models\Production;
 use App\Models\Prop;
 use App\Models\Scene;
+use App\Support\IdeaUses;
 use App\Support\Photos;
 use App\Support\SceneSummary;
 use App\Support\ShowDays;
@@ -64,7 +65,9 @@ class PropController extends Controller
     {
         $data = $this->validated($request, $production);
 
-        $prop = DB::transaction(function () use ($request, $production, $data): Prop {
+        $idea = IdeaUses::asked($request, $production);
+
+        $prop = DB::transaction(function () use ($request, $production, $data, $idea): Prop {
             $production->lock();
             $known = $this->named($production, $data['name']);
 
@@ -72,7 +75,17 @@ class PropController extends Controller
                 $this->refuseName($known);
             }
 
-            return $known ?? $production->props()->create($data);
+            if ($known !== null) {
+                return $known;
+            }
+
+            $prop = $production->props()->create([...$data, 'photo_path' => $idea === null ? null : IdeaUses::copyPhoto($production, $idea)]);
+
+            if ($idea !== null) {
+                IdeaUses::made($production, $idea, $prop);
+            }
+
+            return $prop;
         });
 
         return $request->expectsJson()

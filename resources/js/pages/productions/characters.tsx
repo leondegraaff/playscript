@@ -2,6 +2,7 @@ import { Head, router, usePage } from '@inertiajs/react';
 import { Pencil, Play, Square, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { toast } from 'sonner';
+import CharacterFields, { characterKinds } from '@/components/character-fields';
 import ConfirmDialog from '@/components/confirm-dialog';
 import Field from '@/components/field';
 import FormDialog from '@/components/form-dialog';
@@ -15,16 +16,9 @@ import { update as updateCasting } from '@/routes/productions/castings';
 import * as characterRoutes from '@/routes/productions/characters';
 import * as generationRoutes from '@/routes/productions/generations';
 import { sample, update as chooseVoice } from '@/routes/productions/voices';
-import type {
-    Character,
-    CharacterKind,
-    Generation,
-    ServerVoice,
-} from '@/types';
+import type { Character, Generation, ServerVoice } from '@/types';
 
 type CastMember = { id: number; display_name: string };
-
-const kinds: CharacterKind[] = ['lead', 'supporting', 'group'];
 
 const showError = (errors: Record<string, string>) =>
     toast.error(Object.values(errors)[0] ?? t('common.something_went_wrong'));
@@ -69,7 +63,7 @@ export default function Characters({
                 <p className="text-muted">{t('characters.empty')}</p>
             )}
 
-            {kinds.map((kind) => {
+            {characterKinds.map((kind) => {
                 const ofKind = characters.filter(
                     (character) => character.kind === kind,
                 );
@@ -436,48 +430,7 @@ function CharacterDialog({
                     : characterRoutes.store.form(production)
             }
             fields={(errors) => (
-                <>
-                    <Field
-                        name="name"
-                        label={t('field.name')}
-                        error={errors.name}
-                    >
-                        <Input
-                            id="name"
-                            name="name"
-                            defaultValue={character?.name}
-                            required
-                        />
-                    </Field>
-                    <Field
-                        name="aliases"
-                        label={t('characters.aliases')}
-                        error={errors.aliases}
-                    >
-                        <Input
-                            id="aliases"
-                            name="aliases"
-                            defaultValue={character?.aliases.join(', ')}
-                        />
-                    </Field>
-                    <Field
-                        name="kind"
-                        label={t('characters.kind')}
-                        error={errors.kind}
-                    >
-                        <Select
-                            id="kind"
-                            name="kind"
-                            defaultValue={character?.kind ?? 'supporting'}
-                        >
-                            {kinds.map((kind) => (
-                                <option key={kind} value={kind}>
-                                    {t(`character_kind.${kind}`)}
-                                </option>
-                            ))}
-                        </Select>
-                    </Field>
-                </>
+                <CharacterFields character={character} errors={errors} />
             )}
         />
     );

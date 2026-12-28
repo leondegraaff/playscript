@@ -46,7 +46,7 @@ class IdeaController extends Controller
         IdeaBoard::add($production, $this->member($request, $production), [
             'text' => $isLink ? null : $text,
             'url' => $isLink ? $text : null,
-            'photo_path' => $photo?->store("productions/{$production->id}/ideas"),
+            'photo_path' => $photo?->store("productions/{$production->id}"),
         ]);
 
         return back();
@@ -99,12 +99,7 @@ class IdeaController extends Controller
 
     public function storePhoto(Request $request, Production $production, Idea $idea): RedirectResponse
     {
-        $request->validate(['photo' => Photos::RULES]);
-        $old = $idea->photo_path;
-        /** @var UploadedFile $photo */
-        $photo = $request->file('photo');
-        $idea->update(['photo_path' => $photo->store("productions/{$production->id}/ideas")]);
-        Photos::delete($old);
+        Photos::replace($request, $production, $idea);
 
         return back();
     }

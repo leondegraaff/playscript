@@ -6,6 +6,8 @@ use App\Enums\SceneStatus;
 use App\Models\Production;
 use App\Models\Scene;
 use App\Support\CueSync;
+use App\Support\IdeaBoard;
+use App\Support\IdeaUses;
 use App\Support\RunningOrder;
 use App\Support\ScenePlan;
 use App\Support\ScriptTab;
@@ -40,12 +42,17 @@ class ScenePlanController extends Controller
     public function store(Request $request, Production $production): RedirectResponse
     {
         $data = $this->validated($request, $production);
+        $idea = IdeaUses::asked($request, $production);
 
-        DB::transaction(function () use ($production, $data): void {
+        DB::transaction(function () use ($production, $data, $idea): void {
             $production->lock();
             $scene = $production->scenes()->create([...Arr::except($data, 'characters'), 'status' => SceneStatus::Planned]);
             $scene->plannedCharacters()->sync($data['characters'] ?? []);
             RunningOrder::insert($production, $scene, null);
+
+            if ($idea !== null) {
+                IdeaUses::made($production, $idea, $scene);
+            }
         });
 
         return back();
@@ -134,6 +141,18 @@ class ScenePlanController extends Controller
             RunningOrder::remove($production, $planScene);
             $planScene->delete();
         });
+
+        return back();
+    }
+
+    /**
+     * Back to the board with ideas, out of the plan.
+     */
+    public function park(Request $request, Production $production, Scene $planScene): RedirectResponse
+    {
+        abort_if($planScene->status !== SceneStatus::Planned, 404);
+
+        IdeaBoard::fromScene($production, $production->memberFor($request->user()) ?? abort(404), $planScene);
 
         return back();
     }

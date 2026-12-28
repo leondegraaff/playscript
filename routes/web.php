@@ -13,6 +13,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\IdeaController;
 use App\Http\Controllers\IdeaReplyController;
 use App\Http\Controllers\IdeaStackController;
+use App\Http\Controllers\IdeaUseController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LookController;
@@ -105,6 +106,8 @@ Route::middleware('auth')->group(function () {
                 Route::post('plan/{planScene}/start', [ScenePlanController::class, 'start'])->name('plan.start');
                 Route::delete('plan/{planScene}/start', [ScenePlanController::class, 'stop'])->name('plan.stop');
 
+                Route::post('plan/{planScene}/idea', [ScenePlanController::class, 'park'])->name('plan.park');
+
                 Route::post('ideas', [IdeaController::class, 'store'])->name('ideas.store');
                 Route::patch('ideas/{idea}', [IdeaController::class, 'update'])->name('ideas.update');
                 Route::delete('ideas/{idea}', [IdeaController::class, 'destroy'])->name('ideas.destroy');
@@ -114,6 +117,9 @@ Route::middleware('auth')->group(function () {
                 Route::post('ideas/{idea}/replies', [IdeaReplyController::class, 'store'])->name('idea-replies.store');
                 Route::patch('ideas/{idea}/replies/{reply}', [IdeaReplyController::class, 'update'])->name('idea-replies.update');
                 Route::delete('ideas/{idea}/replies/{reply}', [IdeaReplyController::class, 'destroy'])->name('idea-replies.destroy');
+                Route::post('ideas/{idea}/uses', [IdeaUseController::class, 'store'])->name('idea-uses.store');
+                Route::delete('ideas/{idea}/uses/{use}', [IdeaUseController::class, 'destroy'])->name('idea-uses.destroy');
+                Route::delete('ideas/{idea}/uses/{use}/made', [IdeaUseController::class, 'undo'])->name('idea-uses.undo');
                 Route::post('idea-stacks', [IdeaStackController::class, 'store'])->name('idea-stacks.store');
                 Route::patch('idea-stacks/{ideaStack}', [IdeaStackController::class, 'update'])->name('idea-stacks.update');
                 Route::put('idea-stacks/{ideaStack}/place', [IdeaStackController::class, 'move'])->name('idea-stacks.move');

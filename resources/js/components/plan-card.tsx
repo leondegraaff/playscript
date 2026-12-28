@@ -1,5 +1,5 @@
 import { Link, router } from '@inertiajs/react';
-import { Ellipsis, Music } from 'lucide-react';
+import { ChevronRight, Ellipsis, Lightbulb, Music } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import Pill from '@/components/pill';
@@ -13,15 +13,21 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { duration } from '@/lib/duration';
 import { t } from '@/lib/i18n';
+import { ideaName } from '@/lib/ideas';
 import type { PlanCard as Card } from '@/lib/scene-plan';
-import { charactersIn, differences, minutes, namesOf } from '@/lib/scene-plan';
+import {
+    charactersIn,
+    differences,
+    minutes,
+    namesOf,
+    SUMMARY_LENGTH,
+} from '@/lib/scene-plan';
 import { cn } from '@/lib/utils';
 import { planVisit } from '@/lib/visits';
+import { index as ideasPage } from '@/routes/productions/ideas';
 import { stop, update } from '@/routes/productions/plan';
 import { show } from '@/routes/productions/scenes';
 import type { PlanCharacter, PlanMusic, PlanScene } from '@/types';
-
-const SUMMARY_LENGTH = 280;
 
 const tones = {
     planned: 'quiet',
@@ -32,7 +38,7 @@ const tones = {
 
 /** What a card can ask of the page around it. */
 export type PlanAction = {
-    kind: 'edit' | 'start' | 'remove';
+    kind: 'edit' | 'start' | 'remove' | 'park';
     scene: PlanScene;
 };
 
@@ -105,10 +111,11 @@ function SceneCard({
 
     return (
         <article
+            id={`scene-${scene.id}`}
             draggable={canChange && !isTyping}
             aria-labelledby={`scene-${scene.id}-title`}
             className={cn(
-                'flex flex-col gap-2.5 rounded-lg border p-3.5 md:rounded-md',
+                'flex scroll-my-24 flex-col gap-2.5 rounded-lg border p-3.5 md:rounded-md',
                 isPlanned ? 'border-dashed bg-paper' : 'bg-surface',
             )}
         >
@@ -139,23 +146,30 @@ function SceneCard({
                                 disabled={isFirst}
                                 onSelect={() => onMove(-1)}
                             >
-                                {t('plan.earlier')}
+                                {t('scene_plan.earlier')}
                             </DropdownMenuItem>
                             <DropdownMenuItem
                                 disabled={isLast}
                                 onSelect={() => onMove(1)}
                             >
-                                {t('plan.later')}
+                                {t('scene_plan.later')}
                             </DropdownMenuItem>
                             <DropdownMenuItem onSelect={() => act('edit')}>
                                 {t('common.edit')}
                             </DropdownMenuItem>
                             {isPlanned && (
-                                <DropdownMenuItem
-                                    onSelect={() => act('remove')}
-                                >
-                                    {t('common.remove')}
-                                </DropdownMenuItem>
+                                <>
+                                    <DropdownMenuItem
+                                        onSelect={() => act('park')}
+                                    >
+                                        {t('scene_plan.park')}
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        onSelect={() => act('remove')}
+                                    >
+                                        {t('common.remove')}
+                                    </DropdownMenuItem>
+                                </>
                             )}
                             {!isPlanned && !scene.is_in_use && (
                                 <DropdownMenuItem
@@ -169,7 +183,7 @@ function SceneCard({
                                         )
                                     }
                                 >
-                                    {t('plan.stop')}
+                                    {t('scene_plan.stop')}
                                 </DropdownMenuItem>
                             )}
                         </DropdownMenuContent>
@@ -184,10 +198,10 @@ function SceneCard({
                 >
                     <SavedText
                         value={scene.summary ?? ''}
-                        aria-label={t('plan.summary_of', {
+                        aria-label={t('scene_plan.summary_of', {
                             title: scene.title,
                         })}
-                        placeholder={t('plan.summary')}
+                        placeholder={t('scene_plan.summary')}
                         maxLength={SUMMARY_LENGTH}
                         className="-mx-1.5 w-[calc(100%+0.75rem)] border-transparent bg-transparent px-1.5 leading-normal placeholder:text-muted placeholder-shown:border-soft hover:border-soft"
                         onSave={(summary) =>
@@ -207,8 +221,8 @@ function SceneCard({
                 <span className="min-w-0 break-words">{scene.setting}</span>
                 <span className="shrink-0">
                     {scene.seconds === null
-                        ? t('plan.no_duration')
-                        : t('plan.count_minutes', {
+                        ? t('scene_plan.no_duration')
+                        : t('scene_plan.count_minutes', {
                               count: minutes(scene.seconds),
                           })}
                 </span>
@@ -226,19 +240,27 @@ function SceneCard({
                     ))}
                 </ul>
             ) : (
-                <p className="text-small text-muted">{t('plan.nobody')}</p>
+                <p className="text-small text-muted">
+                    {t('scene_plan.nobody')}
+                </p>
             )}
             {missing.length > 0 && (
                 <Difference>
-                    {t('plan.missing', { names: namesOf(missing, characters) })}
+                    {t('scene_plan.missing', {
+                        names: namesOf(missing, characters),
+                    })}
                 </Difference>
             )}
             {unplanned.length > 0 && (
                 <Difference>
-                    {t('plan.unplanned', {
+                    {t('scene_plan.unplanned', {
                         names: namesOf(unplanned, characters),
                     })}
                 </Difference>
+            )}
+
+            {scene.ideas.length > 0 && (
+                <Ideas production={production} ideas={scene.ideas} />
             )}
 
             <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -248,23 +270,62 @@ function SceneCard({
                 {isPlanned ? (
                     canChange && (
                         <Button variant="outline" onClick={() => act('start')}>
-                            {t('plan.start')}
+                            {t('scene_plan.start')}
                         </Button>
                     )
                 ) : (
                     <Button variant="outline" asChild>
                         <Link
                             href={show({ production, scene: scene.id })}
-                            aria-label={t('plan.open_scene', {
+                            aria-label={t('scene_plan.open_scene', {
                                 title: scene.title,
                             })}
                         >
-                            {t('plan.open')}
+                            {t('scene_plan.open')}
                         </Link>
                     </Button>
                 )}
             </div>
         </article>
+    );
+}
+
+/** What hangs on it from the board. */
+function Ideas({
+    production,
+    ideas,
+}: {
+    production: string;
+    ideas: PlanScene['ideas'];
+}) {
+    return (
+        <details className="group text-small">
+            <summary className="-mx-1.5 flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-sm px-1.5 -outline-offset-2 hover:bg-soft [&::-webkit-details-marker]:hidden">
+                <Lightbulb className="size-4 shrink-0" aria-hidden="true" />
+                {ideas.length === 1
+                    ? t('ideas.count_one')
+                    : t('ideas.count_many', { count: ideas.length })}
+                <ChevronRight
+                    className="ml-auto size-4 group-open:rotate-90"
+                    aria-hidden="true"
+                />
+            </summary>
+            <ul>
+                {ideas.map((idea) => (
+                    <li key={idea.id}>
+                        <Link
+                            href={`${ideasPage.url(production)}#idea-${idea.id}`}
+                            draggable={false}
+                            className="flex min-h-11 items-center underline"
+                        >
+                            <span className="min-w-0 break-words">
+                                {ideaName(idea) || t('ideas.photo')}
+                            </span>
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </details>
     );
 }
 

@@ -18,7 +18,7 @@ export default function PlanTable({
         <div className="flex min-w-0 flex-col gap-3">
             <div
                 role="region"
-                aria-label={t('plan.per_scene')}
+                aria-label={t('scene_plan.per_scene')}
                 tabIndex={0}
                 className="overflow-x-auto rounded-lg border bg-surface"
             >
@@ -42,7 +42,7 @@ export default function PlanTable({
                                 scope="col"
                                 className="px-4 py-2.5 align-bottom text-small font-normal"
                             >
-                                {t('plan.scenes')}
+                                {t('scene_plan.scenes')}
                             </th>
                         </tr>
                     </thead>
@@ -84,7 +84,11 @@ export default function PlanTable({
                         className="flex items-center gap-2"
                     >
                         <Dot isInText={isInText} />
-                        {t(isInText ? 'plan.in_text' : 'scene_status.planned')}
+                        {t(
+                            isInText
+                                ? 'scene_plan.in_text'
+                                : 'scene_status.planned',
+                        )}
                     </span>
                 ))}
             </p>
@@ -96,7 +100,9 @@ function Dot({ isInText }: { isInText: boolean }) {
     return (
         <span
             role="img"
-            aria-label={t(isInText ? 'plan.in_text' : 'scene_status.planned')}
+            aria-label={t(
+                isInText ? 'scene_plan.in_text' : 'scene_status.planned',
+            )}
             className={cn(
                 'inline-block size-3.5 rounded-pill border-2 border-ink align-middle',
                 isInText && 'bg-ink',

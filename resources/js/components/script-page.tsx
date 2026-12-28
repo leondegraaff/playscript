@@ -47,7 +47,7 @@ export default function ScriptPage({
                     label={t('script.title')}
                     tabs={[
                         { label: t('ideas.title'), href: ideas(slug) },
-                        { label: t('plan.title'), href: plan(slug) },
+                        { label: t('scene_plan.title'), href: plan(slug) },
                         {
                             label: t('script.title'),
                             href: script(slug),

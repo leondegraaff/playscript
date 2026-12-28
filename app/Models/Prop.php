@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Concerns\ComesFromScript;
 use App\Concerns\IsWork;
+use App\Concerns\UsedByIdeas;
 use App\Contracts\Workable;
 use App\Enums\Acquire;
 use App\Enums\Department;
@@ -47,6 +48,7 @@ class Prop extends Model implements Workable
     use HasFactory;
 
     use IsWork;
+    use UsedByIdeas;
 
     /**
      * @var array<string, string>
