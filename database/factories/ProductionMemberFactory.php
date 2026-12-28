@@ -23,7 +23,8 @@ class ProductionMemberFactory extends Factory
         return [
             'production_id' => Production::factory(),
             'user_id' => User::factory(),
-            'display_name' => fake()->firstName(),
+            // Never the name a test chose for someone else.
+            'display_name' => 'Lid '.fake()->unique()->numberBetween(1, 99999),
             'invite_token' => null,
         ];
     }
