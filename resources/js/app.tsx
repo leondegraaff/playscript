@@ -22,6 +22,7 @@ void createInertiaApp({
                 return AuthLayout;
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
+            case name.startsWith('display/'):
             case name === 'productions/scene':
             case name === 'productions/practice/scene':
             case name === 'productions/recording/scene':

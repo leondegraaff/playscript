@@ -17,6 +17,13 @@ class HandleAppearance
      */
     public function handle(Request $request, Closure $next): Response
     {
+        // A large screen gets light or dark from the remote.
+        if ($request->routeIs('display.*')) {
+            View::share('appearance', Appearance::Light);
+
+            return $next($request);
+        }
+
         $cookie = $request->cookie('appearance');
 
         View::share('appearance', $request->user()->appearance

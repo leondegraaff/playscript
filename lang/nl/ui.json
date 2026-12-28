@@ -1172,5 +1172,17 @@
     "ideas.undo": "Maak :name ongedaan",
     "scene_plan.park": "Terug naar ideeën",
     "scene_plan.park_confirm": ":title gaat uit het plan. De titel, kern en plek worden één idee in 'Niet nu'. Gekozen personages en de duur vervallen.",
-    "print.document.scene-plan": "Scèneplan"
+    "print.document.scene-plan": "Scèneplan",
+    "display.title": "Groot scherm",
+    "display.scan": "Scan met je telefoon",
+    "display.qr": "QR-code om dit scherm te koppelen",
+    "display.link": "Scherm koppelen",
+    "display.code": "Code op het scherm",
+    "display.code_invalid": "Deze code is niet bekend of verlopen.",
+    "display.production": "Productie",
+    "display.show_here": "Toon op dit scherm",
+    "display.open_here": "Toon in dit venster",
+    "display.another": "Ander scherm koppelen",
+    "display.linked": "Gekoppeld door :name om :time",
+    "display.stop": "Stoppen"
 }

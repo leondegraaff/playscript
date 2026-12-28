@@ -1,6 +1,7 @@
 import { router, usePage } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 import ConfirmDialog from '@/components/confirm-dialog';
+import DisplayLink from '@/components/display/link';
 import FormDialog from '@/components/form-dialog';
 import type { PlanAction } from '@/components/plan-card';
 import PlanCard from '@/components/plan-card';
@@ -77,20 +78,23 @@ export default function ScenePlan({
                     : undefined
             }
             actions={
-                canChange && (
-                    <FormDialog
-                        title={t('order.add_scene')}
-                        submitLabel={t('common.add')}
-                        trigger={<Button>{t('order.add_scene')}</Button>}
-                        form={store.form(slug)}
-                        fields={(errors) => (
-                            <PlanFields
-                                characters={characters}
-                                errors={errors}
-                            />
-                        )}
-                    />
-                )
+                <>
+                    <DisplayLink production={slug} />
+                    {canChange && (
+                        <FormDialog
+                            title={t('order.add_scene')}
+                            submitLabel={t('common.add')}
+                            trigger={<Button>{t('order.add_scene')}</Button>}
+                            form={store.form(slug)}
+                            fields={(errors) => (
+                                <PlanFields
+                                    characters={characters}
+                                    errors={errors}
+                                />
+                            )}
+                        />
+                    )}
+                </>
             }
         >
             {cards.length === 0 ? (

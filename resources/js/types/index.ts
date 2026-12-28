@@ -10,3 +10,4 @@ export type * from './practice';
 export type * from './audio';
 export type * from './offline';
 export type * from './work';
+export type * from './display';

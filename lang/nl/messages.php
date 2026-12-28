@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'display_code_invalid' => 'Deze code is niet bekend of verlopen.',
     'scene_untitled' => 'Zonder titel',
     'name_unknown' => ':name is geen personage.',
     'revision_recorded' => 'Revisie :number vastgelegd.',

@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Display;
+use App\Models\Production;
+use App\Models\ProductionMember;
+use App\Support\DisplayPairing;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * The large screens of a production, from the phone of a writer.
+ */
+class DisplayController extends Controller
+{
+    public function index(Production $production): Response
+    {
+        return Inertia::render('productions/displays', [
+            'displays' => $this->displays($production),
+        ]);
+    }
+
+    public function store(Request $request, Production $production): RedirectResponse
+    {
+        $data = $request->validate(['code' => ['required', 'string', 'max:20']]);
+        $code = (string) preg_replace('/\s+/', '', $data['code']);
+
+        if (DisplayPairing::link($production, $this->member($request, $production), $code) === null) {
+            throw ValidationException::withMessages(['code' => __('messages.display_code_invalid')]);
+        }
+
+        return to_route('productions.displays.index', $production);
+    }
+
+    /**
+     * This browser is the screen, on a laptop with a cable.
+     */
+    public function storeHere(Request $request, Production $production): RedirectResponse
+    {
+        DisplayPairing::linkHere($request, $production, $this->member($request, $production));
+
+        return back();
+    }
+
+    public function destroy(Production $production, Display $display): RedirectResponse
+    {
+        $display->delete();
+
+        return back();
+    }
+
+    /**
+     * The one that was linked last comes first.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function displays(Production $production): array
+    {
+        return array_values($production->displays()->with('linker.user')->latest('id')->get()
+            ->each(fn (Display $display) => $display->setRelation('production', $production))
+            ->filter(fn (Display $display) => $display->isAllowed())
+            ->map(fn (Display $display) => [
+                ...$display->only('id', 'code'),
+                'linked_by' => $display->linker->display_name,
+                'linked_at' => $display->created_at->timezone((string) config('app.local_timezone'))->format('H:i'),
+            ])
+            ->all());
+    }
+
+    private function member(Request $request, Production $production): ProductionMember
+    {
+        return $production->memberFor($request->user()) ?? abort(404);
+    }
+}

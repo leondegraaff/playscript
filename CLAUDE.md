@@ -93,6 +93,8 @@ Bij tegenspraak gaat de specificatie voor het datamodel, en het datamodel voor h
 38. **PlayScript bedenkt niets.** De tool ordent wat mensen invoeren. Hij stelt geen ideeën, scènes of zinnen voor.
 39. **Er is één volgorde.** Het scèneplan en het draaiboek zijn hetzelfde. Er is geen plan dat uit de pas kan lopen met het script.
 40. **De tekst wint van het plan.** Zodra er tekst is, bepaalt die wie er in een scène zit. Het plan toont het verschil en past niets aan.
+41. **Een scherm is geen gebruiker.** Een groot scherm heeft een eigen sleutel, ziet alleen het bord en het plan van één productie, en wijzigt alleen zijn eigen stand.
+42. **Wie het plan niet mag zien, kan het ook niet laten zien.** De koppeling van een scherm leunt bij elk verzoek op het recht van degene die koppelde.
 
 ## Taal en namen
 
@@ -180,6 +182,9 @@ Code, tabellen, kolommen en commits zijn Engels. Interfacetekst en documentatie 
 | gepland | `planned` |
 | kern | `summary` |
 | begin met schrijven | start scene |
+| groot scherm | `Display` |
+| koppelen, afstandsbediening | pairing, remote |
+| uitlichten | focus |
 
 ## Commando's
 

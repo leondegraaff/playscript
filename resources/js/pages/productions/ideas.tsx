@@ -3,6 +3,7 @@ import { ChevronRight, Ellipsis } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import ConfirmDialog from '@/components/confirm-dialog';
+import DisplayLink from '@/components/display/link';
 import Field from '@/components/field';
 import FormDialog from '@/components/form-dialog';
 import type { IdeaAction } from '@/components/idea-card';
@@ -124,19 +125,22 @@ export default function Ideas({
                     : t('ideas.count_many', { count })
             }
             actions={
-                canChange && (
-                    <FormDialog
-                        title={t('ideas.add_stack')}
-                        submitLabel={t('common.add')}
-                        trigger={
-                            <Button variant="outline">
-                                {t('ideas.add_stack')}
-                            </Button>
-                        }
-                        form={stackRoutes.store.form(slug)}
-                        fields={(errors) => <StackField errors={errors} />}
-                    />
-                )
+                <>
+                    <DisplayLink production={slug} />
+                    {canChange && (
+                        <FormDialog
+                            title={t('ideas.add_stack')}
+                            submitLabel={t('common.add')}
+                            trigger={
+                                <Button variant="outline">
+                                    {t('ideas.add_stack')}
+                                </Button>
+                            }
+                            form={stackRoutes.store.form(slug)}
+                            fields={(errors) => <StackField errors={errors} />}
+                        />
+                    )}
+                </>
             }
         >
             {canChange && (

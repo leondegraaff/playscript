@@ -114,7 +114,7 @@ Eén risico blijft: iemand kan een schrijver een QR-code sturen van een scherm d
 
 ## Regels
 
-Bij stap 1 komen deze in `CLAUDE.md`, als regel 41 en 42:
+Deze staan als regel 41 en 42 in `CLAUDE.md`:
 
 1. **Een scherm is geen gebruiker.** Het heeft een eigen sleutel, ziet alleen het bord en het plan van één productie, en wijzigt alleen zijn eigen stand.
 2. **Wie het plan niet mag zien, kan het ook niet laten zien.** Een koppeling leunt bij elk verzoek op het recht van degene die koppelde.

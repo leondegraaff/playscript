@@ -8,6 +8,9 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CostumeChangeController;
 use App\Http\Controllers\CueController;
 use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\DisplayController;
+use App\Http\Controllers\DisplayPairingController;
+use App\Http\Controllers\DisplayScreenController;
 use App\Http\Controllers\GenerationController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\IdeaController;
@@ -66,11 +69,18 @@ Route::middleware('throttle:30,1')->group(function () {
     Route::post('invitations/{token}', [InvitationController::class, 'accept'])->name('invitations.accept');
 });
 
+// The address of a large screen. It has a key of its own instead of a user.
+Route::prefix('scherm')->name('display.')->middleware('cache.headers:no_store')->group(function () {
+    Route::get('/', [DisplayScreenController::class, 'show'])->name('show');
+});
+
 Route::get('manifest.webmanifest', ManifestController::class)->name('manifest');
 Route::get('calendar/{token}.ics', [CalendarController::class, 'show'])->middleware('throttle:60,1')->name('calendar');
 
 Route::middleware('auth')->group(function () {
     Route::get('/', HomeController::class)->name('home');
+
+    Route::get('scherm/{code}', [DisplayPairingController::class, 'show'])->where('code', '[A-Za-z0-9]{4}')->name('pairing.show');
 
     Route::get('productions', [ProductionController::class, 'index'])->name('productions.index');
 
@@ -96,6 +106,11 @@ Route::middleware('auth')->group(function () {
                 Route::get('script/ideas', [IdeaController::class, 'index'])->name('ideas.index');
                 Route::get('script/plan', [ScenePlanController::class, 'index'])->name('plan.index');
                 Route::get('ideas/{idea}/photo', [IdeaController::class, 'photo'])->name('ideas.photo');
+
+                Route::get('script/display', [DisplayController::class, 'index'])->name('displays.index');
+                Route::post('displays', [DisplayController::class, 'store'])->middleware('throttle:20,1')->name('displays.store');
+                Route::post('displays/here', [DisplayController::class, 'storeHere'])->name('displays.here');
+                Route::delete('displays/{display}', [DisplayController::class, 'destroy'])->name('displays.destroy');
             });
 
             Route::middleware('can:changePlan,production')->group(function () {

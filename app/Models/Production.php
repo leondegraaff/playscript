@@ -185,6 +185,16 @@ class Production extends Model
     }
 
     /**
+     * The large screens that show it now.
+     *
+     * @return HasMany<Display, $this>
+     */
+    public function displays(): HasMany
+    {
+        return $this->hasMany(Display::class)->where('expires_at', '>', now());
+    }
+
+    /**
      * @return HasMany<MusicItem, $this>
      */
     public function musicItems(): HasMany

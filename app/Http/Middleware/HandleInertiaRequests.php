@@ -30,12 +30,21 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'donationUrl' => config('app.donation_url'),
-            'auth' => fn () => ['user' => $this->user($request->user())],
-            'productions' => fn () => $this->productions($request->user()),
+            'auth' => fn () => ['user' => $this->user($this->viewer($request))],
+            'productions' => fn () => $this->productions($this->viewer($request)),
             'currentProduction' => fn () => $this->currentProduction($request),
             // For the tab, so only where the tabs are.
             'tightChanges' => fn () => $request->routeIs(...self::WITH_TABS) ? $this->tightChanges($request) : null,
         ];
+    }
+
+    /**
+     * A large screen has a key and no user, also in a browser where someone
+     * is logged in: everybody in the room can read along.
+     */
+    private function viewer(Request $request): ?User
+    {
+        return $request->routeIs('display.*') ? null : $request->user();
     }
 
     private function tightChanges(Request $request): ?int
@@ -87,7 +96,7 @@ class HandleInertiaRequests extends Middleware
      */
     private function currentProduction(Request $request): ?array
     {
-        $user = $request->user();
+        $user = $this->viewer($request);
 
         if ($user === null) {
             return null;

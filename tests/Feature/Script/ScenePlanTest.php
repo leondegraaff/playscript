@@ -27,7 +27,7 @@ const WITHOUT_WORDS = [
 ];
 
 /** The pages that are about the plan, for whoever writes. */
-const WITH_PLAN = ['productions.ideas.index', 'productions.plan.index'];
+const WITH_PLAN = ['productions.ideas.index', 'productions.plan.index', 'productions.displays.index'];
 
 /**
  * The demo, with a plan that nobody but the writers may know of.
