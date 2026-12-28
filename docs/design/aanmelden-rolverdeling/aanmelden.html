@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schets: aanmelden</title>
+<link rel="stylesheet" href="../fase-5/schets.css"><link rel="stylesheet" href="mensen.css"><script src="../fase-5/schets.js"></script><script src="mensen.js"></script></head><body>
+<main>
+<header><div><h1>Mensen</h1><p class="sub" id="sub"></p></div></header>
+<nav class="tabs" aria-label="Mensen"></nav>
+<section class="card link"><div><b>Groepslink</b><p class="muted">playscript.voorbeeld.nl/meedoen/veer-7k2p · tot en met 15 januari</p></div><div class="acts"><button class="btn" id="qr">QR-code</button><button class="btn" id="copy">Kopieer link</button></div></section>
+<div class="tools"><div class="chips" role="group" aria-label="Filter op functie"></div></div>
+<div class="bulk card" hidden><b></b><button class="btn main" id="bulk">Deel samen in</button></div>
+<ul class="people"></ul>
+</main>
+<section class="phonewrap" aria-label="De telefoon van Nina"><p class="muted small">De telefoon van Nina</p><div class="phone"></div></section>
+<dialog id="admit"><form method="dialog"><h2></h2><fieldset class="checks"></fieldset><label class="f" id="linkto">Koppel aan bestaand lid<select class="in"><option>Nieuw lid</option><option>Nina (zonder account)</option></select></label><footer><button class="btn" value="">Annuleren</button><button class="btn main" value="ok">Toelaten</button></footer></form></dialog>
+<script>
+page('Mensen', [['Leden', '#'], ['Aanmeldingen', 'aanmelden.html']], 'Aanmeldingen');
+const jobs = ['Speler', 'Schrijver', 'Decor', 'Rekwisieten', 'Techniek', 'Band', 'Grime en kleding', 'Kantine'];
+const start = () => [
+  { id: 1, name: 'Marit', jobs: ['Speler', 'Grime en kleding'], size: 'Liever een grote rol', note: '' },
+  { id: 2, name: 'Joost', jobs: ['Decor', 'Techniek'], note: 'Ik heb een bus en een zaagtafel.' },
+  { id: 3, name: 'Hamza', jobs: ['Speler'], size: 'Liever een kleine rol', note: 'In maart ben ik drie weken weg.' },
+  { id: 4, name: 'Elke', jobs: ['Schrijver', 'Speler'], size: 'Rol maakt niet uit', note: '' },
+  { id: 5, name: 'Pieter', jobs: ['Band', 'Decor'], note: 'Contrabas.' },
+  { id: 6, name: 'Lotte', jobs: ['Kantine', 'Rekwisieten'], note: '' },
+];
+let people = start(), filter = null, picked = new Set(), target = [], phase = 'form', mine = null;
+const box = (name, v, on) => `<label class="check"><input type="checkbox" name="${name}" value="${v}" ${on ? 'checked' : ''}><span>${v}</span></label>`;
+
+function draw() {
+  const list = people.filter((p) => !filter || p.jobs.includes(filter));
+  $('#sub').textContent = `Voorjaarsstuk 2027 · ${people.length} ${people.length === 1 ? 'aanmelding' : 'aanmeldingen'}`;
+  $('.chips').innerHTML = [null, ...jobs].map((j) => `<button class="chip" data-filter="${j ?? ''}" aria-pressed="${j === filter}">${j ?? 'Iedereen'} ${j ? people.filter((p) => p.jobs.includes(j)).length : people.length}</button>`).join('');
+  $('.people').innerHTML = list.map((p) => `<li class="card person ${p.fresh ? 'fresh' : ''}"><label class="pickbox"><input type="checkbox" data-pick="${p.id}" ${picked.has(p.id) ? 'checked' : ''} aria-label="Kies ${esc(p.name)}"></label>
+    <div class="info"><h2>${esc(p.name)}</h2><p class="who">${p.jobs.map((j) => `<span class="pill">${j}</span>`).join('')}</p>${p.size ? `<p class="muted">${p.size}</p>` : ''}${p.note ? `<p>${esc(p.note)}</p>` : ''}</div>
+    <div class="acts"><button class="btn" data-no="${p.id}">Afwijzen</button><button class="btn" data-yes="${p.id}">Toelaten</button></div></li>`).join('') || '<li class="muted">Geen aanmeldingen</li>';
+  $('.bulk').hidden = picked.size < 2; $('.bulk b').textContent = `${picked.size} mensen gekozen`;
+}
+function phone() {
+  $('.phone').innerHTML = phase === 'done'
+    ? `<div class="body"><h1>Je aanmelding is verstuurd</h1><p>Voorjaarsstuk 2027<br><span class="muted">Het veer van half negen</span></p><p class="who">${mine.jobs.map((j) => `<span class="pill">${j}</span>`).join('')}</p><button class="btn" id="edit">Wijzig</button><button class="btn" id="undo">Trek in</button></div>`
+    : phase === 'in'
+    ? `<div class="body"><h1>Je doet mee</h1><p>Voorjaarsstuk 2027<br><span class="muted">Het veer van half negen</span></p><p class="who">${mine.jobs.map((j) => `<span class="pill done">${j}</span>`).join('')}</p><a class="btn main" href="#">Open de productie</a></div>`
+    : `<form class="body"><h1>Doe mee met Voorjaarsstuk 2027</h1><p class="muted">Het veer van half negen</p>
+      <label class="f">Naam<input class="in" name="name" value="Nina" required></label><label class="f">E-mailadres<input class="in" type="email" value="nina@example.com" required></label><label class="f">Wachtwoord<input class="in" type="password" value="voorbeeld-1234" required></label>
+      <a href="#">Ik heb al een account</a>
+      <fieldset class="checks"><legend>Wat wil je doen?</legend>${jobs.map((j) => box('job', j, mine ? mine.jobs.includes(j) : ['Speler', 'Decor'].includes(j))).join('')}</fieldset><p class="err" role="alert" hidden>Kies minstens één functie.</p>
+      <fieldset class="size"><legend>Welke rol heeft je voorkeur?</legend><div class="seg">${['Groot', 'Klein', 'Maakt niet uit'].map((v) => `<label><input class="sr" type="radio" name="size" value="${v}" ${v === 'Maakt niet uit' ? 'checked' : ''}><span>${v}</span></label>`).join('')}</div></fieldset>
+      <label class="f">Opmerking<textarea class="in" name="note" rows="2">${esc(mine?.note ?? '')}</textarea></label><button class="btn main">Meld je aan</button></form>`;
+  size();
+}
+const size = () => { const f = $('.phone .size'); if (f) f.hidden = !$('.phone [value=Speler]').checked; };
+$('.phone').addEventListener('change', size);
+$('.phone').addEventListener('submit', (e) => {
+  e.preventDefault(); const d = new FormData(e.target), j = d.getAll('job');
+  if (!j.length) { $('.phone .err').hidden = false; return; }
+  const s = { Groot: 'Liever een grote rol', Klein: 'Liever een kleine rol' }[d.get('size')] ?? 'Rol maakt niet uit';
+  people = people.filter((p) => p.id !== 99);
+  mine = { id: 99, name: d.get('name'), jobs: j, size: j.includes('Speler') ? s : null, note: d.get('note'), fresh: true };
+  people.unshift(mine); phase = 'done'; draw(); phone();
+});
+function open(ids) {
+  target = ids; const one = people.find((p) => p.id === ids[0]);
+  $('#admit h2').textContent = ids.length === 1 ? `${one.name} toelaten` : `${ids.length} mensen toelaten`;
+  $('#admit .checks').innerHTML = `<legend>Functies</legend>` + jobs.map((j) => box('do', j, ids.length === 1 && one.jobs.includes(j))).join('');
+  $('#linkto').hidden = ids.length > 1 || one.id !== 99; $('#admit').returnValue = ''; $('#admit').showModal();
+}
+function gone(ids) { people = people.filter((p) => !ids.includes(p.id)); ids.forEach((i) => picked.delete(i)); draw(); phone(); }
+$('#admit').addEventListener('close', () => {
+  if ($('#admit').returnValue !== 'ok') return;
+  if (target.includes(99)) { mine.jobs = [...document.querySelectorAll('#admit [name=do]:checked')].map((i) => i.value); phase = 'in'; }
+  gone(target);
+});
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if ('filter' in b.dataset) { filter = b.dataset.filter || null; draw(); }
+  if (b.dataset.yes) open([+b.dataset.yes]);
+  if (b.dataset.no) { if (+b.dataset.no === 99) { mine = null; phase = 'form'; } gone([+b.dataset.no]); }
+  if (b.id === 'bulk') open([...picked]);
+  if (b.id === 'copy') b.textContent = 'Gekopieerd';
+  if (b.id === 'edit') { phase = 'form'; phone(); }
+  if (b.id === 'undo') { mine = null; phase = 'form'; gone([99]); }
+});
+document.addEventListener('change', (e) => { const i = +e.target.dataset?.pick; if (!i) return; e.target.checked ? picked.add(i) : picked.delete(i); draw(); $(`[data-pick="${i}"]`)?.focus(); });
+draw(); phone();
+</script></body></html>

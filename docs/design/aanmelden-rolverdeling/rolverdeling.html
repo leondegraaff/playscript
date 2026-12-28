@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schets: rolverdeling</title>
+<link rel="stylesheet" href="../fase-5/schets.css"><link rel="stylesheet" href="mensen.css"><script src="../fase-5/schets.js"></script><script src="mensen.js"></script></head><body>
+<main>
+<header><div><h1>Personages</h1><p class="sub" id="sub"></p></div><button class="btn main" id="fix">Stel vast</button></header>
+<nav class="tabs" aria-label="Personages"></nav>
+<div class="split"><section aria-label="Rollen"><ul class="roles"></ul><p class="key"><span><i class="dot full"></i>In de tekst</span><span><i class="dot"></i>Gepland</span></p></section><section class="card cands" aria-label="Spelers"></section></div>
+</main>
+<dialog id="sure"><form method="dialog"><h2>Rolverdeling vaststellen</h2><ul class="changes"></ul><footer><button class="btn" value="">Annuleren</button><button class="btn main" value="ok">Stel vast</button></footer></form></dialog>
+<script>
+page('Personages', [['Lijst', '#'], ['Rolverdeling', 'rolverdeling.html']], 'Rolverdeling');
+// Scènes 1 tot en met 4 hebben tekst, 5 tot en met 8 zijn gepland.
+const written = 4, R = 14, V = 3;
+const roles = [['Hanna', [1, 2, 4, 5, 6, 7, 8], 96], ['Ilse', [1, 2, 3, 5, 6, 8], 61], ['Bram', [1, 2, 3, 5, 6, 7, 8], 58], ['Douwe', [1, 2, 3, 4, 5, 7, 8], 49], ['Vera', [1, 2, 3, 5, 6, 8], 37], ['Reiziger', [1, 8], 6], ['Kaartjesknipper', [3], 11]].map(([name, scenes, lines]) => ({ name, scenes, lines }));
+// no en maybe: nummers van repetities. shows: gemiste voorstellingen.
+const people = [
+  ['Elke', 'Maakt niet uit', [3], [], 0], ['Hamza', 'Liever klein', [6, 7, 8, 9, 10], [2], 0], ['Karim', 'Maakt niet uit', [1, 4, 11], [], 0], ['Marit', 'Liever groot', [2, 5], [9], 0],
+  ['Niels', 'Liever groot', [0, 2, 4, 6, 8, 10, 12], [], 1], ['Olga', 'Liever klein', [], [], 0], ['Nina', 'Maakt niet uit', [1, 3, 5, 7, 9, 11, 13], [], 0], ['Wim', 'Liever klein', [12, 13], [], 0], ['Yara', 'Liever groot', null, [], 0],
+].map(([name, wish, no, maybe, shows]) => ({ name, wish, no, maybe, shows }));
+const old = { Hanna: 'Marit', Bram: 'Karim' };
+let fixed = { ...old }, cast = { ...old, Ilse: 'Elke', Douwe: 'Niels' }, role = 'Vera', sort = 'name';
+const get = (n) => people.find((p) => p.name === n), can = (p, d) => p.no !== null && !p.no.includes(d) && !p.maybe.includes(d);
+const count = (list) => Array.from({ length: R }, (_, d) => d).filter((d) => list.every((p) => can(p, d))).length;
+const total = (p) => count([p]);
+function together(p, r) {
+  let worst = null;
+  for (const s of r.scenes) {
+    const others = roles.filter((o) => o !== r && o.scenes.includes(s) && cast[o.name] && cast[o.name] !== p.name).map((o) => get(cast[o.name]));
+    if (!others.length || others.some((o) => o.no === null)) continue;
+    const n = count([p, ...others]); if (!worst || n < worst.n) worst = { s, n, was: count(others) };
+  }
+  return worst;
+}
+const meter = (n, of) => `<span class="meter" aria-hidden="true"><i style="width:${(n / of) * 100}%"></i></span>`;
+const scenesOf = (n) => new Set(roles.filter((r) => cast[r.name] === n).flatMap((r) => r.scenes));
+
+function cand(p, r) {
+  const has = roles.filter((o) => o !== r && cast[o.name] === p.name), clash = has.flatMap((o) => o.scenes.filter((s) => r.scenes.includes(s)).map((s) => [s, o.name])), t = p.no && together(p, r), on = cast[r.name] === p.name;
+  return `<li class="${on ? 'on' : ''}"><div class="ctop"><h3>${p.name}</h3><span class="muted">${p.wish}</span><button class="btn" data-cast="${p.name}" aria-pressed="${on}">${on ? 'Gekozen' : 'Kies'}</button></div>
+  ${p.no ? `<dl><div><dt>Repetities</dt><dd><b>${total(p)}</b> van ${R}${p.maybe.length ? ` <span class="muted">+ ${p.maybe.length} misschien</span>` : ''}${meter(total(p), R)}</dd></div><div><dt>Voorstellingen</dt><dd class="${p.shows ? 'bad' : ''}"><b>${V - p.shows}</b> van ${V}${meter(V - p.shows, V)}</dd></div><div><dt>Samen${t ? `, scène ${t.s}` : ''}</dt><dd>${t ? `<b>${t.n}</b> van ${R} <span class="muted">was ${t.was}</span>${meter(t.n, R)}` : '<span class="muted">Nog niemand</span>'}</dd></div></dl>` : ''}
+  ${has.length ? `<p class="muted">Heeft al ${new Intl.ListFormat('nl').format(has.map((o) => o.name))}, ${scenesOf(p.name).size} scènes</p>` : ''}${clash.length ? `<p class="bad">Staat al in scène ${[...new Set(clash.map((c) => c[0]))].join(', ')} als ${[...new Set(clash.map((c) => c[1]))].join(', ')}</p>` : ''}</li>`;
+}
+function draw() {
+  $('#sub').textContent = `Concept · ${roles.filter((r) => cast[r.name]).length} van ${roles.length} rollen verdeeld`;
+  $('.roles').innerHTML = roles.map((r) => `<li><button class="role card" data-role="${r.name}" aria-pressed="${r.name === role}"><span class="rname"><b>${r.name}</b><span class="dots" role="img" aria-label="Scène ${r.scenes.join(', ')}">${[1, 2, 3, 4, 5, 6, 7, 8].map((s) => `<i class="${r.scenes.includes(s) ? 'dot ' + (s <= written ? 'full' : '') : 'gap'}"></i>`).join('')}</span></span><span class="nums">${r.scenes.length} ${r.scenes.length === 1 ? 'scène' : 'scènes'}<br>${r.lines} clausen</span><span class="cast ${cast[r.name] ? '' : 'none'}">${cast[r.name] ?? 'Niemand'}</span></button></li>`).join('');
+  const r = roles.find((x) => x.name === role), yes = people.filter((p) => p.no), none = people.filter((p) => !p.no);
+  const key = { name: () => 0, all: (p) => -total(p), shows: (p) => p.shows, both: (p) => -(together(p, r)?.n ?? -1) }[sort];
+  yes.sort((a, b) => key(a) - key(b) || a.name.localeCompare(b.name));
+  $('.cands').innerHTML = `<div class="chead"><h2>${r.name}</h2><label>Sorteer op <select class="in" id="sort">${[['name', 'Naam'], ['all', 'Repetities'], ['shows', 'Voorstellingen'], ['both', 'Samen']].map(([v, l]) => `<option value="${v}" ${v === sort ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div><ul>${yes.map((p) => cand(p, r)).join('')}</ul><h2 class="nohead">Geen reactie</h2><ul>${none.map((p) => cand(p, r)).join('')}</ul>`;
+  $('#fix').disabled = !diff().length;
+}
+const diff = () => roles.filter((r) => cast[r.name] !== fixed[r.name]).map((r) => [r.name, fixed[r.name] ?? 'niemand', cast[r.name] ?? 'niemand']);
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.role) { role = b.dataset.role; draw(); $(`[data-role="${role}"]`).focus({ preventScroll: true }); if (innerWidth < 1000) $('.cands').scrollIntoView(); }
+  if (b.dataset.cast) { const n = b.dataset.cast; if (cast[role] === n) delete cast[role]; else cast[role] = n; draw(); $(`[data-cast="${n}"]`).focus({ preventScroll: true }); }
+  if (b.id === 'fix') { $('.changes').innerHTML = diff().map(([r, a, c]) => `<li><b>${r}</b>: van ${a} naar ${c}</li>`).join(''); $('#sure').returnValue = ''; $('#sure').showModal(); }
+});
+document.addEventListener('change', (e) => { if (e.target.id === 'sort') { sort = e.target.value; draw(); $('#sort').focus(); } });
+$('#sure').addEventListener('close', () => { if ($('#sure').returnValue === 'ok') { fixed = { ...cast }; draw(); $('#sub').textContent = $('#sub').textContent.replace('Concept', 'Vastgesteld'); } });
+draw();
+</script></body></html>
