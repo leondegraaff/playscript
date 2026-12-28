@@ -235,7 +235,7 @@ Een regel zonder opname klinkt met een stem die op je eigen server draait, in he
 
 Dit is voor wie al een server voor Laravel beheert. Je hebt nodig:
 
-- PHP 8.3 of hoger, Composer en Node 24
+- PHP 8.4 of hoger, Composer en Node 24
 - MySQL, PostgreSQL of SQLite
 - Chromium, Chrome of Edge voor de pdf's; staat die op een ongewone plek, zet dan `CHROMIUM_PATH`
 - ffmpeg voor de opnames; staat dat niet in het pad van het systeem, zet dan `FFMPEG_PATH` en `FFPROBE_PATH`

@@ -2,7 +2,7 @@
 
 ## Starten
 
-Nodig: PHP 8.3 of hoger, Composer en Node 24.
+Nodig: PHP 8.4 of hoger, Composer en Node 24.
 
 | Commando | Wat het doet |
 | --- | --- |

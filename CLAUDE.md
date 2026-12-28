@@ -39,7 +39,7 @@ Bij tegenspraak gaat de specificatie voor het datamodel, en het datamodel voor h
 
 ## Stack
 
-- Laravel (laatste stabiele versie), PHP 8.3 of hoger.
+- Laravel (laatste stabiele versie), PHP 8.4 of hoger.
 - Inertia met React en TypeScript. Geen losse REST-API voor de eigen schermen.
 - Tiptap (ProseMirror) voor de editor.
 - Tailwind met de tokens uit `docs/design/tokens.css` als CSS-variabelen. Geen losse hex-kleuren in componenten.
