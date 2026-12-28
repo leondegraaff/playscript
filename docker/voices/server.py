@@ -64,4 +64,4 @@ class Handler(BaseHTTPRequestHandler):
         """The script is of the writers, and who practises when is of nobody."""
 
 
-HTTPServer(('', 5000), Handler).serve_forever()
+HTTPServer((os.environ.get('VOICE_HOST', ''), 5000), Handler).serve_forever()
