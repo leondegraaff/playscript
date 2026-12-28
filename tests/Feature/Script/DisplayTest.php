@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\MemberRole;
+use App\Models\Character;
 use App\Models\Display;
 use App\Models\Production;
 use App\Models\ProductionMember;
@@ -109,3 +110,23 @@ test('a photo is there for the screen only, and only when it is on the board', f
 test('a screen without a link reports nothing', function () {
     $this->withCookie(DisplayPairing::COOKIE, 'wrong')->patch('/scherm', ['view' => 'ideas', 'page_count' => 5])->assertNotFound();
 });
+
+test('the screen shows the plan in the order of the evening', function (string $view) {
+    startedScene($this->production, '1');
+    $scene = plannedScene($this->production, null, ['title' => 'Hoogwater', 'summary' => 'Hanna hoort het', 'setting' => 'De stuurhut', 'planned_minutes' => 9]);
+    $hanna = Character::factory()->for($this->production)->create(['name' => 'Hanna']);
+    $scene->plannedCharacters()->attach($hanna);
+    remote(['view' => $view]);
+
+    $this->get('/scherm')->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('content.view', $view)
+        ->where('content.rows', fn ($rows) => collect($rows)->pluck('scene.title')->sort()->values()->all() === ['Hoogwater', 'Scene 1'])
+        ->where('content.rows', function ($rows) use ($hanna) {
+            $planned = collect($rows)->pluck('scene')->firstWhere('title', 'Hoogwater');
+
+            return $planned['summary'] === 'Hanna hoort het' && $planned['seconds'] === 540 && $planned['planned'] === [$hanna->id]
+                && $planned['in_text'] === null && ! isset($planned['is_in_use']);
+        })
+        ->where('content.duration.seconds', 540)
+        ->where('content.characters', [['id' => $hanna->id, 'name' => 'Hanna']]));
+})->with(['plan', 'cast']);

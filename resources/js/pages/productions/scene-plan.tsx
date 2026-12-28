@@ -5,13 +5,14 @@ import DisplayLink from '@/components/display/link';
 import FormDialog from '@/components/form-dialog';
 import type { PlanAction } from '@/components/plan-card';
 import PlanCard from '@/components/plan-card';
+import PlanDuration from '@/components/plan-duration';
 import PlanFields from '@/components/plan-fields';
 import PlanTable from '@/components/plan-table';
 import ScriptPage from '@/components/script-page';
 import { Button } from '@/components/ui/button';
 import { useReorder } from '@/hooks/use-reorder';
 import { t } from '@/lib/i18n';
-import { hours, orderAfterMove, planCards } from '@/lib/scene-plan';
+import { orderAfterMove, planCards } from '@/lib/scene-plan';
 import { cn } from '@/lib/utils';
 import { planVisit } from '@/lib/visits';
 import {
@@ -127,23 +128,7 @@ export default function ScenePlan({
                             </button>
                         ))}
                     </div>
-                    <p>
-                        {t('scene_plan.duration')}{' '}
-                        <strong className="font-semibold">
-                            {hours(duration.seconds)}
-                        </strong>
-                        {duration.unknown > 0 && (
-                            <span className="text-muted">
-                                {` · ${
-                                    duration.unknown === 1
-                                        ? t('scene_plan.unknown_one')
-                                        : t('scene_plan.unknown_many', {
-                                              count: duration.unknown,
-                                          })
-                                }`}
-                            </span>
-                        )}
-                    </p>
+                    <PlanDuration duration={duration} />
                 </div>
             )}
             {view === 'characters' && scenes.length > 0 ? (

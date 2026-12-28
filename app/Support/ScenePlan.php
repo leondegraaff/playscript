@@ -15,6 +15,7 @@ use App\Models\SceneTiming;
 use App\Models\SetState;
 use App\Models\TechState;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 /**
@@ -86,6 +87,26 @@ class ScenePlan
             ] : null,
             'music' => isset($item['music']) ? [...$item['music']->only('id', 'title'), 'seconds' => $item['music']->seconds()] : null,
         ], $this->rowIds, $this->items);
+    }
+
+    /**
+     * For a large screen, which has no buttons and says nothing about who may
+     * do what.
+     *
+     * @return array{rows: list<array<string, mixed>>, duration: array{seconds: int, unknown: int}, characters: list<array<string, mixed>>}
+     */
+    public function forScreen(): array
+    {
+        return [
+            'rows' => array_map(fn (array $row) => [
+                ...$row,
+                'scene' => $row['scene'] === null ? null : Arr::only($row['scene'], [
+                    'id', 'number', 'title', 'setting', 'summary', 'status', 'planned', 'in_text', 'seconds',
+                ]),
+            ], $this->rows()),
+            'duration' => $this->duration(),
+            'characters' => array_values($this->characters->map(fn (Character $character) => $character->only('id', 'name'))->all()),
+        ];
     }
 
     /**

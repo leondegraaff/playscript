@@ -1,4 +1,11 @@
-import type { Idea, IdeaReply, IdeaStack } from './production';
+import type {
+    Idea,
+    IdeaReply,
+    IdeaStack,
+    PlanCharacter,
+    PlanMusic,
+    PlanScene,
+} from './production';
 
 export type DisplayView = 'ideas' | 'plan' | 'cast';
 
@@ -33,8 +40,18 @@ export type DisplayIdea = Pick<
 
 export type DisplayIdeas = { stacks: IdeaStack[]; ideas: DisplayIdea[] };
 
+export type DisplayScene = Omit<
+    PlanScene,
+    'is_in_use' | 'planned_minutes' | 'ideas'
+>;
+
+export type DisplayPlan = {
+    rows: { id: number; scene: DisplayScene | null; music: PlanMusic | null }[];
+    duration: { seconds: number; unknown: number };
+    characters: PlanCharacter[];
+};
+
 /** On the pages. It can be of the view before, for a moment. */
 export type DisplayContent =
     | ({ view: 'ideas' } & DisplayIdeas)
-    | { view: 'plan' }
-    | { view: 'cast' };
+    | ({ view: 'plan' | 'cast' } & DisplayPlan);

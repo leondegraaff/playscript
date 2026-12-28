@@ -1,7 +1,10 @@
 import { Head, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import CastPages from '@/components/display/cast-pages';
 import IdeasPages from '@/components/display/ideas-pages';
+import PlanPages from '@/components/display/plan-pages';
 import Stage from '@/components/display/stage';
+import PlanDuration from '@/components/plan-duration';
 import { useScreenPoll } from '@/hooks/use-screen-poll';
 import { useWakeLock } from '@/hooks/use-wake-lock';
 import { t } from '@/lib/i18n';
@@ -64,6 +67,12 @@ export default function Show({
                     {display.title}
                 </h1>
                 <p className="shrink-0 text-muted">{t(`display.${view}`)}</p>
+                {isThere && content.view === 'plan' && (
+                    <PlanDuration
+                        duration={content.duration}
+                        className="shrink-0"
+                    />
+                )}
                 <p role="status" className="ml-auto shrink-0 text-muted">
                     {isLost
                         ? t('common.no_connection')
@@ -74,6 +83,12 @@ export default function Show({
             </header>
             {isThere && content.view === 'ideas' && (
                 <IdeasPages content={content} page={page} onPages={setPages} />
+            )}
+            {isThere && content.view === 'plan' && (
+                <PlanPages content={content} page={page} onPages={setPages} />
+            )}
+            {isThere && content.view === 'cast' && (
+                <CastPages content={content} page={page} onPages={setPages} />
             )}
         </Stage>
     );

@@ -1,19 +1,21 @@
 import { t } from '@/lib/i18n';
 import { move } from '@/lib/scenes';
-import type { PlanCharacter, PlanMusic, PlanRow, PlanScene } from '@/types';
+import type { PlanCharacter, PlanMusic, PlanScene } from '@/types';
 
 /** The core of a scene is a sentence or two. */
 export const SUMMARY_LENGTH = 280;
 
 /** A scene with the music after it. Only the first one can be without a scene. */
-export type PlanCard = {
-    scene: PlanScene | null;
+export type PlanCard<Scene = PlanScene> = {
+    scene: Scene | null;
     music: PlanMusic[];
     rows: number[];
 };
 
-export function planCards(rows: PlanRow[]): PlanCard[] {
-    const cards: PlanCard[] = [];
+export function planCards<Scene = PlanScene>(
+    rows: { id: number; scene: Scene | null; music: PlanMusic | null }[],
+): PlanCard<Scene>[] {
+    const cards: PlanCard<Scene>[] = [];
 
     for (const { id, scene, music } of rows) {
         if (scene || cards.length === 0) {
@@ -39,8 +41,10 @@ export const orderAfterMove = (
 ): number[] => move(cards, from, to).flatMap(({ rows }) => rows);
 
 /** Who is in a scene. The text decides as soon as there is any. */
-export const charactersIn = ({ planned, in_text }: PlanScene): number[] =>
-    in_text ?? planned;
+export const charactersIn = ({
+    planned,
+    in_text,
+}: Pick<PlanScene, 'planned' | 'in_text'>): number[] => in_text ?? planned;
 
 /**
  * Where the text and the plan are not the same. A scene that nobody planned

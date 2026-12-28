@@ -8,6 +8,7 @@ use App\Support\DisplayPairing;
 use App\Support\IdeaBoard;
 use App\Support\Photos;
 use App\Support\QrCode;
+use App\Support\ScenePlan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -82,7 +83,7 @@ class DisplayScreenController extends Controller
     {
         return ['view' => $display->view->value, ...match ($display->view) {
             DisplayView::Ideas => IdeaBoard::forScreen($display->production),
-            default => [],
+            DisplayView::Plan, DisplayView::Cast => (new ScenePlan($display->production))->forScreen(),
         }];
     }
 

@@ -96,7 +96,13 @@ export default function PlanTable({
     );
 }
 
-function Dot({ isInText }: { isInText: boolean }) {
+export function Dot({
+    isInText,
+    className,
+}: {
+    isInText: boolean;
+    className?: string;
+}) {
     return (
         <span
             role="img"
@@ -106,6 +112,7 @@ function Dot({ isInText }: { isInText: boolean }) {
             className={cn(
                 'inline-block size-3.5 rounded-pill border-2 border-ink align-middle',
                 isInText && 'bg-ink',
+                className,
             )}
         />
     );
