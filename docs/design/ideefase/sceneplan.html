@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schets: scèneplan</title>
+<link rel="stylesheet" href="schets.css"><script src="schets.js"></script></head><body>
+<main>
+<header><div><h1>Script</h1><p class="sub" id="sub"></p></div><button class="btn main" id="add">Scène toevoegen</button></header>
+<nav class="tabs" aria-label="Script"></nav>
+<div class="tools"><div class="seg" role="group" aria-label="Weergave"><button data-view="cards" aria-pressed="true">Kaarten</button><button data-view="people" aria-pressed="false">Personages</button></div><p class="time"></p></div>
+<div id="view"></div>
+</main>
+<dialog id="new"><form method="dialog"><h2>Scène toevoegen</h2><label class="f">Werktitel<input class="in" required id="title"></label><label class="f">Waar<input class="in" id="place"></label><footer><button class="btn" value="" formnovalidate>Annuleren</button><button class="btn main" value="ok">Toevoegen</button></footer></form></dialog>
+<dialog id="start"><form method="dialog"><h2>Begin met schrijven</h2><p></p><footer><button class="btn" value="">Annuleren</button><button class="btn main" value="ok">Beginnen</button></footer></form></dialog>
+<script>
+frame('Scèneplan');
+const people = ['Hanna', 'Ilse', 'Bram', 'Douwe', 'Vera', 'Reiziger', 'Kaartjesknipper'], states = { planned: 'Gepland', sketch: 'Schets', written: 'Uitgeschreven', processed: 'Verwerkt' };
+let id = 0, view = 'cards', focus = null;
+const scene = (title, place, status, min, kern, plan, text = null, x = {}) => ({ id: ++id, title, place, status, min, kern, plan, text, no: null, ideas: 0, ...x });
+const all = ['Hanna', 'Ilse', 'Bram', 'Douwe', 'Vera'];
+let scenes = [
+  scene('De eerste overtocht', 'De steiger, vroege ochtend', 'processed', 9, 'Vijf mensen stappen op als vreemden. Aan het eind weten ze dat dit de laatste zomer van het veer is.', all, [...all, 'Reiziger'], { no: 1, ideas: 2, music: ['Ochtendlied', '2:20', 140] }),
+  scene('Mist', 'Op het water', 'written', 7, 'Niemand ziet de overkant nog, en Hanna geeft voor het eerst toe dat ze het ook niet weet.', all, all, { no: 2 }),
+  scene('De kaartjesknipper', 'Aan dek', 'sketch', 8, 'De kaartjes verdwijnen in het water en iedereen vaart nu zwart mee.', ['Ilse', 'Bram', 'Douwe', 'Vera', 'Kaartjesknipper'], ['Ilse', 'Bram', 'Douwe', 'Kaartjesknipper'], { no: 3, ideas: 1, music: ['Aan dek', '2:45', 165] }),
+  scene('Hoogwater', 'De stuurhut', 'planned', 9, 'Hanna hoort dat Douwe aan de brug werkt.', ['Hanna', 'Douwe'], null, { ideas: 1 }),
+  scene('Aan de overkant', 'De andere steiger', 'planned', 12, 'Drie gesprekken in het donker. Iedereen weet nu iets wat Hanna nog niet weet.', all),
+  scene('De bruiloft', 'Op het dek, versierd', 'planned', null, '', ['Hanna', 'Ilse', 'Bram', 'Vera'], null, { music: ['Bruiloftswals', '2:00', 120] }),
+  scene('Motorpech', 'Midden op het water', 'planned', 9, 'Douwe repareert de motor en vertelt eindelijk waarom hij elf jaar wegbleef.', ['Hanna', 'Bram', 'Douwe']),
+  scene('Het laatste veer', 'De steiger, half negen', 'planned', 7, 'Het veer vertrekt voor het eerst op tijd, en Hanna blijft op de kant staan.', [...all, 'Reiziger'], null, { ideas: 1 }),
+];
+const list = new Intl.ListFormat('nl'), get = (el) => scenes.find((s) => s.id === +el.closest('[data-id]').dataset.id);
+function card(s, i) {
+  const missing = s.text ? s.plan.filter((p) => !s.text.includes(p)) : [], extra = s.text ? s.text.filter((p) => !s.plan.includes(p)) : [];
+  return `<li data-id="${s.id}"><article class="card scene ${s.status}" draggable="true"><div class="head"><h2>${s.no ? `<span>${s.no}</span> ` : ''}${esc(s.title)}</h2>
+  <details class="menu"><summary aria-label="Meer: ${esc(s.title)}">${icon('more')}</summary><div><button data-move="-1" ${i ? '' : 'disabled'}>Naar voren</button><button data-move="1" ${i < scenes.length - 1 ? '' : 'disabled'}>Naar achteren</button><hr><button disabled>Bewerken</button>${s.status === 'planned' ? '<button data-back>Terug naar ideeën</button>' : ''}</div></details></div>
+  <textarea class="kern" rows="1" maxlength="280" aria-label="Kern van ${esc(s.title)}" placeholder="Kern">${esc(s.kern)}</textarea>
+  <p class="meta"><span>${esc(s.place)}</span><span>${s.min ? s.min + ' min' : 'Geen duur'}</span></p>
+  <p class="who">${(s.text ?? s.plan).map((p) => `<span class="pill">${p}</span>`).join('') || '<span class="muted small">Niemand</span>'}</p>
+  ${missing.length ? `<p class="diff">Nog niet in de tekst: ${list.format(missing)}</p>` : ''}${extra.length ? `<p class="diff">Niet gepland: ${list.format(extra)}</p>` : ''}
+  ${s.ideas ? `<a class="ideas" href="ideeenbord.html">${icon('idea')}${s.ideas} ${s.ideas === 1 ? 'idee' : 'ideeën'}</a>` : ''}
+  <div class="end"><span class="pill ${s.status === 'processed' || s.status === 'written' ? 'done' : s.status === 'planned' ? 'quiet' : ''}">${states[s.status]}</span>${s.status === 'planned' ? '<button class="btn" data-start>Begin met schrijven</button>' : '<a class="btn" href="#">Open</a>'}</div></article>
+  ${s.music ? `<div class="music">${icon('note')}<span>${s.music[0]}</span><span>${s.music[1]}</span></div>` : ''}</li>`;
+}
+const table = () => `<div class="scroll" tabindex="0" role="region" aria-label="Personages per scène"><table><thead><tr><td></td>${scenes.map((s) => `<th scope="col"><span>${s.no ?? 'Gepland'}</span>${esc(s.title)}</th>`).join('')}<th scope="col">Scènes</th></tr></thead><tbody>${people.map((p) => {
+  const cells = scenes.map((s) => (s.text ?? s.plan).includes(p) ? (s.text ? 'full' : 'open') : '');
+  return `<tr><th scope="row">${p}</th>${cells.map((c) => `<td>${c ? `<span class="dot ${c}" role="img" aria-label="${c === 'full' ? 'In de tekst' : 'Gepland'}"></span>` : ''}</td>`).join('')}<td><b>${cells.filter(Boolean).length}</b></td></tr>`; }).join('')}</tbody></table></div>
+  <p class="key"><span><i class="dot full"></i>In de tekst</span><span><i class="dot"></i>Gepland</span></p>`;
+function draw() {
+  const plan = scenes.filter((s) => s.status === 'planned').length, none = scenes.filter((s) => !s.min).length;
+  const min = Math.round(scenes.reduce((t, s) => t + (s.min ?? 0) + (s.music?.[2] ?? 0) / 60, 0));
+  $('#sub').textContent = `Het veer van half negen · ${scenes.length} scènes, ${plan} gepland`;
+  $('.time').innerHTML = `Verwachte duur <b>${Math.floor(min / 60)} u ${String(min % 60).padStart(2, '0')}</b>${none ? ` <span class="muted">· ${none} ${none === 1 ? 'scène' : 'scènes'} zonder duur</span>` : ''}`;
+  $('#view').innerHTML = view === 'cards' ? `<ol class="plan">${scenes.map(card).join('')}</ol>` : table();
+  document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === view));
+  if (focus) $(focus)?.focus(); focus = null;
+}
+let current;
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-view],[data-move],[data-start],[data-back]'); if (!b) return;
+  if (b.dataset.view) { view = b.dataset.view; return draw(); }
+  const s = get(b), i = scenes.indexOf(s);
+  if ('start' in b.dataset) { current = s; $('#start p').textContent = `${s.title} wordt zichtbaar voor iedereen in de productie.`; $('#start').returnValue = ''; return $('#start').showModal(); }
+  scenes.splice(i, 1); if (b.dataset.move) { scenes.splice(i + +b.dataset.move, 0, s); focus = `[data-id="${s.id}"] summary`; } draw();
+});
+$('#start').onclose = (e) => { if (e.target.returnValue === 'ok') { current.no = Math.max(0, ...scenes.map((s) => s.no ?? 0)) + 1; current.status = 'sketch'; focus = `[data-id="${current.id}"] .end a`; draw(); } };
+$('#add').onclick = () => { $('#title').value = $('#place').value = ''; $('#new').returnValue = ''; $('#new').showModal(); };
+$('#new').onclose = (e) => { if (e.target.returnValue === 'ok') { view = 'cards'; scenes.push(scene($('#title').value.trim(), $('#place').value.trim(), 'planned', null, '', [])); focus = `[data-id="${id}"] .kern`; draw(); } };
+document.addEventListener('input', (e) => { if (e.target.matches('.kern')) get(e.target).kern = e.target.value; });
+let held; document.addEventListener('dragstart', (e) => { const c = e.target.closest?.('.scene'); if (c) { held = get(c); c.classList.add('drag'); } });
+document.addEventListener('dragover', (e) => { const c = e.target.closest('.plan li'); document.querySelectorAll('.over').forEach((x) => x.classList.remove('over')); if (held && c) { e.preventDefault(); $('.scene', c).classList.add('over'); } });
+document.addEventListener('drop', (e) => { const c = e.target.closest('.plan li'), t = held && c && get(c); if (t) { e.preventDefault(); if (t !== held) { const to = scenes.indexOf(t); scenes = scenes.filter((s) => s !== held); scenes.splice(to, 0, held); } } });
+document.addEventListener('dragend', () => { held = null; draw(); });
+draw();
+</script></body></html>

@@ -70,7 +70,7 @@ Een rekwisiet is daarna zichtbaar voor de afdeling rekwisieten, net als elk ande
 
 ## Scèneplan
 
-Het scèneplan is het draaiboek, bekeken als kaarten. Er is maar één volgorde. Wie een kaart verschuift, verschuift de scène, ook in de editor. Muzieknummers staan er als smalle kaart tussen.
+Het scèneplan is het draaiboek, bekeken als kaarten. Er is maar één volgorde. Wie een kaart verschuift, verschuift de scène, ook in de editor. Een muzieknummer staat als smalle kaart onder de scène waar het na komt.
 
 Op een kaart staat:
 
@@ -104,7 +104,7 @@ Wijken ze van elkaar af, dan staat dat op de kaart: 'Nog niet in de tekst: Vera'
 
 Een schakelaar bovenaan wisselt tussen Kaarten en Personages. De tweede weergave is een tabel met scènes als kolommen en personages als rijen. Hij laat zien wie lang wegblijft, wie in bijna elke scène zit en welke scènes in één repetitie passen.
 
-Een personage dat gepland is, heeft een open rondje. Een personage dat in de tekst staat, heeft een dicht rondje. Onder de tabel staat per personage het aantal scènes.
+Een personage dat gepland is, heeft een open rondje. Een personage dat in de tekst staat, heeft een dicht rondje. De laatste kolom geeft per personage het aantal scènes.
 
 ### Duur
 
@@ -262,4 +262,4 @@ De scènes komen vóór het bord. Daar zit het risico, en zonder scèneplan heef
 | Mogen afdelingshoofden het plan al lezen? | Nee in deze versie. Voor het decor zou het handig zijn, maar dan ligt het verhaal bij vijf mensen meer. |
 | Kan een schrijver andermans kaartje verwijderen? | Nee, wel naar 'Niet nu' verplaatsen. Dan raakt niemand zijn idee kwijt. |
 | Is één zin als kern genoeg? | Ja, hoogstens 280 tekens. Wie meer kwijt wil, hangt er een kaartje aan of begint met schrijven. |
-| Komen er ontwerpen? | Eerst twee schetsen, bord en plan, in de bestaande stijl. Pas na akkoord wordt er gebouwd. |
+| Komen er ontwerpen? | De schetsen staan in `docs/design/ideefase/`. Pas na akkoord wordt er gebouwd. |

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schets: ideeënbord</title>
+<link rel="stylesheet" href="schets.css"><script src="schets.js"></script></head><body>
+<main>
+<header><div><h1>Script</h1><p class="sub" id="sub"></p></div><button class="btn" id="addstack">Nieuwe stapel</button></header>
+<nav class="tabs" aria-label="Script"></nav>
+<form class="new"><textarea class="in" rows="1" aria-label="Nieuw idee" placeholder="Nieuw idee"></textarea>
+<button type="button" class="btn" aria-label="Foto toevoegen" id="photo"></button><button class="btn main">Toevoegen</button></form>
+<div class="board"></div>
+<details class="later"></details>
+</main>
+<dialog><form method="dialog"><h2>Nieuwe stapel</h2><label class="f">Naam<input class="in" required id="name"></label><footer><button class="btn" value="" formnovalidate>Annuleren</button><button class="btn main" value="ok">Toevoegen</button></footer></form></dialog>
+<script>
+frame('Ideeën'); $('#photo').innerHTML = icon('camera');
+const boot = `<svg class="pic" viewBox="0 0 300 170" role="img" aria-label="Potloodtekening van een veerpont met een stuurhut"><g fill="none" stroke="#555" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M38 108 62 134h170l30-27-224 1M41 111l222-2"/><path d="M150 107V62h52v45M145 62l63-2M160 72h13v14h-13zM181 72h13v14h-13z"/><path d="M52 107V88M76 107V88M100 107V88M124 107V88M50 89l99-2M172 60V34l17 7-17 7"/><path d="M16 145q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0M40 157q14-8 28 0t28 0 28 0 28 0 28 0 28 0"/></g></svg>`;
+let stacks = ['Nieuw', 'Personages', 'Grappen', 'Einde'], n = 0, open = 5, focus = null;
+const idea = (stack, by, text, x = {}) => ({ id: ++n, stack, by, text, uses: [], replies: [], ...x });
+let ideas = [
+  idea('Nieuw', 'Noor', 'Het publiek zit op de boot. We spelen op de reling en de steiger eromheen.', { replies: [['Daan', 'Dan zit iedereen dichtbij. Past dat in het dorpshuis?'], ['Wouter', 'Met tachtig stoelen wel.']] }),
+  idea('Nieuw', 'Daan', 'Zo zie ik de pont voor me', { pic: true }),
+  idea('Nieuw', 'Femke', 'Wat als de brug wordt uitgesteld?'),
+  idea('Nieuw', 'Noor', 'https://voorbeeld.nl/oude-veerponten', { link: true }),
+  idea('Personages', 'Daan', 'Hanna, schipper. Vaart al dertig jaar heen en weer en is nog nooit verder gekomen dan de overkant.', { uses: ['Personage: Hanna'], replies: [['Noor', 'Weet ze zelf dat ze weg wil?'], ['Daan', 'Pas na de storm, denk ik.']] }),
+  idea('Personages', 'Femke', 'Iemand die aan de brug werkt en dat niet durft te zeggen.', { uses: ['Personage: Douwe'] }),
+  idea('Personages', 'Noor', 'Een reiziger die elke dag meevaart en nooit zegt waarheen.'),
+  idea('Grappen', 'Femke', '"Is dit het veer van half negen?"\n"Dat hangt ervan af hoe laat het is."', { uses: ['Scène: De eerste overtocht'] }),
+  idea('Grappen', 'Daan', 'De koffer met alle kaartjes valt overboord.', { uses: ['Scène: De kaartjesknipper', 'Rekwisiet: Koffer'] }),
+  idea('Grappen', 'Noor', 'De misthoorn gaat altijd op het verkeerde moment.'),
+  idea('Einde', 'Noor', 'De laatste overtocht vertrekt voor het eerst precies op tijd.', { uses: ['Scène: Het laatste veer'], replies: [['Femke', 'Ja, dit is hem.']] }),
+  idea('Einde', 'Daan', 'De brug gaat open en niemand loopt eroverheen.'),
+  idea('Niet nu', 'Daan', 'Een tweede veer als concurrent.'), idea('Niet nu', 'Femke', 'Alles speelt zich af in één nacht.'),
+];
+const label = (i) => i.text.slice(0, 40);
+const card = (i) => `<article class="card idea" draggable="true" data-id="${i.id}">${i.pic ? boot : ''}<div class="top"><p class="txt">${i.link ? `<a href="#">${esc(i.text.replace('https://', ''))}</a>` : esc(i.text)}</p>
+ <details class="menu"><summary aria-label="Meer: ${esc(label(i))}">${icon('more')}</summary><div>
+ <p>Maak hiervan</p>${['Scène', 'Personage', 'Rekwisiet'].map((k) => `<button data-make="${k}">${k}</button>`).join('')}<hr>
+ <p>Verplaats naar</p>${[...stacks, 'Niet nu'].filter((s) => s !== i.stack).map((s) => `<button data-to="${esc(s)}">${esc(s)}</button>`).join('')}</div></details></div>
+ ${i.uses.length ? `<div class="uses">${i.uses.map((u) => `<a class="pill done" href="${u.startsWith('Scène') ? 'sceneplan.html' : '#'}">${esc(u)}</a>`).join('')}</div>` : ''}
+ <div class="foot"><span>${i.by}</span><button data-replies aria-expanded="${open === i.id}" aria-label="${i.replies.length} reacties: ${esc(label(i))}">${icon('reply')}${i.replies.length || ''}</button></div>
+ ${open === i.id ? `<div class="replies">${i.replies.map(([w, t]) => `<p><b>${w}</b> ${esc(t)}</p>`).join('')}<input class="in" data-answer aria-label="Reactie" placeholder="Reactie"></div>` : ''}</article>`;
+function draw() {
+  const of = (s) => ideas.filter((i) => i.stack === s), wasOpen = $('.later').open;
+  $('#sub').textContent = `Het veer van half negen · ${ideas.length - of('Niet nu').length} ideeën`;
+  $('.board').innerHTML = stacks.map((s) => `<section class="stack" data-stack="${esc(s)}"><h2>${esc(s)}<span>${of(s).length}</span></h2><div class="cards">${of(s).map(card).join('')}</div></section>`).join('');
+  $('.later').dataset.stack = 'Niet nu';
+  $('.later').innerHTML = `<summary>Niet nu <span>${of('Niet nu').length}</span></summary><div class="cards">${of('Niet nu').map(card).join('')}</div>`; $('.later').open = wasOpen;
+  if (focus) $(focus)?.focus(); focus = null;
+}
+const get = (el) => ideas.find((i) => i.id === +el.closest('.idea').dataset.id);
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-make],[data-to],[data-replies]'); if (!b) return; const i = get(b);
+  if (b.dataset.make) i.uses.push(b.dataset.make + ': ' + (i.text.length > 22 ? i.text.slice(0, 22).trim() + '…' : i.text));
+  else if (b.dataset.to) i.stack = b.dataset.to;
+  else open = open === i.id ? null : i.id;
+  focus = `[data-id="${i.id}"] ${'replies' in b.dataset ? '[data-replies]' : 'summary'}`; draw();
+});
+const field = $('.new textarea');
+const add = () => { const text = field.value.trim(); if (text) { ideas.unshift(idea('Nieuw', 'Daan', text, { link: /^https?:\/\/\S+$/.test(text) })); field.value = ''; draw(); } field.focus(); };
+$('.new').onsubmit = (e) => { e.preventDefault(); add(); };
+field.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); add(); } };
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && 'answer' in e.target.dataset && e.target.value.trim()) { const i = get(e.target); i.replies.push(['Daan', e.target.value.trim()]); focus = '[data-answer]'; draw(); } });
+$('#addstack').onclick = () => { $('dialog').returnValue = ''; $('#name').value = ''; $('dialog').showModal(); };
+$('dialog').onclose = (e) => { const s = $('#name').value.trim(); if (e.target.returnValue === 'ok' && s && ![...stacks, 'Niet nu'].includes(s)) { stacks.push(s); draw(); } };
+let held; document.addEventListener('dragstart', (e) => { const c = e.target.closest?.('.idea'); if (c) { held = get(c); c.classList.add('drag'); } });
+document.addEventListener('dragover', (e) => { const s = e.target.closest('[data-stack]'); if (held && s) e.preventDefault(); document.querySelectorAll('.over').forEach((x) => x.classList.remove('over')); if (held) s?.classList.add('over'); });
+document.addEventListener('drop', (e) => { const s = e.target.closest('[data-stack]'); if (held && s) { e.preventDefault(); held.stack = s.dataset.stack; const at = e.target.closest('.idea'), t = at && get(at); if (t !== held) { ideas = ideas.filter((i) => i !== held); ideas.splice(t ? ideas.indexOf(t) : ideas.length, 0, held); } } });
+document.addEventListener('dragend', () => { held = null; draw(); document.querySelectorAll('.over').forEach((x) => x.classList.remove('over')); });
+draw();
+</script></body></html>
