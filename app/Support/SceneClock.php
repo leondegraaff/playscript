@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Enums\BlockType;
+use App\Enums\SceneStatus;
 use App\Models\Block;
 use App\Models\MusicItem;
 use App\Models\Production;
@@ -108,6 +109,26 @@ class SceneClock
             'seconds' => (int) round(max(0, $to - $from)),
             'is_measured' => $steps !== [] && array_filter($steps, fn (array $step) => ! $step['is_measured']) === [],
         ];
+    }
+
+    /**
+     * How long a scene will take, in seconds, by the best that is known: what
+     * was measured, the text once it is written out, or else what the writers
+     * expect. A sketch is not all there yet, so its text says too little. Null
+     * when nobody knows.
+     */
+    public function expected(Scene $scene): ?int
+    {
+        $steps = array_filter($this->steps, fn (array $step) => $step['scene']->id === $scene->id);
+        $seconds = array_sum(array_map(fn (array $step) => $step['end'] - $step['start'], $steps));
+        $isMeasured = array_filter($steps, fn (array $step) => ! $step['is_measured']) === [];
+        $isWritten = $scene->status === SceneStatus::Written || $scene->status === SceneStatus::Processed;
+
+        if ($seconds > 0 && ($isMeasured || $isWritten)) {
+            return (int) round($seconds);
+        }
+
+        return $scene->planned_minutes === null ? null : $scene->planned_minutes * 60;
     }
 
     /**

@@ -11,7 +11,9 @@ use App\Support\ScenePlan;
 use App\Support\ScriptTab;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -26,7 +28,13 @@ class ScenePlanController extends Controller
     {
         ScriptTab::Plan->remember($request, $production);
 
-        return Inertia::render('productions/scene-plan', ['rows' => ScenePlan::rows($production)]);
+        $plan = new ScenePlan($production);
+
+        return Inertia::render('productions/scene-plan', [
+            'rows' => $plan->rows(),
+            'duration' => $plan->duration(),
+            'characters' => $plan->characters->map->only('id', 'name')->values(),
+        ]);
     }
 
     public function store(Request $request, Production $production): RedirectResponse
@@ -35,7 +43,8 @@ class ScenePlanController extends Controller
 
         DB::transaction(function () use ($production, $data): void {
             $production->lock();
-            $scene = $production->scenes()->create([...$data, 'status' => SceneStatus::Planned]);
+            $scene = $production->scenes()->create([...Arr::except($data, 'characters'), 'status' => SceneStatus::Planned]);
+            $scene->plannedCharacters()->sync($data['characters'] ?? []);
             RunningOrder::insert($production, $scene, null);
         });
 
@@ -47,7 +56,15 @@ class ScenePlanController extends Controller
      */
     public function update(Request $request, Production $production, Scene $planScene): RedirectResponse
     {
-        $planScene->update($this->validated($request, $production, 'sometimes'));
+        $data = $this->validated($request, $production, 'sometimes');
+
+        DB::transaction(function () use ($planScene, $data): void {
+            $planScene->update(Arr::except($data, 'characters'));
+
+            if (isset($data['characters'])) {
+                $planScene->plannedCharacters()->sync($data['characters']);
+            }
+        });
 
         return back();
     }
@@ -126,10 +143,20 @@ class ScenePlanController extends Controller
      */
     private function validated(Request $request, Production $production, string $presence = 'nullable'): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'title' => [$presence, 'required', 'string', 'max:255'],
             'setting' => [$presence, 'nullable', 'string', 'max:255'],
             'summary' => [$presence, 'nullable', 'string', 'max:'.Scene::SUMMARY_LENGTH],
+            'planned_minutes' => [$presence, 'nullable', 'integer', 'min:1', 'max:240'],
+            // A form without a choice sends one that is empty.
+            'characters' => ['array'],
+            'characters.*' => ['nullable', 'integer', Rule::exists('characters', 'id')->where('production_id', $production->id)],
         ]);
+
+        if (isset($data['characters'])) {
+            $data['characters'] = array_filter($data['characters']);
+        }
+
+        return $data;
     }
 }

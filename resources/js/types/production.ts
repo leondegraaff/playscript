@@ -72,7 +72,16 @@ export type PlanScene = {
     status: SceneStatus | 'planned';
     /** Holds text or work of others, so it cannot be planned again. */
     is_in_use: boolean;
+    planned_minutes: number | null;
+    /** The best there is: measured, by the text, or as planned. */
+    seconds: number | null;
+    /** The characters that the writers want in it. */
+    planned: number[];
+    /** The characters that the text puts in it; null without text. */
+    in_text: number[] | null;
 };
+
+export type PlanCharacter = { id: number; name: string };
 
 export type PlanMusic = { id: number; title: string; seconds: number | null };
 

@@ -1,5 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import { Ellipsis, Music } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import Pill from '@/components/pill';
 import SavedText from '@/components/saved-text';
@@ -13,11 +14,12 @@ import {
 import { duration } from '@/lib/duration';
 import { t } from '@/lib/i18n';
 import type { PlanCard as Card } from '@/lib/scene-plan';
+import { charactersIn, differences, minutes, namesOf } from '@/lib/scene-plan';
 import { cn } from '@/lib/utils';
 import { planVisit } from '@/lib/visits';
 import { stop, update } from '@/routes/productions/plan';
 import { show } from '@/routes/productions/scenes';
-import type { PlanMusic, PlanScene } from '@/types';
+import type { PlanCharacter, PlanMusic, PlanScene } from '@/types';
 
 const SUMMARY_LENGTH = 280;
 
@@ -37,6 +39,7 @@ export type PlanAction = {
 export default function PlanCard({
     production,
     card: { scene, music },
+    characters,
     canChange,
     isFirst,
     isLast,
@@ -45,6 +48,7 @@ export default function PlanCard({
 }: {
     production: string;
     card: Card;
+    characters: PlanCharacter[];
     canChange: boolean;
     isFirst: boolean;
     isLast: boolean;
@@ -57,6 +61,7 @@ export default function PlanCard({
                 <SceneCard
                     production={production}
                     scene={scene}
+                    characters={characters}
                     canChange={canChange}
                     isFirst={isFirst}
                     isLast={isLast}
@@ -74,6 +79,7 @@ export default function PlanCard({
 function SceneCard({
     production,
     scene,
+    characters,
     canChange,
     isFirst,
     isLast,
@@ -82,6 +88,7 @@ function SceneCard({
 }: {
     production: string;
     scene: PlanScene;
+    characters: PlanCharacter[];
     canChange: boolean;
     isFirst: boolean;
     isLast: boolean;
@@ -92,6 +99,9 @@ function SceneCard({
     const act = (kind: PlanAction['kind']) => onAction({ kind, scene });
     // The browser drags the card instead of selecting words.
     const [isTyping, setIsTyping] = useState(false);
+    const cast = charactersIn(scene);
+    const shown = characters.filter(({ id }) => cast.includes(id));
+    const { missing, unplanned } = differences(scene);
 
     return (
         <article
@@ -193,8 +203,42 @@ function SceneCard({
                 scene.summary && <p>{scene.summary}</p>
             )}
 
-            {scene.setting && (
-                <p className="text-small text-muted">{scene.setting}</p>
+            <p className="flex justify-between gap-3 text-small text-muted">
+                <span className="min-w-0 break-words">{scene.setting}</span>
+                <span className="shrink-0">
+                    {scene.seconds === null
+                        ? t('plan.no_duration')
+                        : t('plan.count_minutes', {
+                              count: minutes(scene.seconds),
+                          })}
+                </span>
+            </p>
+
+            {shown.length > 0 ? (
+                <ul
+                    aria-label={t('characters.title')}
+                    className="flex flex-wrap gap-1.5"
+                >
+                    {shown.map(({ id, name }) => (
+                        <li key={id}>
+                            <Pill tone="outline">{name}</Pill>
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <p className="text-small text-muted">{t('plan.nobody')}</p>
+            )}
+            {missing.length > 0 && (
+                <Difference>
+                    {t('plan.missing', { names: namesOf(missing, characters) })}
+                </Difference>
+            )}
+            {unplanned.length > 0 && (
+                <Difference>
+                    {t('plan.unplanned', {
+                        names: namesOf(unplanned, characters),
+                    })}
+                </Difference>
             )}
 
             <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -221,6 +265,13 @@ function SceneCard({
                 )}
             </div>
         </article>
+    );
+}
+
+/** Something to know, not something wrong. */
+function Difference({ children }: { children: ReactNode }) {
+    return (
+        <p className="border-l-3 border-slate pl-2 text-small">{children}</p>
     );
 }
 

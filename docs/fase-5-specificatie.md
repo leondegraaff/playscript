@@ -100,7 +100,7 @@ Een geplande scène is op zijn kaart te verwijderen, na een bevestiging. Een beg
 
 Zolang er geen tekst is, kiezen de schrijvers zelf welke personages in een scène zitten. Zodra er tekst is, volgt dat uit het script, net als overal in PlayScript. De eerdere keuze blijft bewaard als bedoeling en overschrijft niets.
 
-Wijken ze van elkaar af, dan staat dat op de kaart: 'Nog niet in de tekst: Vera' of 'Niet gepland: Bram'. Beide zijn mededelingen, geen fouten.
+Wijken ze van elkaar af, dan staat dat op de kaart: 'Nog niet in de tekst: Vera' of 'Niet gepland: Bram'. Beide zijn mededelingen, geen fouten. Bij een scène waarvoor niemand personages koos, is er geen plan om van af te wijken en staat er niets.
 
 ### Overzicht van personages
 

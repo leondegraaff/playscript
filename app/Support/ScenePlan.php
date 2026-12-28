@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Block;
+use App\Models\Character;
 use App\Models\Comment;
 use App\Models\Cue;
 use App\Models\EventScene;
@@ -14,28 +15,95 @@ use App\Models\SceneTiming;
 use App\Models\SetState;
 use App\Models\TechState;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 /**
- * The evening with the scenes that are not written yet.
+ * The evening with the scenes that are not written yet. As soon as a scene has
+ * text, that says who is in it; the plan only shows the difference.
+ *
+ * @phpstan-type Planned array{scene: Scene, seconds: int|null, in_text: list<int>|null}
  */
 class ScenePlan
 {
+    /** @var Collection<int, Character> */
+    public readonly Collection $characters;
+
+    /** @var list<Planned|array{music: MusicItem}> by the row in the running order */
+    private array $items = [];
+
+    /** @var list<int> */
+    private array $rowIds = [];
+
+    public function __construct(private readonly Production $production)
+    {
+        $subjects = Subjects::of($production);
+        $this->characters = $subjects->characters->toBase();
+        $scenes = $production->planScenes()->with(['parts', 'blocks.annotations', 'plannedCharacters'])->get()->keyBy('id');
+        $rows = $production->planOrder()->get();
+        $clock = new SceneClock($production, array_values($rows
+            ->filter(fn (RunningOrderItem $row) => $row->item_type === 'scene')
+            ->map(fn (RunningOrderItem $row) => $scenes[$row->item_id])
+            ->all()));
+
+        foreach ($rows as $row) {
+            $this->rowIds[] = $row->id;
+
+            if ($row->item_type !== 'scene') {
+                $this->items[] = ['music' => $subjects->music[$row->item_id]];
+
+                continue;
+            }
+
+            $scene = $scenes[$row->item_id];
+            $this->items[] = [
+                'scene' => $scene,
+                'seconds' => $clock->expected($scene),
+                'in_text' => $scene->blocks->contains(fn (Block $block) => trim($block->plain_text) !== '')
+                    ? (new SceneSummary($scene->blocks, $subjects))->onStage()
+                    : null,
+            ];
+        }
+    }
+
     /**
      * @return list<array<string, mixed>>
      */
-    public static function rows(Production $production): array
+    public function rows(): array
     {
-        $scenes = $production->planScenes()->get()->keyBy('id');
-        $music = $production->musicItems()->get()->keyBy('id');
-        $inUse = array_flip(self::inUse($production));
+        $inUse = array_flip(self::inUse($this->production));
 
-        return array_values($production->planOrder()->get()
-            ->map(fn (RunningOrderItem $row) => [
-                'id' => $row->id,
-                'scene' => $row->item_type === 'scene' ? self::scene($scenes[$row->item_id], isset($inUse[$row->item_id])) : null,
-                'music' => $row->item_type === 'scene' ? null : self::music($music[$row->item_id]),
-            ])
-            ->all());
+        return array_map(fn (int $id, array $item) => [
+            'id' => $id,
+            'scene' => isset($item['scene']) ? [
+                ...$item['scene']->only('id', 'number', 'title', 'setting', 'summary', 'planned_minutes'),
+                'status' => $item['scene']->status->value,
+                'is_in_use' => isset($inUse[$item['scene']->id]),
+                'planned' => $item['scene']->plannedCharacters->pluck('id')->all(),
+                'in_text' => $item['in_text'],
+                'seconds' => $item['seconds'],
+            ] : null,
+            'music' => isset($item['music']) ? [...$item['music']->only('id', 'title'), 'seconds' => $item['music']->seconds()] : null,
+        ], $this->rowIds, $this->items);
+    }
+
+    /**
+     * How long the evening takes with its music, and how many scenes are not
+     * in that because nobody knows.
+     *
+     * @return array{seconds: int, unknown: int}
+     */
+    public function duration(): array
+    {
+        $seconds = 0;
+        $unknown = 0;
+
+        foreach ($this->items as $item) {
+            $own = isset($item['music']) ? $item['music']->seconds() : $item['seconds'];
+            $seconds += $own ?? 0;
+            $unknown += $own === null && isset($item['scene']) ? 1 : 0;
+        }
+
+        return compact('seconds', 'unknown');
     }
 
     /**
@@ -58,25 +126,5 @@ class ScenePlan
         }
 
         return array_values(array_unique($ids));
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private static function scene(Scene $scene, bool $isInUse): array
-    {
-        return [
-            ...$scene->only('id', 'number', 'title', 'setting', 'summary'),
-            'status' => $scene->status->value,
-            'is_in_use' => $isInUse,
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private static function music(MusicItem $music): array
-    {
-        return [...$music->only('id', 'title'), 'seconds' => $music->seconds()];
     }
 }

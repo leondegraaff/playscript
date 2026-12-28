@@ -1,5 +1,6 @@
+import { t } from '@/lib/i18n';
 import { move } from '@/lib/scenes';
-import type { PlanMusic, PlanRow, PlanScene } from '@/types';
+import type { PlanCharacter, PlanMusic, PlanRow, PlanScene } from '@/types';
 
 /** A scene with the music after it. Only the first one can be without a scene. */
 export type PlanCard = {
@@ -33,3 +34,47 @@ export const orderAfterMove = (
     from: number,
     to: number,
 ): number[] => move(cards, from, to).flatMap(({ rows }) => rows);
+
+/** Who is in a scene. The text decides as soon as there is any. */
+export const charactersIn = ({ planned, in_text }: PlanScene): number[] =>
+    in_text ?? planned;
+
+/**
+ * Where the text and the plan are not the same. A scene that nobody planned
+ * has nothing to differ from.
+ */
+export function differences({ planned, in_text }: PlanScene): {
+    missing: number[];
+    unplanned: number[];
+} {
+    if (in_text === null || planned.length === 0) {
+        return { missing: [], unplanned: [] };
+    }
+
+    return {
+        missing: planned.filter((id) => !in_text.includes(id)),
+        unplanned: in_text.filter((id) => !planned.includes(id)),
+    };
+}
+
+/** 'Hanna, Bram en Vera', in the order of the cast. */
+export const namesOf = (ids: number[], characters: PlanCharacter[]): string =>
+    new Intl.ListFormat('nl').format(
+        characters.filter(({ id }) => ids.includes(id)).map(({ name }) => name),
+    );
+
+/** Whole minutes; what takes less is still one. */
+export const minutes = (seconds: number): number =>
+    Math.max(1, Math.round(seconds / 60));
+
+/** '1 u 05', or '52 min' for less than an hour. */
+export function hours(seconds: number): string {
+    const total = Math.round(seconds / 60);
+
+    return total < 60
+        ? t('plan.count_minutes', { count: total })
+        : t('plan.hours', {
+              hours: Math.floor(total / 60),
+              minutes: String(total % 60).padStart(2, '0'),
+          });
+}

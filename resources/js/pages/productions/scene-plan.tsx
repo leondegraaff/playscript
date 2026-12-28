@@ -5,11 +5,12 @@ import FormDialog from '@/components/form-dialog';
 import type { PlanAction } from '@/components/plan-card';
 import PlanCard from '@/components/plan-card';
 import PlanFields from '@/components/plan-fields';
+import PlanTable from '@/components/plan-table';
 import ScriptPage from '@/components/script-page';
 import { Button } from '@/components/ui/button';
 import { useReorder } from '@/hooks/use-reorder';
 import { t } from '@/lib/i18n';
-import { orderAfterMove, planCards } from '@/lib/scene-plan';
+import { hours, orderAfterMove, planCards } from '@/lib/scene-plan';
 import { cn } from '@/lib/utils';
 import { planVisit } from '@/lib/visits';
 import {
@@ -19,11 +20,23 @@ import {
     store,
     update,
 } from '@/routes/productions/plan';
-import type { PlanRow } from '@/types';
+import type { PlanCharacter, PlanRow } from '@/types';
 
-export default function ScenePlan({ rows }: { rows: PlanRow[] }) {
+type View = 'cards' | 'characters';
+
+export default function ScenePlan({
+    rows,
+    duration,
+    characters,
+}: {
+    rows: PlanRow[];
+    /** Of the evening with its music, and the scenes that are not in it. */
+    duration: { seconds: number; unknown: number };
+    characters: PlanCharacter[];
+}) {
     const production = usePage().props.currentProduction;
     const cards = useMemo(() => planCards(rows), [rows]);
+    const [view, setView] = useState<View>('cards');
     const [action, setAction] = useState<PlanAction | null>(null);
     const move = (from: number, to: number) =>
         router.put(
@@ -69,38 +82,94 @@ export default function ScenePlan({ rows }: { rows: PlanRow[] }) {
                         submitLabel={t('common.add')}
                         trigger={<Button>{t('order.add_scene')}</Button>}
                         form={store.form(slug)}
-                        fields={(errors) => <PlanFields errors={errors} />}
+                        fields={(errors) => (
+                            <PlanFields
+                                characters={characters}
+                                errors={errors}
+                            />
+                        )}
                     />
                 )
             }
         >
-            {cards.length === 0 && (
+            {cards.length === 0 ? (
                 <p className="text-muted">{t('script.empty')}</p>
-            )}
-            <ol className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {cards.map((card, index) => (
-                    <li
-                        key={card.scene?.id ?? 'start'}
-                        {...(card.scene ? reorder.handlers(index) : {})}
-                        className={cn(
-                            'flex min-w-0 flex-col gap-2 rounded-md',
-                            reorder.isDragged(index) && 'opacity-50',
-                            reorder.isTarget(index) &&
-                                'outline-2 outline-offset-2 outline-green-bright',
-                        )}
+            ) : (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div
+                        role="group"
+                        aria-label={t('plan.view')}
+                        className="flex overflow-hidden rounded-md border bg-surface"
                     >
-                        <PlanCard
-                            production={slug}
-                            card={card}
-                            canChange={canChange}
-                            isFirst={index <= first}
-                            isLast={index === cards.length - 1}
-                            onMove={(by) => move(index, index + by)}
-                            onAction={setAction}
-                        />
-                    </li>
-                ))}
-            </ol>
+                        {(['cards', 'characters'] as const).map((each) => (
+                            <button
+                                key={each}
+                                type="button"
+                                aria-pressed={view === each}
+                                onClick={() => setView(each)}
+                                className={cn(
+                                    'min-h-11 px-4 -outline-offset-4',
+                                    view === each
+                                        ? 'bg-slate font-semibold text-on-slate'
+                                        : 'hover:bg-soft',
+                                )}
+                            >
+                                {t(
+                                    each === 'cards'
+                                        ? 'plan.cards'
+                                        : 'characters.title',
+                                )}
+                            </button>
+                        ))}
+                    </div>
+                    <p>
+                        {t('plan.duration')}{' '}
+                        <strong className="font-semibold">
+                            {hours(duration.seconds)}
+                        </strong>
+                        {duration.unknown > 0 && (
+                            <span className="text-muted">
+                                {` · ${
+                                    duration.unknown === 1
+                                        ? t('plan.unknown_one')
+                                        : t('plan.unknown_many', {
+                                              count: duration.unknown,
+                                          })
+                                }`}
+                            </span>
+                        )}
+                    </p>
+                </div>
+            )}
+            {view === 'characters' && scenes.length > 0 ? (
+                <PlanTable scenes={scenes} characters={characters} />
+            ) : (
+                <ol className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+                    {cards.map((card, index) => (
+                        <li
+                            key={card.scene?.id ?? 'start'}
+                            {...(card.scene ? reorder.handlers(index) : {})}
+                            className={cn(
+                                'flex min-w-0 flex-col gap-2 rounded-md',
+                                reorder.isDragged(index) && 'opacity-50',
+                                reorder.isTarget(index) &&
+                                    'outline-2 outline-offset-2 outline-green-bright',
+                            )}
+                        >
+                            <PlanCard
+                                production={slug}
+                                card={card}
+                                characters={characters}
+                                canChange={canChange}
+                                isFirst={index <= first}
+                                isLast={index === cards.length - 1}
+                                onMove={(by) => move(index, index + by)}
+                                onAction={setAction}
+                            />
+                        </li>
+                    ))}
+                </ol>
+            )}
 
             {action?.kind === 'edit' && (
                 <FormDialog
@@ -112,7 +181,11 @@ export default function ScenePlan({ rows }: { rows: PlanRow[] }) {
                         planScene: action.scene.id,
                     })}
                     fields={(errors) => (
-                        <PlanFields scene={action.scene} errors={errors} />
+                        <PlanFields
+                            scene={action.scene}
+                            characters={characters}
+                            errors={errors}
+                        />
                     )}
                 />
             )}
