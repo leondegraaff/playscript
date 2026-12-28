@@ -47,3 +47,22 @@ Op Windows vindt PHP zijn `openssl.cnf` vaak niet. `php artisan push:keys` en he
 - [Acceptatie van fase 3](acceptatie-fase-3.md)
 - [Acceptatie van fase 4](acceptatie-fase-4.md)
 - [Proef: een volledig script plakken](plakproef.md)
+
+## De image voor Unraid
+
+Community Apps van Unraid installeert één container per app. Daarvoor is er een aparte image met alles erin: de webserver, de wachtrij, de planner, de stem en een SQLite-database. Hij wordt gemaakt uit de twee images van `compose.yaml` en staat in `docker/all-in-one`.
+
+```sh
+docker compose build app voices
+docker build -t playscript-all-in-one docker/all-in-one
+sh docker/all-in-one/test.sh
+```
+
+Gebruik je Git Bash onder Windows, zet dan `MSYS_NO_PATHCONV=1` voor het laatste commando.
+
+- Alles wat bewaard moet blijven, staat in `/app/storage`, ook de database.
+- `PUID` en `PGID` bepalen van wie de bestanden zijn. Op Unraid is dat 99 en 100.
+- `create-admin` maakt in de console van de container een beheerder.
+- Een andere database kan met `DB_CONNECTION`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME` en `DB_PASSWORD`.
+
+Een nieuwe versie verschijnt door op GitHub een tag zoals `v1.0.0` te zetten. `.github/workflows/image.yml` bouwt en test de image dan en zet hem op `ghcr.io/leondegraaff/playscript`, met het versienummer en als `latest`. Het sjabloon voor Unraid staat in een eigen repository, `leondegraaff/unraid-templates`.
