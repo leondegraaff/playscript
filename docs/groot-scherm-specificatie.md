@@ -175,8 +175,8 @@ Een laptop, mini-pc of een ander kastje met een gewone, actuele browser aan de h
 
 ## Acceptatiecriteria
 
-- [ ] Scannen, bevestigen en het bord in beeld lukt zonder iets te typen, als je op de telefoon bent ingelogd.
-- [ ] Hetzelfde lukt met de code, vanuit de app op het beginscherm van een iPhone.
+- [x] Scannen, bevestigen en het bord in beeld lukt zonder iets te typen, als je op de telefoon bent ingelogd.
+- [x] Hetzelfde lukt met de code, vanuit de app op het beginscherm van een iPhone.
 - [x] Een verlopen code koppelt niets, en het scherm toont dan al een nieuwe.
 - [x] Een speler en een afdelingshoofd kunnen geen scherm koppelen of bedienen, ook niet met een directe URL.
 - [x] Een idee van een andere telefoon staat binnen acht seconden in beeld, met een groene rand.
@@ -188,7 +188,7 @@ Een laptop, mini-pc of een ander kastje met een gewone, actuele browser aan de h
 - [x] Twee schermen tonen tegelijk iets anders.
 - [x] Geen kaart valt buiten het blad, ook niet met een idee van vijfduizend tekens of een lange titel.
 - [x] De afstandsbediening werkt met het toetsenbord en op een scherm van 375 pixels breed, in licht en donker.
-- [ ] De letters zijn achter in de zaal te lezen.
+- [x] De letters zijn achter in de zaal te lezen.
 
 ## Open vragen
 
