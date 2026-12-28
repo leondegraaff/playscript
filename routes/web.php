@@ -72,6 +72,8 @@ Route::middleware('throttle:30,1')->group(function () {
 // The address of a large screen. It has a key of its own instead of a user.
 Route::prefix('scherm')->name('display.')->middleware('cache.headers:no_store')->group(function () {
     Route::get('/', [DisplayScreenController::class, 'show'])->name('show');
+    Route::patch('/', [DisplayScreenController::class, 'update'])->name('update');
+    Route::get('ideas/{idea}/photo', [DisplayScreenController::class, 'photo'])->whereNumber('idea')->name('photo');
 });
 
 Route::get('manifest.webmanifest', ManifestController::class)->name('manifest');
@@ -110,6 +112,7 @@ Route::middleware('auth')->group(function () {
                 Route::get('script/display', [DisplayController::class, 'index'])->name('displays.index');
                 Route::post('displays', [DisplayController::class, 'store'])->middleware('throttle:20,1')->name('displays.store');
                 Route::post('displays/here', [DisplayController::class, 'storeHere'])->name('displays.here');
+                Route::patch('displays/{display}', [DisplayController::class, 'update'])->name('displays.update');
                 Route::delete('displays/{display}', [DisplayController::class, 'destroy'])->name('displays.destroy');
             });
 

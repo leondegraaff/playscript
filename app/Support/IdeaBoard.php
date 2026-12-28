@@ -25,11 +25,8 @@ class IdeaBoard
         return [
             'stacks' => array_values($production->ideaStacks()->get()->map(fn (IdeaStack $stack) => $stack->only('id', 'name'))->all()),
             'ideas' => array_values($production->ideas()->with(['creator', 'replies'])->get()->map(fn (Idea $idea) => [
-                ...$idea->only('id', 'text', 'url'),
-                'stack_id' => $idea->idea_stack_id,
+                ...self::card($idea),
                 'is_parked' => $idea->parked_at !== null,
-                'photo' => Photos::tag($idea->photo_path),
-                'author' => $idea->creator?->display_name,
                 'can_remove' => $member->canRemoveIdea($idea),
                 'uses' => $uses[$idea->id] ?? [],
                 'replies' => array_values($idea->replies->map(fn (IdeaReply $reply) => [
@@ -40,6 +37,36 @@ class IdeaBoard
             ])->all()),
             // To hang an idea on.
             'scenes' => self::scenes($production),
+        ];
+    }
+
+    /**
+     * For a large screen, where everybody in the room reads along: without
+     * what was put aside, and without what one member may do.
+     *
+     * @return array{stacks: list<array<string, mixed>>, ideas: list<array<string, mixed>>}
+     */
+    public static function forScreen(Production $production): array
+    {
+        return [
+            'stacks' => array_values($production->ideaStacks()->get()->map(fn (IdeaStack $stack) => $stack->only('id', 'name'))->all()),
+            'ideas' => array_values($production->ideas()->whereNull('parked_at')->with(['creator', 'replies'])->get()->map(fn (Idea $idea) => [
+                ...self::card($idea),
+                'replies' => array_values($idea->replies->map(fn (IdeaReply $reply) => $reply->only('id', 'author', 'body'))->all()),
+            ])->all()),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function card(Idea $idea): array
+    {
+        return [
+            ...$idea->only('id', 'text', 'url'),
+            'stack_id' => $idea->idea_stack_id,
+            'photo' => Photos::tag($idea->photo_path),
+            'author' => $idea->creator?->display_name,
         ];
     }
 

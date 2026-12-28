@@ -185,5 +185,7 @@ test('a code is a square of dark modules', function () {
 
     // The corner that a camera looks for: seven dark ones, and then a light one.
     expect($qr['size'])->toBe(29)
-        ->and($qr['path'])->toStartWith('M0 0h1v1h-1zM1 0h1v1h-1z')->toContain('M6 0h')->not->toContain('M7 0h');
+        ->and($qr['path'])->toStartWith('M0 0h1v1h-1zM1 0h1v1h-1z')->toContain('M6 0h')
+        // Always dark, and light in a code that is mirrored by mistake.
+        ->toContain('M8 21h')->not->toContain('M7 0h');
 });

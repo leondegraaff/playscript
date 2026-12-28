@@ -65,6 +65,22 @@ class Display extends Model
     }
 
     /**
+     * Another view starts at its first page. How many there are, the screen
+     * tells as soon as it knows.
+     */
+    public function show(DisplayView $view): void
+    {
+        if ($view !== $this->view) {
+            $this->fill(['view' => $view, 'page' => 0, 'page_count' => 1]);
+        }
+    }
+
+    public function turnTo(int $page): void
+    {
+        $this->page = max(0, min($page, $this->page_count - 1));
+    }
+
+    /**
      * Whoever may not see the plan cannot show it either, so a screen ends
      * together with the rights of the one who linked it.
      */

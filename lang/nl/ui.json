@@ -1184,5 +1184,14 @@
     "display.open_here": "Toon in dit venster",
     "display.another": "Ander scherm koppelen",
     "display.linked": "Gekoppeld door :name om :time",
-    "display.stop": "Stoppen"
+    "display.stop": "Stoppen",
+    "display.view": "Weergave",
+    "display.page": "Blad :page van :count",
+    "display.previous": "Vorig blad",
+    "display.next": "Volgend blad",
+    "display.continued": ":name (vervolg)",
+    "display.ideas": "Ideeën",
+    "display.plan": "Scèneplan",
+    "display.cast": "Personages",
+    "display.replies": ":count reacties"
 }

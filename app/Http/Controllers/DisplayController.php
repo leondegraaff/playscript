@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\DisplayView;
 use App\Models\Display;
 use App\Models\Production;
 use App\Models\ProductionMember;
 use App\Support\DisplayPairing;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -46,6 +48,29 @@ class DisplayController extends Controller
         return back();
     }
 
+    /**
+     * Whoever comes last decides; the phones of the others follow.
+     */
+    public function update(Request $request, Production $production, Display $display): RedirectResponse
+    {
+        $data = $request->validate([
+            'view' => ['sometimes', Rule::enum(DisplayView::class)],
+            'page' => ['sometimes', 'integer', 'min:0'],
+        ]);
+
+        if (isset($data['view'])) {
+            $display->show(DisplayView::from($data['view']));
+        }
+
+        if (isset($data['page'])) {
+            $display->turnTo((int) $data['page']);
+        }
+
+        $display->save();
+
+        return back();
+    }
+
     public function destroy(Production $production, Display $display): RedirectResponse
     {
         $display->delete();
@@ -64,7 +89,8 @@ class DisplayController extends Controller
             ->each(fn (Display $display) => $display->setRelation('production', $production))
             ->filter(fn (Display $display) => $display->isAllowed())
             ->map(fn (Display $display) => [
-                ...$display->only('id', 'code'),
+                ...$display->only('id', 'code', 'page', 'page_count'),
+                'view' => $display->view->value,
                 'linked_by' => $display->linker->display_name,
                 'linked_at' => $display->created_at->timezone((string) config('app.local_timezone'))->format('H:i'),
             ])

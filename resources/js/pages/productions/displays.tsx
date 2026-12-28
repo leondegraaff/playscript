@@ -1,79 +1,64 @@
-import { Form, router, usePage } from '@inertiajs/react';
+import { Form, Head, router, usePage, usePoll } from '@inertiajs/react';
 import { useState } from 'react';
+import Remote from '@/components/display/remote';
 import Field from '@/components/field';
-import ScriptPage from '@/components/script-page';
+import PageHeader from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { t } from '@/lib/i18n';
 import { planVisit } from '@/lib/visits';
 import { show as screen } from '@/routes/display';
-import { destroy, here, store } from '@/routes/productions/displays';
+import { here, store } from '@/routes/productions/displays';
 import type { LinkedDisplay } from '@/types';
+
+/** How soon this phone knows what another one did. */
+const POLL_MS = 3000;
 
 /** The remote of the large screen, or the way to get one. */
 export default function Displays({ displays }: { displays: LinkedDisplay[] }) {
     const production = usePage().props.currentProduction;
     const [isLinking, setIsLinking] = useState(false);
+    usePoll(POLL_MS, { only: ['displays'] });
 
     if (!production) {
         return null;
     }
 
-    const { slug } = production;
+    const { slug, closed_on: closed } = production;
     const [display] = displays;
 
     return (
-        <ScriptPage
-            title={t('display.title')}
-            subtitle={t('display.title')}
-            actions={
-                display &&
-                !isLinking && (
-                    <Button
-                        variant="outline"
-                        onClick={() => setIsLinking(true)}
-                    >
-                        {t('display.another')}
-                    </Button>
-                )
-            }
-        >
+        <>
+            <Head title={t('display.title')} />
+            {/* Without the tabs: they have the names of the views. */}
+            <PageHeader
+                title={t('display.title')}
+                subtitle={production.title ?? production.name}
+            />
+            {display && (
+                <Remote
+                    key={display.id}
+                    production={slug}
+                    display={display}
+                    canAdd={!closed}
+                />
+            )}
             {(!display || isLinking) && (
                 <LinkForm
                     production={slug}
                     onLinked={() => setIsLinking(false)}
                 />
             )}
-            {display && (
-                <section className="flex max-w-md flex-col gap-3">
-                    <p>
-                        <strong className="font-semibold">
-                            {display.code}
-                        </strong>{' '}
-                        <span className="text-muted">
-                            {t('display.linked', {
-                                name: display.linked_by,
-                                time: display.linked_at,
-                            })}
-                        </span>
-                    </p>
-                    <Button
-                        variant="outline"
-                        onClick={() =>
-                            router.delete(
-                                destroy({
-                                    production: slug,
-                                    display: display.id,
-                                }),
-                                planVisit,
-                            )
-                        }
-                    >
-                        {t('display.stop')}
-                    </Button>
-                </section>
+            {display && !isLinking && (
+                <Button
+                    variant="ghost"
+                    className="self-start"
+                    onClick={() => setIsLinking(true)}
+                >
+                    {t('display.another')}
+                </Button>
             )}
-        </ScriptPage>
+        </>
     );
 }
 
