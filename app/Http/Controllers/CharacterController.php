@@ -24,7 +24,7 @@ class CharacterController extends Controller
     public function index(Request $request, Production $production): Response
     {
         return Inertia::render('productions/characters', [
-            'characters' => $production->characters()
+            'characters' => $production->charactersFor($production->memberFor($request->user()))
                 ->with(['aliases', 'castings'])
                 ->get()
                 ->map(fn (Character $character) => [

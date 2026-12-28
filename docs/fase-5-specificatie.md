@@ -1,6 +1,6 @@
-# PlayScript: van idee naar script
+# PlayScript fase 5: van idee naar script
 
-28 december 2026 · Voorstel, nog niet akkoord en nog niet gebouwd
+28 december 2026 · Leon
 
 ## Samenvatting
 
@@ -158,7 +158,7 @@ Ideeën en plannen blijven na het afsluiten van een productie leesbaar voor wie 
 
 ## Regels
 
-Deze komen bij de harde regels in `CLAUDE.md`:
+Deze staan als regel 37 tot en met 40 in `CLAUDE.md`:
 
 1. **Een plan is onzichtbaar.** Niets uit het ideeënbord of een geplande scène komt bij spelers of afdelingen terecht, ook niet via een print, melding, teller of het offline-pakket.
 2. **PlayScript bedenkt niets.** De tool ordent wat mensen invoeren. Hij stelt geen ideeën, scènes of zinnen voor.
@@ -191,16 +191,18 @@ Bestaande scènes veranderen niet. De migratie gooit niets weg.
 
 ### Verbergen als standaard
 
-Ruim veertig bestanden in `app/` lezen nu de scènes van een productie. Op elke plek een filter toevoegen gaat vroeg of laat een keer mis. Daarom geeft `Production::scenes()` voortaan alleen begonnen scènes, en is er een aparte relatie `plannedScenes()`. Alleen het scèneplan en het ideeënbord gebruiken die. Een nieuw scherm is dan vanzelf veilig.
+Ruim veertig bestanden in `app/` lezen nu de scènes van een productie. Op elke plek een filter toevoegen gaat vroeg of laat een keer mis. Daarom verbergt het model `Scene` geplande scènes zelf, met een global scope. Dat geldt voor elke query, voor een geraden adres en voor een verwijzing vanuit een andere tabel. Alleen het scèneplan en het ideeënbord vragen er zelf om, met `Production::planScenes()`. Een nieuw scherm is dan vanzelf veilig.
 
-Hetzelfde geldt voor `Production::runningOrder()`. Rijen van geplande scènes staan er wel in, want er is één volgorde, maar ze komen alleen mee via een aparte relatie voor het plan. Verschuift iemand een scène in de editor, dan houden de verborgen kaarten hun plek na de scène waar ze achter stonden.
+Eén ding valt daarbuiten: de validatieregel `Rule::exists` kijkt rechtstreeks in de tabel. Gebruik voor een scène altijd `Scene::existsIn()`.
 
-Een test loopt alle GET-routes van een productie na als speler en als afdelingshoofd, en zoekt in het antwoord naar de titel en de kern van een geplande scène. Die mogen nergens voorkomen.
+Hetzelfde geldt voor `Production::runningOrder()`. Rijen van geplande scènes staan er wel in, want er is één volgorde, maar ze komen alleen mee via `Production::planOrder()`. Verschuift iemand een scène in de editor, dan houden de verborgen kaarten hun plek na de scène waar ze achter stonden.
+
+Een test loopt alle GET-routes van een productie na als speler en als afdelingshoofd, en zoekt in het antwoord naar alles uit het plan: de titel, plek en kern van een geplande scène, de kern van een begonnen scène en een personage dat alleen gepland is. Een nieuwe route doet vanzelf mee.
 
 ### Rekenen
 
 - `SceneClock` krijgt `planned_minutes` als derde bron voor de duur. Het blijft de enige plek die met tijd rekent.
-- De status 'zichtbaar' van een personage wordt berekend uit scènes en bezetting en niet opgeslagen.
+- De status 'zichtbaar' van een personage wordt berekend uit scènes, tekst en bezetting en niet opgeslagen. `Production::charactersFor()` geeft wie een lid mag zien.
 - Het verschil tussen plan en tekst komt uit `planned_characters` en de bestaande `SceneSummary`.
 
 ### Namen
@@ -257,9 +259,9 @@ De scènes komen vóór het bord. Daar zit het risico, en zonder scèneplan heef
 
 | Vraag | Voorstel |
 | --- | --- |
-| Welke fase wordt dit? | Fase 5. Standalone, film en tv schuift dan naar fase 6. Dat raakt de tabellen 'Afbakening' van fase 1 en 4 en de regel over fase 5 in `CLAUDE.md`. |
+| Welke fase wordt dit? | Fase 5, akkoord. Standalone, film en tv is fase 6. |
 | Wordt een scène zichtbaar zodra het schrijven begint? | Ja. Zo werkt een schets nu ook. Willen schrijvers een scène langer voor zichzelf houden, dan is een aparte knop 'Delen' een uitbreiding. |
 | Mogen afdelingshoofden het plan al lezen? | Nee in deze versie. Voor het decor zou het handig zijn, maar dan ligt het verhaal bij vijf mensen meer. |
 | Kan een schrijver andermans kaartje verwijderen? | Nee, wel naar 'Niet nu' verplaatsen. Dan raakt niemand zijn idee kwijt. |
 | Is één zin als kern genoeg? | Ja, hoogstens 280 tekens. Wie meer kwijt wil, hangt er een kaartje aan of begint met schrijven. |
-| Komen er ontwerpen? | De schetsen staan in `docs/design/ideefase/`. Pas na akkoord wordt er gebouwd. |
+| Komen er ontwerpen? | De schetsen in `docs/design/fase-5/` zijn akkoord. |

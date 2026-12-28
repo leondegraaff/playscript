@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\SceneStatus;
 use App\Models\MusicItem;
 use App\Models\Production;
 use App\Models\RunningOrderItem;
@@ -34,27 +35,59 @@ class RunningOrder
 
     /**
      * Adds a scene or music item after the given row, or at the end.
+     * Planned scenes stay behind the row that they were behind.
      */
     public static function insert(Production $production, Scene|MusicItem $item, ?int $after): RunningOrderItem
     {
-        $rows = $production->runningOrder()->get();
-        $index = $rows->search(fn (RunningOrderItem $row) => $row->id === $after);
-        $position = $index === false ? $rows->count() : $index + 1;
-
-        foreach ($rows->values() as $i => $row) {
-            $row->update(['position' => $i < $position ? $i : $i + 1]);
-        }
-
-        return $production->runningOrder()->create([
-            'position' => $position,
+        $isPlanned = $item instanceof Scene && $item->status === SceneStatus::Planned;
+        $ids = ($isPlanned ? $production->planOrder() : $production->runningOrder())->pluck('id')->values()->all();
+        $index = array_search($after, $ids, true);
+        $row = $production->planOrder()->create([
+            'position' => (int) $production->planOrder()->max('position') + 1,
             'item_type' => $item->getMorphClass(),
             'item_id' => $item->id,
         ]);
+        array_splice($ids, $index === false ? count($ids) : $index + 1, 0, [$row->id]);
+        self::arrange($production, $ids);
+
+        return $row->refresh();
+    }
+
+    /**
+     * Puts the rows in this order. Someone who does not see the planned scenes
+     * gives an order without them; those move along with the row before them.
+     *
+     * @param  array<int, int>  $ids
+     */
+    public static function arrange(Production $production, array $ids): void
+    {
+        $rows = $production->planOrder()->get()->keyBy('id');
+        $isGiven = array_flip($ids);
+        $behind = [];
+        $last = 0;
+
+        foreach ($rows as $id => $row) {
+            if (isset($isGiven[$id])) {
+                $last = $id;
+            } else {
+                $behind[$last][] = $row;
+            }
+        }
+
+        $ordered = $behind[0] ?? [];
+
+        foreach ($ids as $id) {
+            array_push($ordered, $rows[$id], ...$behind[$id] ?? []);
+        }
+
+        foreach ($ordered as $position => $row) {
+            $row->update(['position' => $position]);
+        }
     }
 
     public static function remove(Production $production, Scene|MusicItem $item): void
     {
-        $production->runningOrder()
+        $production->planOrder()
             ->where('item_type', $item->getMorphClass())
             ->where('item_id', $item->id)
             ->delete();

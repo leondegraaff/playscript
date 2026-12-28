@@ -45,7 +45,7 @@ class EventRequest extends FormRequest
             'groups.*.note' => ['nullable', 'string', 'max:255'],
 
             'scenes' => ['array'],
-            'scenes.*.scene_id' => ['required', 'integer', Rule::exists('scenes', 'id')->where('production_id', $this->production()->id)],
+            'scenes.*.scene_id' => ['required', 'integer', Scene::existsIn($this->production())],
             'scenes.*.scene_part_id' => ['nullable', 'integer'],
             'scenes.*.generation_id' => ['nullable', 'integer'],
             'scenes.*.start_time' => ['required', 'date_format:H:i'],

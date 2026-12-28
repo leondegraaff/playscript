@@ -133,7 +133,7 @@ class CueController extends Controller
     private function placeRules(Production $production): array
     {
         return [
-            'scene_id' => ['required', 'integer', Rule::exists('scenes', 'id')->where('production_id', $production->id)],
+            'scene_id' => ['required', 'integer', Scene::existsIn($production)],
             'moment' => ['required', 'string', 'max:255'],
         ];
     }

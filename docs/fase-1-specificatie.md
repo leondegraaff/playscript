@@ -35,7 +35,8 @@ Fase 1 gaat over het script en alles wat er rechtstreeks uit volgt. Planning, oe
 | Oefenen met tegenspeler, inspreken, TTS | Nee, fase 3 |
 | Looks, grime, taken per afdeling, meldingen | Nee, fase 4 |
 | Bestanden delen | Nee, nog niet ingepland |
-| Standalone op een pc, film en tv | Nee, fase 5 |
+| Ideeënbord en scèneplan | Nee, fase 5 |
+| Standalone op een pc, film en tv | Nee, fase 6 |
 
 Twee dingen horen bewust niet in de tool. WhatsApp blijft het kanaal voor de groep; de tool levert alleen links en een deelknop. En er wordt niet met meerdere mensen tegelijk in dezelfde alinea getypt: een blok dat iemand bewerkt is voor anderen even vergrendeld.
 

@@ -45,13 +45,25 @@ class Roles
     }
 
     /**
+     * The roles that a member may know of.
+     *
+     * @return Collection<string, Role>
+     */
+    public static function for(Production $production, ?ProductionMember $member): Collection
+    {
+        $known = $production->charactersFor($member)->pluck('id')->flip();
+
+        return self::of($production)->filter(fn (array $role) => $known->has($role['character_id']));
+    }
+
+    /**
      * To choose from in 'Bekijk als' and on the page with documents.
      *
      * @return list<array{key: string, character_id: int, generation_id: int|null, name: string, player: string|null, is_mine: bool}>
      */
     public static function forViews(Production $production, ?ProductionMember $member): array
     {
-        return array_values(self::of($production)->map(function (array $role) use ($member): array {
+        return array_values(self::for($production, $member)->map(function (array $role) use ($member): array {
             $isMine = in_array($member?->id, $role['member_ids'], true);
             unset($role['member_ids']);
 

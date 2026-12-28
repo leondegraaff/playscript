@@ -91,15 +91,21 @@ Uniek op (`character_id`, `generation_id`). Een speler mag in meerdere rijen voo
 | Kolom | Type | Toelichting |
 | --- | --- | --- |
 | `production_id` | fk | |
-| `number` | string | '1', '8'. String, zodat '8a' kan. |
+| `number` | string, nullable | '1', '8'. String, zodat '8a' kan. Alleen leeg bij `planned`. |
 | `title` | string | 'Het vertrek' |
 | `setting` | string, nullable | '1974, 16 jaar' |
-| `status` | enum | `sketch`, `written`, `processed` |
+| `status` | enum | `planned`, `sketch`, `written`, `processed`. Een geplande scène is verborgen, zie `docs/fase-5-specificatie.md`. |
+| `summary` | string(280), nullable | De kern, alleen voor schrijvers en regie |
+| `planned_minutes` | int, nullable | Verwachte duur |
 | `text_version` | int | Teller van wijzigingen in de tekst, zie Opslaan en samenwerken |
 
 ### `scene_generation`
 
 Koppeltabel (`scene_id`, `generation_id`). Een scène kan meer dan één generatie hebben.
+
+### `planned_characters`
+
+Koppeltabel (`scene_id`, `character_id`). Wie de schrijvers in een scène willen. Zodra er tekst is, bepaalt die wie er op toneel staat.
 
 ### `scene_parts`
 

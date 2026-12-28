@@ -33,7 +33,8 @@ De schatting voor fase 4 is 129 tot 207 uur.
 | Volgen op meerdere apparaten tegelijk, met een gedeelde positie | Nee |
 | Maten van spelers | Nee |
 | Bestanden delen | Nee, nog niet ingepland |
-| Standalone, film en tv | Nee, fase 5 |
+| Ideeënbord en scèneplan | Nee, fase 5 |
+| Standalone, film en tv | Nee, fase 6 |
 
 ## Afdelingen
 

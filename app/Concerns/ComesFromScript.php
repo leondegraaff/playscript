@@ -28,6 +28,7 @@ trait ComesFromScript
         $numbers = $this->annotations
             ->loadMissing('block.scene')
             ->map(fn (Annotation $annotation) => $annotation->block->scene->number)
+            ->filter(fn (?string $number) => $number !== null)
             ->unique()
             ->sort(strnatcmp(...))
             ->values();

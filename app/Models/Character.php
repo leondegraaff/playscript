@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
@@ -59,5 +60,16 @@ class Character extends Model
     public function castings(): HasMany
     {
         return $this->hasMany(Casting::class);
+    }
+
+    /**
+     * The scenes that the writers want this character in, also when they are
+     * only planned.
+     *
+     * @return BelongsToMany<Scene, $this>
+     */
+    public function plannedScenes(): BelongsToMany
+    {
+        return $this->belongsToMany(Scene::class, 'planned_characters')->withTimestamps()->withoutGlobalScope(Scene::STARTED);
     }
 }

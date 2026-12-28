@@ -106,6 +106,7 @@ class PropController extends Controller
             ->where('subject_id', $prop->id)
             ->get()
             ->map(fn (Annotation $annotation) => $annotation->block->scene->number)
+            ->filter(fn (?string $number) => $number !== null)
             ->unique();
 
         if ($numbers->isNotEmpty()) {

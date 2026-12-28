@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Production;
 use App\Models\ScenePart;
 use App\Support\CueSync;
+use App\Support\RunningOrder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -33,9 +34,7 @@ class RunningOrderController extends Controller
             $items = $production->runningOrder()->get()->keyBy('id');
             $this->ensureComplete($items->keys()->all(), $itemIds);
 
-            foreach ($itemIds as $position => $id) {
-                $items[$id]->update(['position' => $position]);
-            }
+            RunningOrder::arrange($production, $itemIds);
 
             foreach ($data['items'] as $row) {
                 $item = $items[(int) $row['id']];

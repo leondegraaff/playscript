@@ -1,6 +1,6 @@
 # PlayScript
 
-Een open source webapplicatie waarin een toneel- of musicalproductie haar script schrijft en waaruit alle versies van dat script komen: voor spelers, techniek, decor en rekwisieten. Deze repository bouwt fase 1, 2, 3 en 4.
+Een open source webapplicatie waarin een toneel- of musicalproductie haar script schrijft en waaruit alle versies van dat script komen: voor spelers, techniek, decor en rekwisieten. Deze repository bouwt fase 1, 2, 3, 4 en 5.
 
 De naam staat op één plek (`config/app.php`, `APP_NAME`). Schrijf hem nergens anders uit in code.
 
@@ -22,6 +22,7 @@ De naam staat op één plek (`config/app.php`, `APP_NAME`). Schrijf hem nergens 
 | `docs/fase-4-specificatie.md` | Wat fase 4 is: een werkplek per afdeling, looks, kleedwissels, grime, cues en taken. |
 | `docs/fase-4-datamodel.md` | De tabellen van fase 4 en de rekenklassen. |
 | `docs/fase-4-bouwplan.md` | De tien stappen van fase 4 met taken en een klaar-als per stap. |
+| `docs/fase-5-specificatie.md` | Wat fase 5 is: het ideeënbord en het scèneplan. Het datamodel en de zes bouwstappen staan erin. |
 | `docs/design/README.md` | Welke ontwerpen er zijn en hoe je ze leest. |
 | `docs/design/tokens.css` | Kleuren, contouren, radii en lettertypes voor licht en donker. |
 | `voorbeelden/README.md` | Vier documenten van een echte productie en waarvoor je ze gebruikt. Alleen lokaal aanwezig, en de inhoud komt nergens in de repository terug. |
@@ -30,11 +31,11 @@ Bij tegenspraak gaat de specificatie voor het datamodel, en het datamodel voor h
 
 ## Zo werk je
 
-- Bouw de stappen uit `docs/bouwplan.md` (fase 1), `docs/fase-2-bouwplan.md`, `docs/fase-3-bouwplan.md` en `docs/fase-4-bouwplan.md` in volgorde. Begin niet aan een stap voordat de vorige aan zijn klaar-als voldoet.
+- Bouw de stappen uit `docs/bouwplan.md` (fase 1), `docs/fase-2-bouwplan.md`, `docs/fase-3-bouwplan.md`, `docs/fase-4-bouwplan.md` en `docs/fase-5-specificatie.md` in volgorde. Begin niet aan een stap voordat de vorige aan zijn klaar-als voldoet.
 - Eén stap is één of meer kleine commits. Elke commit laat de tests groen.
 - Schrijf bij elke stap tests voor het gedrag uit de klaar-als. Feature-tests in Pest voor de backend, Vitest voor losse frontendlogica (herkenning van sprekers, afleiden van wissels).
 - Stop en vraag bij een open vraag uit de specificatie die je werk raakt. De tabel 'Open vragen' geeft per vraag een voorstel. Je mag het voorstel volgen als de keuze later goedkoop te wijzigen is; zeg dan welke keuze je maakte. Vraag altijd bij: licentie, naam, alles wat gegevens weggooit.
-- Bouw niets uit fase 5. De specificatie zegt per fase waar rekening mee wordt gehouden; meer dan dat is niet nodig.
+- Bouw niets uit fase 6 (standalone, film en tv). De specificatie zegt per fase waar rekening mee wordt gehouden; meer dan dat is niet nodig.
 - Werk `docs/` bij als gedrag afwijkt van wat er staat, in dezelfde commit.
 
 ## Stack
@@ -87,6 +88,10 @@ Bij tegenspraak gaat de specificatie voor het datamodel, en het datamodel voor h
 34. **Foto's van looks zijn niet publiek.** Elk verzoek om een foto gaat langs een policy, net als een opname in fase 3.
 35. **Een speler past alleen het zijne aan.** Zijn eigen onderdelen, zijn eigen taken. De rest leest hij.
 36. **Een afdeling is geen eiland.** De regie ziet en bewerkt alles. Een afdelingshoofd bewerkt zijn eigen afdeling en leest de andere.
+37. **Een plan is onzichtbaar.** Niets uit het ideeënbord of een geplande scène komt bij spelers of afdelingen terecht, ook niet via een print, melding, teller of het offline-pakket. `Scene` verbergt geplande scènes standaard; alleen het scèneplan en het ideeënbord vragen er zelf om.
+38. **PlayScript bedenkt niets.** De tool ordent wat mensen invoeren. Hij stelt geen ideeën, scènes of zinnen voor.
+39. **Er is één volgorde.** Het scèneplan en het draaiboek zijn hetzelfde. Er is geen plan dat uit de pas kan lopen met het script.
+40. **De tekst wint van het plan.** Zodra er tekst is, bepaalt die wie er in een scène zit. Het plan toont het verschil en past niets aan.
 
 ## Taal en namen
 
@@ -166,6 +171,13 @@ Code, tabellen, kolommen en commits zijn Engels. Interfacetekst en documentatie 
 | takenbord | task board |
 | klaarleggen, tijdens, opruimen | `preset`, `during`, `strike` |
 | leestempo, gemeten duur | reading pace, measured duration |
+| idee, kaartje | `Idea` |
+| stapel | `IdeaStack` |
+| niet nu | `parked_at` |
+| scèneplan | scene plan |
+| gepland | `planned` |
+| kern | `summary` |
+| begin met schrijven | start scene |
 
 ## Commando's
 

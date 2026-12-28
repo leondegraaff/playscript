@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\CheckRound;
 use App\Models\Production;
 use App\Models\PropCheck;
+use App\Models\Scene;
 use App\Support\PropChecklist;
 use App\Support\ShowDays;
 use Illuminate\Http\RedirectResponse;
@@ -37,7 +38,7 @@ class PropCheckController extends Controller
         $data = $request->validate([
             'event_id' => ['required', 'integer', Rule::in(ShowDays::of($production)->modelKeys())],
             'prop_id' => ['required', 'integer', Rule::exists('props', 'id')->where('production_id', $production->id)],
-            'scene_id' => ['required', 'integer', Rule::exists('scenes', 'id')->where('production_id', $production->id)],
+            'scene_id' => ['required', 'integer', Scene::existsIn($production)],
             'round' => ['required', Rule::enum(CheckRound::class)],
             'is_checked' => ['required', 'boolean'],
         ]);

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CostumeChangeNote;
 use App\Models\Look;
 use App\Models\Production;
+use App\Models\Scene;
 use App\Support\CostumeChangeCalculator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,7 +41,7 @@ class CostumeChangeController extends Controller
         $place = $request->validate([
             'from_look_id' => ['required', 'integer', $looks()],
             'to_look_id' => ['required', 'integer', $looks()],
-            'to_scene_id' => ['required', 'integer', Rule::exists('scenes', 'id')->where('production_id', $production->id)],
+            'to_scene_id' => ['required', 'integer', Scene::existsIn($production)],
             'to_scene_part_id' => ['nullable', 'integer', Rule::exists('scene_parts', 'id')->where('scene_id', $request->integer('to_scene_id'))],
         ]) + ['to_scene_part_id' => null];
         $data = $request->validate([

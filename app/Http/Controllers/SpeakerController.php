@@ -55,7 +55,7 @@ class SpeakerController extends Controller
 
         return response()->json([
             'character_id' => $characters[$data['speaker']]?->id,
-            'speakers' => SceneText::speakers($production),
+            'speakers' => SceneText::speakers($production, $production->memberFor($request->user())),
         ]);
     }
 
@@ -80,7 +80,7 @@ class SpeakerController extends Controller
                 fn (string|int $speaker) => ['speaker' => (string) $speaker, 'character_id' => $characters[$speaker]?->id],
                 array_keys($characters),
             ),
-            'speakers' => SceneText::speakers($production),
+            'speakers' => SceneText::speakers($production, $production->memberFor($request->user())),
         ]);
     }
 

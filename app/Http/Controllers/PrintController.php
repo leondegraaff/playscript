@@ -109,8 +109,8 @@ class PrintController extends Controller
      */
     private function script(Request $request, Production $production, array $options, ?int $sceneId): array
     {
-        $all = Roles::of($production);
         $member = $production->memberFor($request->user());
+        $all = Roles::for($production, $member);
         $key = $options['role'] ?? null;
 
         $roles = $key === 'mine'

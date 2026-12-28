@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Enums\MemberRole;
+use App\Enums\SceneStatus;
 use Database\Factories\ProductionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -116,6 +118,26 @@ class Production extends Model
     }
 
     /**
+     * The characters that a member may know of. One that is only in planned
+     * scenes gives the plan away, so just the writers see it.
+     *
+     * @return HasMany<Character, $this>
+     */
+    public function charactersFor(?ProductionMember $member): HasMany
+    {
+        if ($member?->role->canEditScript()) {
+            return $this->characters();
+        }
+
+        return $this->characters()->where(fn (Builder $character) => $character
+            ->whereDoesntHave('plannedScenes')
+            ->orWhereHas('plannedScenes', fn (Builder $scenes) => $scenes->where('scenes.status', '<>', SceneStatus::Planned->value))
+            ->orWhereHas('castings')
+            ->orWhereIn('id', Block::query()->select('character_id')->whereNotNull('character_id'))
+            ->orWhereIn('id', Annotation::query()->select('subject_id')->where('subject_type', (new Character)->getMorphClass())->whereNotNull('subject_id')));
+    }
+
+    /**
      * @return HasMany<Generation, $this>
      */
     public function generations(): HasMany
@@ -124,11 +146,24 @@ class Production extends Model
     }
 
     /**
+     * Without the planned ones: Scene hides those.
+     *
      * @return HasMany<Scene, $this>
      */
     public function scenes(): HasMany
     {
         return $this->hasMany(Scene::class);
+    }
+
+    /**
+     * Every scene, also the planned ones. Only for the scene plan and the
+     * board with ideas.
+     *
+     * @return HasMany<Scene, $this>
+     */
+    public function planScenes(): HasMany
+    {
+        return $this->scenes()->withoutGlobalScope(Scene::STARTED);
     }
 
     /**
@@ -206,9 +241,23 @@ class Production extends Model
     }
 
     /**
+     * The evening as everyone knows it, without the planned scenes.
+     *
      * @return HasMany<RunningOrderItem, $this>
      */
     public function runningOrder(): HasMany
+    {
+        return $this->planOrder()->whereNot(fn (Builder $row) => $row
+            ->where('item_type', (new Scene)->getMorphClass())
+            ->whereIn('item_id', $this->planScenes()->where('status', SceneStatus::Planned)->select('id')));
+    }
+
+    /**
+     * The same order with the planned scenes in it. Only for the scene plan.
+     *
+     * @return HasMany<RunningOrderItem, $this>
+     */
+    public function planOrder(): HasMany
     {
         return $this->hasMany(RunningOrderItem::class)->orderBy('position')->orderBy('id');
     }

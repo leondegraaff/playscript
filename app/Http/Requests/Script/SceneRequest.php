@@ -22,7 +22,7 @@ class SceneRequest extends FormRequest
             'number' => ['required', 'string', 'max:10'],
             'title' => ['required', 'string', 'max:255'],
             'setting' => ['nullable', 'string', 'max:255'],
-            'status' => ['required', Rule::enum(SceneStatus::class)],
+            'status' => ['required', Rule::enum(SceneStatus::class)->except(SceneStatus::Planned)],
             'generations' => ['array'],
             'generations.*' => ['integer', Rule::exists('generations', 'id')->where('production_id', $production->id)],
             'after' => ['nullable', 'integer'],

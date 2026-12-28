@@ -31,7 +31,7 @@ class SceneTextController extends Controller
             'runningOrder' => fn () => RunningOrder::toArray($production),
             'generations' => fn () => $production->generations()->get(['id', 'letter', 'label']),
             'text' => fn () => SceneText::since($scene, $production->memberFor($request->user()), 0),
-            'speakers' => fn () => SceneText::speakers($production),
+            'speakers' => fn () => SceneText::speakers($production, $production->memberFor($request->user())),
             'roles' => fn () => Roles::forViews($production, $production->memberFor($request->user())),
             'revision' => fn () => $production->revisions()->value('number'),
             'changes' => fn () => (object) $scene->blocks()->whereNotNull('changed_in_revision')->pluck('changed_in_revision', 'uid')->all(),
@@ -81,7 +81,7 @@ class SceneTextController extends Controller
             ...$text,
             'refused' => $refused,
             // Someone else's paragraph may have a speaker or prop this editor does not know yet.
-            'speakers' => $text['blocks'] === [] ? null : SceneText::speakers($production),
+            'speakers' => $text['blocks'] === [] ? null : SceneText::speakers($production, $member),
             'subjects' => $text['blocks'] === [] ? null : Subjects::of($production)->toArray(),
             'summary' => $isNew ? SceneSummary::of($scene)->toArray() : null,
             'comments_version' => (int) Scene::query()->whereKey($scene->id)->value('comments_version'),

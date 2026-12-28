@@ -179,7 +179,7 @@ class DemoProductionSeeder extends Seeder
 
             $speaker = $line[2] ?? null;
 
-            $content = $this->mark($text, self::MARKS[$scene->number], $scene->production);
+            $content = $this->mark($text, self::MARKS[(int) $scene->number], $scene->production);
 
             $scene->blocks()->create([
                 'uid' => (string) Str::uuid(),

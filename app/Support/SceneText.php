@@ -47,13 +47,13 @@ class SceneText
     }
 
     /**
-     * Everyone a line can belong to, with the names that are recognized.
+     * Everyone a line can belong to, as far as this member may know, with the names that are recognized.
      *
      * @return list<array<string, mixed>>
      */
-    public static function speakers(Production $production): array
+    public static function speakers(Production $production, ?ProductionMember $member): array
     {
-        return array_values($production->characters()
+        return array_values($production->charactersFor($member)
             ->with('aliases')
             ->get()
             ->map(fn (Character $character) => [
