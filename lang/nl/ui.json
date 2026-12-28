@@ -220,7 +220,7 @@
     "plan.players_many": ":count spelers",
     "plan.evening": "Avondindeling",
     "plan.new_event": "Repetitie plannen",
-    "plan.planned": "Ingepland: :events",
+    "plan.planned": ":count gepland",
     "plan.unplanned": "Nog niet ingepland",
     "plan.all_planned": "Alle scènes staan ingepland",
     "plan.mixed": "Meer generaties samen",
@@ -1113,5 +1113,18 @@
     "overview.unowned": "Zonder eigenaar",
     "overview.late": "Te laat",
     "tasks.moved": ":name staat nu bij :column",
-    "nav.donate": "Doneer"
+    "nav.donate": "Doneer",
+    "scene_status.planned": "Gepland",
+    "plan.title": "Scèneplan",
+    "plan.working_title": "Werktitel",
+    "plan.setting": "Waar",
+    "plan.summary": "Kern",
+    "plan.summary_of": "Kern van :title",
+    "plan.earlier": "Naar voren",
+    "plan.later": "Naar achteren",
+    "plan.open": "Open",
+    "plan.open_scene": "Open :title",
+    "plan.start": "Begin met schrijven",
+    "plan.start_confirm": ":title wordt zichtbaar voor iedereen in de productie.",
+    "plan.stop": "Terug naar gepland"
 }

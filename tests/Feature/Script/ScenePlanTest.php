@@ -26,34 +26,8 @@ const WITHOUT_WORDS = [
     'productions.recording.audio', 'productions.set.photo', 'productions.set-elements.photo', 'productions.voices.sample',
 ];
 
-function plannedScene(Production $production, ?int $after = null, array $extra = []): Scene
-{
-    $scene = $production->scenes()->create(['title' => 'Gepland', 'status' => SceneStatus::Planned, ...$extra]);
-    RunningOrder::insert($production, $scene, $after);
-
-    return $scene;
-}
-
-function startedScene(Production $production, string $number, ?int $after = null): Scene
-{
-    $scene = Scene::factory()->for($production)->create(['number' => $number, 'title' => "Scene {$number}"]);
-    RunningOrder::insert($production, $scene, $after);
-
-    return $scene;
-}
-
-/** @return list<string> */
-function planTitles(Production $production): array
-{
-    $titles = $production->planScenes()->pluck('title', 'id');
-
-    return $production->planOrder()->pluck('item_id')->map(fn (int $id) => $titles[$id])->all();
-}
-
-function planRow(Production $production, Scene $scene): int
-{
-    return $production->planOrder()->where('item_type', 'scene')->where('item_id', $scene->id)->sole()->id;
-}
+/** The pages that are about the plan, for whoever writes. */
+const WITH_PLAN = ['productions.plan.index'];
 
 /**
  * The demo, with a plan that nobody but the writers may know of.
@@ -159,7 +133,7 @@ test('the ordinary pages show the planned scenes to a writer neither', function 
     $user = ProductionMember::factory()->for($production)->role(MemberRole::Director)->create()->user;
     $this->actingAs($user);
 
-    foreach (productionPages() as $route) {
+    foreach (array_filter(productionPages(), fn (RouteDefinition $route) => ! in_array($route->getName(), WITH_PLAN, true)) as $route) {
         foreach (addressesOf($route, $production, $production->scenes()->has('blocks')->firstOrFail()) as $url) {
             $content = (string) $this->get($url)->getContent();
 

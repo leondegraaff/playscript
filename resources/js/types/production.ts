@@ -61,6 +61,27 @@ export type Revision = {
     created_at: string;
 };
 
+/** A scene as the writers plan it, whether or not it has text. */
+export type PlanScene = {
+    id: number;
+    /** Empty as long as the scene is planned. */
+    number: string | null;
+    title: string;
+    setting: string | null;
+    summary: string | null;
+    status: SceneStatus | 'planned';
+    /** Holds text or work of others, so it cannot be planned again. */
+    is_in_use: boolean;
+};
+
+export type PlanMusic = { id: number; title: string; seconds: number | null };
+
+export type PlanRow = {
+    id: number;
+    scene: PlanScene | null;
+    music: PlanMusic | null;
+};
+
 export type SceneRef = { id: number; number: string; title: string };
 
 export type ProductionSummary = {

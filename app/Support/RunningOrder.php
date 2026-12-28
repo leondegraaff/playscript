@@ -8,6 +8,7 @@ use App\Models\Production;
 use App\Models\RunningOrderItem;
 use App\Models\Scene;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Validation\ValidationException;
 
 class RunningOrder
 {
@@ -82,6 +83,20 @@ class RunningOrder
 
         foreach ($ordered as $position => $row) {
             $row->update(['position' => $position]);
+        }
+    }
+
+    /**
+     * @param  array<int, int|string>  $expected
+     * @param  array<int, int>  $given
+     */
+    public static function ensureComplete(array $expected, array $given): void
+    {
+        sort($expected);
+        sort($given);
+
+        if ($expected !== $given) {
+            throw ValidationException::withMessages(['items' => __('messages.running_order_changed')]);
         }
     }
 

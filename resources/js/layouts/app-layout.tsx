@@ -32,6 +32,7 @@ import { index as practice } from '@/routes/productions/practice';
 import { index as print } from '@/routes/productions/print';
 import { index as recording } from '@/routes/productions/recording';
 import { index as revisions } from '@/routes/productions/revisions';
+import { open as openScript } from '@/routes/productions/script';
 
 type Item = {
     label: string;
@@ -40,6 +41,8 @@ type Item = {
     isExtra?: boolean;
     /** Stays marked on the tabs under this page. */
     hasPagesBelow?: boolean;
+    /** The page they are under, when the link leads to one of them. */
+    top?: Item['href'];
     href: NonNullable<InertiaLinkProps['href']>;
 };
 
@@ -63,7 +66,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 mobileLabel: t('nav.start'),
                 href: show(slug),
             },
-            { label: t('nav.script'), href: script(slug) },
+            {
+                label: t('nav.script'),
+                href: can.edit_script ? openScript(slug) : script(slug),
+                top: script(slug),
+                hasPagesBelow: can.edit_script,
+            },
             ...(can.practice
                 ? [
                       {
@@ -174,18 +182,18 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 </div>
 
                 <nav aria-label={t('nav.main')} className="flex flex-col gap-1">
-                    {items.map(({ label, href, hasPagesBelow }) => (
+                    {items.map(({ label, href, top, hasPagesBelow }) => (
                         <Link
                             key={label}
                             href={href}
                             aria-current={
-                                isCurrent(href, hasPagesBelow)
+                                isCurrent(top ?? href, hasPagesBelow)
                                     ? 'page'
                                     : undefined
                             }
                             className={cn(
                                 'flex min-h-11 items-center rounded-md px-3 text-[15px]',
-                                isCurrent(href, hasPagesBelow)
+                                isCurrent(top ?? href, hasPagesBelow)
                                     ? 'bg-slate font-semibold text-on-slate'
                                     : 'hover:bg-soft',
                             )}
@@ -231,18 +239,18 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             >
                 {items
                     .filter(({ isExtra }) => !isExtra)
-                    .map(({ label, mobileLabel, href, hasPagesBelow }) => (
+                    .map(({ label, mobileLabel, href, top, hasPagesBelow }) => (
                         <Link
                             key={label}
                             href={href}
                             aria-current={
-                                isCurrent(href, hasPagesBelow)
+                                isCurrent(top ?? href, hasPagesBelow)
                                     ? 'page'
                                     : undefined
                             }
                             className={cn(
                                 tabClass,
-                                isCurrent(href, hasPagesBelow) &&
+                                isCurrent(top ?? href, hasPagesBelow) &&
                                     'border-slate font-bold',
                             )}
                         >

@@ -19,9 +19,11 @@ use App\Support\DepartmentOverview;
 use App\Support\LineCast;
 use App\Support\Roles;
 use App\Support\RunningOrder;
+use App\Support\ScriptTab;
 use App\Support\ScriptText;
 use App\Support\SpeakerNames;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -165,11 +167,23 @@ class ProductionController extends Controller
         ], $script->changedIn($revision->number));
     }
 
-    public function script(Production $production): Response
+    public function script(Request $request, Production $production): Response
     {
+        ScriptTab::Script->remember($request, $production);
+
         return Inertia::render('productions/script', [
             'runningOrder' => RunningOrder::toArray($production),
             'generations' => $production->generations()->get(['id', 'letter', 'label']),
         ]);
+    }
+
+    /**
+     * Where the menu leads.
+     */
+    public function openScript(Request $request, Production $production): RedirectResponse
+    {
+        $tab = $request->user()->can('seePlan', $production) ? ScriptTab::last($request, $production) : ScriptTab::Script;
+
+        return to_route("productions.{$tab->value}", $production);
     }
 }

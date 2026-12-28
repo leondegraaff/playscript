@@ -34,6 +34,25 @@ class ProductionPolicy
         return $this->check($user, $production, fn (ProductionMember $member) => $member->role->canEditScript());
     }
 
+    /**
+     * The board with ideas and the scene plan. For the others there is no such
+     * page, so that its address tells them nothing.
+     */
+    public function seePlan(User $user, Production $production): Response
+    {
+        return $production->memberFor($user)?->role->canEditScript() ? Response::allow() : Response::denyAsNotFound();
+    }
+
+    /**
+     * A closed production keeps its plan as it was.
+     */
+    public function changePlan(User $user, Production $production): Response
+    {
+        $response = $this->seePlan($user, $production);
+
+        return $response->allowed() && $production->closed_at !== null ? Response::deny() : $response;
+    }
+
     public function annotate(User $user, Production $production, AnnotationType $type): Response
     {
         return $this->check($user, $production, fn (ProductionMember $member) => $member->role->canAnnotate($type, $member->department));

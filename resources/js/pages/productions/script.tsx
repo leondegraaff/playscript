@@ -1,9 +1,9 @@
-import { Head, usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import PageHeader from '@/components/page-header';
 import RunningOrder from '@/components/running-order';
 import type { OrderDialogState } from '@/components/running-order-dialog';
 import RunningOrderDialog from '@/components/running-order-dialog';
+import ScriptPage from '@/components/script-page';
 import { Button } from '@/components/ui/button';
 import { t } from '@/lib/i18n';
 import type { Generation, RunningOrderRow } from '@/types';
@@ -23,14 +23,10 @@ export default function Script({
     }
 
     return (
-        <>
-            <Head title={t('script.title')} />
-            <PageHeader
-                title={t('script.title')}
-                subtitle={production.title ?? production.name}
-            >
-                {production.can.edit_script && (
-                    <div className="flex flex-wrap gap-2">
+        <ScriptPage
+            actions={
+                production.can.edit_script && (
+                    <>
                         <Button
                             variant="outline"
                             onClick={() => setDialog({ kind: 'music' })}
@@ -40,10 +36,10 @@ export default function Script({
                         <Button onClick={() => setDialog({ kind: 'scene' })}>
                             {t('order.add_scene')}
                         </Button>
-                    </div>
-                )}
-            </PageHeader>
-
+                    </>
+                )
+            }
+        >
             {runningOrder.length === 0 ? (
                 <p className="text-muted">{t('script.empty')}</p>
             ) : (
@@ -66,6 +62,6 @@ export default function Script({
                 state={dialog}
                 onClose={() => setDialog(null)}
             />
-        </>
+        </ScriptPage>
     );
 }

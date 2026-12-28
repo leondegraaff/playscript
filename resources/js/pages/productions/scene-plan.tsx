@@ -1,0 +1,158 @@
+import { router, usePage } from '@inertiajs/react';
+import { useMemo, useState } from 'react';
+import ConfirmDialog from '@/components/confirm-dialog';
+import FormDialog from '@/components/form-dialog';
+import type { PlanAction } from '@/components/plan-card';
+import PlanCard from '@/components/plan-card';
+import PlanFields from '@/components/plan-fields';
+import ScriptPage from '@/components/script-page';
+import { Button } from '@/components/ui/button';
+import { useReorder } from '@/hooks/use-reorder';
+import { t } from '@/lib/i18n';
+import { orderAfterMove, planCards } from '@/lib/scene-plan';
+import { cn } from '@/lib/utils';
+import { planVisit } from '@/lib/visits';
+import {
+    destroy,
+    order,
+    start,
+    store,
+    update,
+} from '@/routes/productions/plan';
+import type { PlanRow } from '@/types';
+
+export default function ScenePlan({ rows }: { rows: PlanRow[] }) {
+    const production = usePage().props.currentProduction;
+    const cards = useMemo(() => planCards(rows), [rows]);
+    const [action, setAction] = useState<PlanAction | null>(null);
+    const move = (from: number, to: number) =>
+        router.put(
+            order(production!.slug),
+            { items: orderAfterMove(cards, from, to) },
+            planVisit,
+        );
+    const reorder = useReorder(move);
+
+    if (!production) {
+        return null;
+    }
+
+    const { slug, closed_on: closed } = production;
+    const canChange = !closed;
+    const scenes = cards.flatMap(({ scene }) => scene ?? []);
+    const planned = scenes.filter(({ status }) => status === 'planned').length;
+    // Music before the first scene stays where it is.
+    const first = cards[0]?.scene ? 0 : 1;
+    const close = () => setAction(null);
+
+    return (
+        <ScriptPage
+            title={t('plan.title')}
+            subtitle={
+                scenes.length > 0
+                    ? [
+                          scenes.length === 1
+                              ? t('dashboard.scenes_one')
+                              : t('dashboard.scenes_many', {
+                                    count: scenes.length,
+                                }),
+                          ...(planned > 0
+                              ? [t('plan.planned', { count: planned })]
+                              : []),
+                      ].join(', ')
+                    : undefined
+            }
+            actions={
+                canChange && (
+                    <FormDialog
+                        title={t('order.add_scene')}
+                        submitLabel={t('common.add')}
+                        trigger={<Button>{t('order.add_scene')}</Button>}
+                        form={store.form(slug)}
+                        fields={(errors) => <PlanFields errors={errors} />}
+                    />
+                )
+            }
+        >
+            {cards.length === 0 && (
+                <p className="text-muted">{t('script.empty')}</p>
+            )}
+            <ol className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {cards.map((card, index) => (
+                    <li
+                        key={card.scene?.id ?? 'start'}
+                        {...(card.scene ? reorder.handlers(index) : {})}
+                        className={cn(
+                            'flex min-w-0 flex-col gap-2 rounded-md',
+                            reorder.isDragged(index) && 'opacity-50',
+                            reorder.isTarget(index) &&
+                                'outline-2 outline-offset-2 outline-green-bright',
+                        )}
+                    >
+                        <PlanCard
+                            production={slug}
+                            card={card}
+                            canChange={canChange}
+                            isFirst={index <= first}
+                            isLast={index === cards.length - 1}
+                            onMove={(by) => move(index, index + by)}
+                            onAction={setAction}
+                        />
+                    </li>
+                ))}
+            </ol>
+
+            {action?.kind === 'edit' && (
+                <FormDialog
+                    open
+                    onOpenChange={close}
+                    title={t('order.edit_scene')}
+                    form={update.form({
+                        production: slug,
+                        planScene: action.scene.id,
+                    })}
+                    fields={(errors) => (
+                        <PlanFields scene={action.scene} errors={errors} />
+                    )}
+                />
+            )}
+            <ConfirmDialog
+                open={action?.kind === 'start'}
+                onOpenChange={close}
+                title={t('plan.start')}
+                description={t('plan.start_confirm', {
+                    title: action?.scene.title ?? '',
+                })}
+                confirmLabel={t('plan.start')}
+                confirmVariant="default"
+                onConfirm={() =>
+                    action &&
+                    router.post(
+                        start({
+                            production: slug,
+                            planScene: action.scene.id,
+                        }),
+                    )
+                }
+            />
+            <ConfirmDialog
+                open={action?.kind === 'remove'}
+                onOpenChange={close}
+                title={t('order.remove_title', {
+                    title: action?.scene.title ?? '',
+                })}
+                description={t('common.irreversible')}
+                onConfirm={() =>
+                    action &&
+                    router.delete(
+                        destroy({
+                            production: slug,
+                            planScene: action.scene.id,
+                        }),
+                        planVisit,
+                    )
+                }
+            />
+        </ScriptPage>
+    );
+}

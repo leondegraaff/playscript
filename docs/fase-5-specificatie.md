@@ -70,7 +70,7 @@ Een rekwisiet is daarna zichtbaar voor de afdeling rekwisieten, net als elk ande
 
 ## Scèneplan
 
-Het scèneplan is het draaiboek, bekeken als kaarten. Er is maar één volgorde. Wie een kaart verschuift, verschuift de scène, ook in de editor. Een muzieknummer staat als smalle kaart onder de scène waar het na komt.
+Het scèneplan is het draaiboek, bekeken als kaarten. Er is maar één volgorde. Wie een kaart verschuift, verschuift de scène, ook in de editor. Een muzieknummer staat als smalle kaart onder de scène waar het na komt. Het verhuist mee met die scène. Los verplaatsen kan in het script.
 
 Op een kaart staat:
 
@@ -92,7 +92,9 @@ Dit is het moment waarop de scène zichtbaar wordt voor de rest van de productie
 
 In de editor staat de kern in het zijpaneel, in de tab 'Deze scène'. Hij is daar te bewerken. De kern komt nooit vanzelf in de tekst terecht.
 
-Een scène zonder tekst kan terug naar gepland. Staat er tekst in, dan niet meer. Een scène die al in een vrijgegeven afspraak staat, kan ook niet terug.
+Een scène zonder tekst kan terug naar gepland. Staat er tekst in, dan niet meer. Een scène die in een afspraak staat, een reactie heeft of waar een afdeling al iets voor vastlegde, kan ook niet terug. Dat zou anders uit beeld verdwijnen.
+
+Een geplande scène is op zijn kaart te verwijderen, na een bevestiging. Een begonnen scène verwijder je in het script.
 
 ### Wie erin zit
 

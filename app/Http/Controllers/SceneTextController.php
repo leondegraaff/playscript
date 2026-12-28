@@ -38,6 +38,8 @@ class SceneTextController extends Controller
             'subjects' => fn () => Subjects::of($production)->toArray(),
             'summary' => fn () => SceneSummary::of($scene)->toArray(),
             'start' => fn () => $this->start($production, $scene),
+            // For the writers only: this is what they plan to tell.
+            'plan' => fn () => $request->user()->can('seePlan', $production) ? $scene->only('summary') : null,
             'comments' => fn () => SceneText::comments($scene),
             'commentsVersion' => fn () => $scene->comments_version,
         ]);

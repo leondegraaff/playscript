@@ -40,6 +40,7 @@ return [
     'recording_reminded' => '{0} Er is niemand om te herinneren.|{1} 1 speler krijgt een herinnering.|[2,*] :count spelers krijgen een herinnering.',
     'recording_replaced' => 'Deze opname is intussen vervangen of vervallen.',
     'running_order_changed' => 'Het draaiboek is intussen gewijzigd. Probeer het opnieuw.',
+    'scene_in_use' => 'Aan :title is al gewerkt. Deze scène kan niet terug naar gepland.',
     'voice_sample' => 'Goedenavond allemaal. Zo klink ik als ik een regel uit het stuk zeg. Hoor je mij goed?',
     'task_from_comment' => 'Scène :scene, :author: :body',
     'task_department' => 'Kies een afdeling waar je zelf bij hoort.',

@@ -1,5 +1,9 @@
 <?php
 
+use App\Enums\SceneStatus;
+use App\Models\Production;
+use App\Models\Scene;
+use App\Support\RunningOrder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -43,3 +47,32 @@ expect()->extend('toBeOne', function () {
 | global functions to help you to reduce the number of lines of code in your test files.
 |
 */
+
+function plannedScene(Production $production, ?int $after = null, array $extra = []): Scene
+{
+    $scene = $production->scenes()->create(['title' => 'Gepland', 'status' => SceneStatus::Planned, ...$extra]);
+    RunningOrder::insert($production, $scene, $after);
+
+    return $scene;
+}
+
+function startedScene(Production $production, string $number, ?int $after = null): Scene
+{
+    $scene = Scene::factory()->for($production)->create(['number' => $number, 'title' => "Scene {$number}"]);
+    RunningOrder::insert($production, $scene, $after);
+
+    return $scene;
+}
+
+/** @return list<string> */
+function planTitles(Production $production): array
+{
+    $titles = $production->planScenes()->pluck('title', 'id');
+
+    return $production->planOrder()->pluck('item_id')->map(fn (int $id) => $titles[$id])->all();
+}
+
+function planRow(Production $production, Scene $scene): int
+{
+    return $production->planOrder()->where('item_type', 'scene')->where('item_id', $scene->id)->sole()->id;
+}

@@ -10,6 +10,7 @@ import { t } from '@/lib/i18n';
 import { roleLabel } from '@/lib/members';
 import { sceneStatuses } from '@/lib/scenes';
 import { script } from '@/routes/productions';
+import { open as openScript } from '@/routes/productions/script';
 import { destroy, store } from '@/routes/productions/closure';
 import { index as departmentsIndex } from '@/routes/productions/departments';
 import { index as membersIndex } from '@/routes/productions/members';
@@ -199,7 +200,9 @@ export default function Dashboard({
                             {`${t('revision.number', { number: revision.number })} · ${revision.summary}`}
                         </p>
                     )}
-                    <TextLink href={script(slug)}>
+                    <TextLink
+                        href={can.edit_script ? openScript(slug) : script(slug)}
+                    >
                         {t('dashboard.open_script')}
                     </TextLink>
                 </Card>

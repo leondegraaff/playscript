@@ -39,6 +39,7 @@ use App\Http\Controllers\RevisionController;
 use App\Http\Controllers\RunningOrderController;
 use App\Http\Controllers\SceneController;
 use App\Http\Controllers\ScenePartController;
+use App\Http\Controllers\ScenePlanController;
 use App\Http\Controllers\SceneTextController;
 use App\Http\Controllers\SetController;
 use App\Http\Controllers\SpeakerController;
@@ -86,6 +87,17 @@ Route::middleware('auth')->group(function () {
             });
 
             Route::get('script', [ProductionController::class, 'script'])->name('script');
+            Route::get('script/open', [ProductionController::class, 'openScript'])->name('script.open');
+            Route::get('script/plan', [ScenePlanController::class, 'index'])->middleware('can:seePlan,production')->name('plan.index');
+
+            Route::middleware('can:changePlan,production')->group(function () {
+                Route::post('plan', [ScenePlanController::class, 'store'])->name('plan.store');
+                Route::put('plan/order', [ScenePlanController::class, 'order'])->name('plan.order');
+                Route::patch('plan/{planScene}', [ScenePlanController::class, 'update'])->name('plan.update');
+                Route::delete('plan/{planScene}', [ScenePlanController::class, 'destroy'])->name('plan.destroy');
+                Route::post('plan/{planScene}/start', [ScenePlanController::class, 'start'])->name('plan.start');
+                Route::delete('plan/{planScene}/start', [ScenePlanController::class, 'stop'])->name('plan.stop');
+            });
 
             Route::get('scenes/{scene}', [SceneTextController::class, 'show'])->name('scenes.show');
             Route::post('scenes/{scene}/sync', [SceneTextController::class, 'sync'])->name('scenes.sync');

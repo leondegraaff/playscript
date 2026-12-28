@@ -1,11 +1,9 @@
-import type { InertiaLinkProps } from '@inertiajs/react';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import PageHeader from '@/components/page-header';
-import Pill from '@/components/pill';
-import { useIsCurrentUrl } from '@/hooks/use-current-url';
+import type { Tab } from '@/components/tab-nav';
+import TabNav from '@/components/tab-nav';
 import { t } from '@/lib/i18n';
-import { cn } from '@/lib/utils';
 import { index as changes } from '@/routes/productions/costume-changes';
 import { index as tech } from '@/routes/productions/cues';
 import { index as overview } from '@/routes/productions/departments';
@@ -14,22 +12,6 @@ import { index as makeup } from '@/routes/productions/makeup';
 import { index as props } from '@/routes/productions/props';
 import { index as set } from '@/routes/productions/set';
 import { index as tasks } from '@/routes/productions/tasks';
-
-type Tab = {
-    label: string;
-    href: NonNullable<InertiaLinkProps['href']>;
-    /** What needs attention there. */
-    count?: number | null;
-    /** The others are below it. */
-    isExact?: boolean;
-};
-
-/** On a phone the row is wider than the screen. */
-const showCurrent = (tab: HTMLAnchorElement | null) => {
-    if (tab?.ariaCurrent) {
-        tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    }
-};
 
 /** The title and the tabs that the departments share. */
 export default function DepartmentsPage({
@@ -45,7 +27,6 @@ export default function DepartmentsPage({
     children: ReactNode;
 }) {
     const { currentProduction: production, tightChanges } = usePage().props;
-    const isCurrent = useIsCurrentUrl();
 
     if (!production) {
         return null;
@@ -88,40 +69,7 @@ export default function DepartmentsPage({
                     <div className="flex flex-wrap gap-2">{actions}</div>
                 )}
             </PageHeader>
-            <nav
-                aria-label={t('departments.title')}
-                className="flex [scrollbar-width:none] overflow-x-auto border-b"
-            >
-                {tabs.map(({ label, href, count, isExact }) => (
-                    <Link
-                        key={label}
-                        href={href}
-                        ref={showCurrent}
-                        aria-current={
-                            isCurrent(href, !isExact) ? 'page' : undefined
-                        }
-                        className={cn(
-                            'flex min-h-11 shrink-0 items-center border-b-3 px-3 -outline-offset-2 md:px-4',
-                            isCurrent(href, !isExact)
-                                ? 'border-slate font-semibold'
-                                : 'border-transparent text-muted hover:text-ink',
-                        )}
-                    >
-                        {label}
-                        {count ? (
-                            <span className="ml-2">
-                                <Pill tone="negative">
-                                    {count}
-                                    <span className="sr-only">
-                                        {' '}
-                                        {t('changes.tight')}
-                                    </span>
-                                </Pill>
-                            </span>
-                        ) : null}
-                    </Link>
-                ))}
-            </nav>
+            <TabNav label={t('departments.title')} tabs={tabs} />
             {children}
         </>
     );

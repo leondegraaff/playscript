@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import RunningOrder from '@/components/running-order';
 import type { OrderDialogState } from '@/components/running-order-dialog';
 import RunningOrderDialog from '@/components/running-order-dialog';
+import SavedText from '@/components/saved-text';
 import ViewSelect, { useView } from '@/components/view-select';
 import type { CommentTarget } from '@/editor/comments';
 import Comments from '@/editor/comments';
@@ -20,7 +21,9 @@ import { sceneDocuments } from '@/lib/print';
 import { cn } from '@/lib/utils';
 import type { CastRole, View } from '@/lib/views';
 import { kindsIn, ownRoles } from '@/lib/views';
+import { planVisit } from '@/lib/visits';
 import { script } from '@/routes/productions';
+import { update as updatePlan } from '@/routes/productions/plan';
 import {
     index as printIndex,
     show as showPrint,
@@ -52,6 +55,8 @@ type Props = {
     start: SceneStart;
     comments: Comment[];
     commentsVersion: number;
+    /** What the writers plan to tell; null for everyone else. */
+    plan: { summary: string | null } | null;
 };
 
 type Tab = 'comments' | 'scene';
@@ -93,6 +98,7 @@ function SceneScreen({
     start,
     comments,
     commentsVersion,
+    plan,
 }: Props & { production: CurrentProduction; scene: Scene; rowId: number }) {
     const canEdit = production.can.edit_script;
     const [tab, setTab] = useState<Tab>(canEdit ? 'scene' : 'comments');
@@ -413,11 +419,20 @@ function SceneScreen({
                                 }}
                             />
                         ) : (
-                            <Facts
-                                summary={editor.summary}
-                                start={start}
-                                view={view}
-                            />
+                            <>
+                                {plan && (
+                                    <Summary
+                                        production={production}
+                                        scene={scene}
+                                        value={plan.summary ?? ''}
+                                    />
+                                )}
+                                <Facts
+                                    summary={editor.summary}
+                                    start={start}
+                                    view={view}
+                                />
+                            </>
                         )}
                     </aside>
                 )}
@@ -431,6 +446,42 @@ function SceneScreen({
                 onClose={() => setDialog(null)}
             />
         </div>
+    );
+}
+
+/** The core of the scene, beside the text and never in it. */
+function Summary({
+    production,
+    scene,
+    value,
+}: {
+    production: CurrentProduction;
+    scene: Scene;
+    value: string;
+}) {
+    return (
+        <section className="mt-4 grid gap-1.5">
+            <h2 className="text-small text-muted">{t('plan.summary')}</h2>
+            {production.closed_on ? (
+                <p>{value || t('editor.none')}</p>
+            ) : (
+                <SavedText
+                    value={value}
+                    aria-label={t('plan.summary_of', { title: scene.title })}
+                    maxLength={280}
+                    onSave={(summary) =>
+                        router.patch(
+                            updatePlan({
+                                production: production.slug,
+                                planScene: scene.id,
+                            }),
+                            { summary },
+                            { ...planVisit, only: ['plan'] },
+                        )
+                    }
+                />
+            )}
+        </section>
     );
 }
 

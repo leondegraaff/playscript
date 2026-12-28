@@ -9,7 +9,6 @@ use App\Support\RunningOrder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 class RunningOrderController extends Controller
 {
@@ -32,7 +31,7 @@ class RunningOrderController extends Controller
             $production->lock();
 
             $items = $production->runningOrder()->get()->keyBy('id');
-            $this->ensureComplete($items->keys()->all(), $itemIds);
+            RunningOrder::ensureComplete($items->keys()->all(), $itemIds);
 
             RunningOrder::arrange($production, $itemIds);
 
@@ -45,7 +44,7 @@ class RunningOrderController extends Controller
 
                 $partIds = array_map(intval(...), $row['parts']);
                 $parts = ScenePart::query()->where('scene_id', $item->item_id)->get()->keyBy('id');
-                $this->ensureComplete($parts->keys()->all(), $partIds);
+                RunningOrder::ensureComplete($parts->keys()->all(), $partIds);
 
                 foreach ($partIds as $position => $id) {
                     $parts[$id]->update(['position' => $position]);
@@ -56,19 +55,5 @@ class RunningOrderController extends Controller
         });
 
         return back();
-    }
-
-    /**
-     * @param  array<int, int|string>  $expected
-     * @param  array<int, int>  $given
-     */
-    private function ensureComplete(array $expected, array $given): void
-    {
-        sort($expected);
-        sort($given);
-
-        if ($expected !== $given) {
-            throw ValidationException::withMessages(['items' => __('messages.running_order_changed')]);
-        }
     }
 }

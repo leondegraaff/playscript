@@ -37,6 +37,9 @@ class Scene extends Model
     /** @use HasFactory<SceneFactory> */
     use HasFactory;
 
+    /** One sentence, or two. */
+    public const SUMMARY_LENGTH = 280;
+
     /** Hides the scenes that are only planned. */
     public const STARTED = 'started';
 
@@ -67,6 +70,14 @@ class Scene extends Model
         return [
             'status' => SceneStatus::class,
         ];
+    }
+
+    /**
+     * One more than the highest number in use, as in nextSceneNumber().
+     */
+    public static function nextNumber(Production $production): string
+    {
+        return (string) ($production->scenes()->pluck('number')->map(fn (?string $number) => (int) $number)->push(0)->max() + 1);
     }
 
     /**
