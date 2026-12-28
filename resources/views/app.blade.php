@@ -18,5 +18,6 @@
     </head>
     <body class="font-sans antialiased">
         <x-inertia::app />
+        @includeWhen(request()->routeIs('display.*'), 'partials.old-browser')
     </body>
 </html>

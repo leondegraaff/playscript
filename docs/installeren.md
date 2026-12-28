@@ -209,6 +209,10 @@ Opnames worden niet vanzelf verwijderd als een productie is afgelopen. Houd dus 
 | De microfoon werkt niet | Open PlayScript via https en geef de browser toestemming voor de microfoon. |
 | Er klinkt geen computerstem | Kijk met `docker compose ps` of `voices` draait. De eerste keer duurt het even voordat alle regels klaar zijn. |
 
+## Een groot scherm in de vergaderzaal
+
+Het ideeënbord en het scèneplan kunnen op een tv of beamer. Hoe je die koppelt en welke browser je nodig hebt, staat in [Ideeën en scèneplan op een groot scherm](groot-scherm.md).
+
 ## Alle instellingen
 
 Deze zet je in `.env`. Start daarna opnieuw met `docker compose up -d`.

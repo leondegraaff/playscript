@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'browser_too_old' => 'Deze browser is te oud',
     'display_code_invalid' => 'Deze code is niet bekend of verlopen.',
     'scene_untitled' => 'Zonder titel',
     'name_unknown' => ':name is geen personage.',

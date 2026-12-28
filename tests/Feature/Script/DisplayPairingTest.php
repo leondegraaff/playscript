@@ -189,3 +189,8 @@ test('a code is a square of dark modules', function () {
         // Always dark, and light in a code that is mirrored by mistake.
         ->toContain('M8 21h')->not->toContain('M7 0h');
 });
+
+test('only the page of the screen can say that the browser is too old', function () {
+    $this->get('/scherm')->assertSee('id="old-browser" role="alert" hidden', false)->assertSee('Deze browser is te oud');
+    $this->get(route('login'))->assertOk()->assertDontSee('old-browser');
+});
