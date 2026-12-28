@@ -190,6 +190,16 @@ class ProductionMember extends Model
         return $this->canManageWork(Department::Wardrobe) || $look->casting->production_member_id === $this->id;
     }
 
+    public function canRemoveIdea(Idea $idea): bool
+    {
+        return $this->role->canModerateIdeas() || $idea->created_by === $this->id;
+    }
+
+    public function canRemoveReply(IdeaReply $reply): bool
+    {
+        return $this->role->canModerateIdeas() || $reply->production_member_id === $this->id;
+    }
+
     public function canRemove(LookPhoto $photo): bool
     {
         return $this->canManageWork(Department::Wardrobe) || $photo->uploaded_by === $this->id;

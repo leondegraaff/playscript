@@ -186,6 +186,8 @@ test('a closed production keeps its plan as it was', function () {
 
 test('the menu opens the tab that was used last', function () {
     $open = route('productions.script.open', $this->production);
+    $this->get($open)->assertRedirect(route('productions.ideas.index', $this->production));
+    plannedScene($this->production);
     $this->get($open)->assertRedirect(route('productions.plan.index', $this->production));
 
     startedScene($this->production, '1');

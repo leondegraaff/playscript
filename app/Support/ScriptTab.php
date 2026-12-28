@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
  */
 enum ScriptTab: string
 {
+    case Ideas = 'ideas.index';
     case Plan = 'plan.index';
     case Script = 'script';
 
@@ -20,12 +21,15 @@ enum ScriptTab: string
     }
 
     /**
-     * A production without scenes starts with planning them.
+     * Whoever comes here first gets the script, or what there is before it.
      */
     public static function last(Request $request, Production $production): self
     {
-        return self::tryFrom((string) $request->session()->get(self::key($production)))
-            ?? ($production->scenes()->exists() ? self::Script : self::Plan);
+        return self::tryFrom((string) $request->session()->get(self::key($production))) ?? match (true) {
+            $production->scenes()->exists() => self::Script,
+            $production->planScenes()->exists() => self::Plan,
+            default => self::Ideas,
+        };
     }
 
     private static function key(Production $production): string

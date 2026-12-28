@@ -19,6 +19,7 @@ return [
     'already_member' => 'Je bent al lid van deze productie.',
     'character_speaks' => ':name staat in het script en kan niet weg.',
     'element_marked' => ':name is gemarkeerd in het script en kan niet weg.',
+    'idea_empty' => 'Een idee heeft een tekst, een link of een foto.',
     'invalid_content' => 'Deze tekst kan niet worden opgeslagen.',
     'invite_renewed' => 'Nieuwe uitnodigingslink gemaakt.',
     'last_manager' => 'Een productie heeft minstens één beheerder of regisseur nodig.',

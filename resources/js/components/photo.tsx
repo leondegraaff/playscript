@@ -31,6 +31,9 @@ async function shrink(file: File): Promise<Blob> {
     );
 }
 
+export const smallPhoto = async (file: File): Promise<File> =>
+    new File([await shrink(file)], 'photo.jpg', { type: 'image/jpeg' });
+
 /** Sends a chosen photo, made smaller first. */
 function usePhotoUpload(url: string) {
     const [isBusy, setIsBusy] = useState(false);
@@ -39,12 +42,9 @@ function usePhotoUpload(url: string) {
         setIsBusy(true);
 
         try {
-            const photo = new File([await shrink(file)], 'photo.jpg', {
-                type: 'image/jpeg',
-            });
             router.post(
                 url,
-                { photo },
+                { photo: await smallPhoto(file) },
                 {
                     forceFormData: true,
                     preserveScroll: true,
@@ -63,7 +63,7 @@ function usePhotoUpload(url: string) {
 }
 
 /** The hidden field that opens the photos of the device. */
-function PhotoInput({
+export function PhotoInput({
     isBusy,
     onChoose,
 }: {
@@ -161,6 +161,7 @@ export default function Photo({
                     </label>
                     {tag && (
                         <Button
+                            type="button"
                             variant="ghost"
                             size="icon"
                             title={t('photo.remove')}
@@ -169,6 +170,8 @@ export default function Photo({
                                 router.delete(url, {
                                     preserveScroll: true,
                                     preserveState: true,
+                                    onError: (errors) =>
+                                        toast.error(Object.values(errors)[0]),
                                 })
                             }
                         >

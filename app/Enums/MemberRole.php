@@ -56,6 +56,14 @@ enum MemberRole: string
         return in_array($this, [self::Admin, self::Director], true);
     }
 
+    /**
+     * Removing the ideas and replies of others. A writer can put them aside.
+     */
+    public function canModerateIdeas(): bool
+    {
+        return in_array($this, [self::Admin, self::Director], true);
+    }
+
     public function canPlan(): bool
     {
         return in_array($this, [self::Admin, self::Director], true);

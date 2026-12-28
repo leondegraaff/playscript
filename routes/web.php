@@ -10,6 +10,9 @@ use App\Http\Controllers\CueController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\GenerationController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\IdeaController;
+use App\Http\Controllers\IdeaReplyController;
+use App\Http\Controllers\IdeaStackController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LookController;
@@ -88,7 +91,11 @@ Route::middleware('auth')->group(function () {
 
             Route::get('script', [ProductionController::class, 'script'])->name('script');
             Route::get('script/open', [ProductionController::class, 'openScript'])->name('script.open');
-            Route::get('script/plan', [ScenePlanController::class, 'index'])->middleware('can:seePlan,production')->name('plan.index');
+            Route::middleware('can:seePlan,production')->group(function () {
+                Route::get('script/ideas', [IdeaController::class, 'index'])->name('ideas.index');
+                Route::get('script/plan', [ScenePlanController::class, 'index'])->name('plan.index');
+                Route::get('ideas/{idea}/photo', [IdeaController::class, 'photo'])->name('ideas.photo');
+            });
 
             Route::middleware('can:changePlan,production')->group(function () {
                 Route::post('plan', [ScenePlanController::class, 'store'])->name('plan.store');
@@ -97,6 +104,20 @@ Route::middleware('auth')->group(function () {
                 Route::delete('plan/{planScene}', [ScenePlanController::class, 'destroy'])->name('plan.destroy');
                 Route::post('plan/{planScene}/start', [ScenePlanController::class, 'start'])->name('plan.start');
                 Route::delete('plan/{planScene}/start', [ScenePlanController::class, 'stop'])->name('plan.stop');
+
+                Route::post('ideas', [IdeaController::class, 'store'])->name('ideas.store');
+                Route::patch('ideas/{idea}', [IdeaController::class, 'update'])->name('ideas.update');
+                Route::delete('ideas/{idea}', [IdeaController::class, 'destroy'])->name('ideas.destroy');
+                Route::put('ideas/{idea}/place', [IdeaController::class, 'move'])->name('ideas.move');
+                Route::post('ideas/{idea}/photo', [IdeaController::class, 'storePhoto'])->name('ideas.photo.store');
+                Route::delete('ideas/{idea}/photo', [IdeaController::class, 'destroyPhoto'])->name('ideas.photo.destroy');
+                Route::post('ideas/{idea}/replies', [IdeaReplyController::class, 'store'])->name('idea-replies.store');
+                Route::patch('ideas/{idea}/replies/{reply}', [IdeaReplyController::class, 'update'])->name('idea-replies.update');
+                Route::delete('ideas/{idea}/replies/{reply}', [IdeaReplyController::class, 'destroy'])->name('idea-replies.destroy');
+                Route::post('idea-stacks', [IdeaStackController::class, 'store'])->name('idea-stacks.store');
+                Route::patch('idea-stacks/{ideaStack}', [IdeaStackController::class, 'update'])->name('idea-stacks.update');
+                Route::put('idea-stacks/{ideaStack}/place', [IdeaStackController::class, 'move'])->name('idea-stacks.move');
+                Route::delete('idea-stacks/{ideaStack}', [IdeaStackController::class, 'destroy'])->name('idea-stacks.destroy');
             });
 
             Route::get('scenes/{scene}', [SceneTextController::class, 'show'])->name('scenes.show');

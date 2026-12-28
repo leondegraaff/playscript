@@ -91,6 +91,32 @@ export type PlanRow = {
     music: PlanMusic | null;
 };
 
+export type IdeaStack = { id: number; name: string };
+
+export type IdeaReply = {
+    id: number;
+    author: string;
+    body: string;
+    is_mine: boolean;
+    can_remove: boolean;
+};
+
+/** Words, a link, a photo, or some of those. */
+export type Idea = {
+    id: number;
+    text: string | null;
+    url: string | null;
+    /** Changes with every new photo. */
+    photo: string | null;
+    /** Null when it is new, or put aside. */
+    stack_id: number | null;
+    is_parked: boolean;
+    /** Gone when the member is. */
+    author: string | null;
+    can_remove: boolean;
+    replies: IdeaReply[];
+};
+
 export type SceneRef = { id: number; number: string; title: string };
 
 export type ProductionSummary = {

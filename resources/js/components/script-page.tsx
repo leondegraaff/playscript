@@ -5,6 +5,7 @@ import PageHeader from '@/components/page-header';
 import TabNav from '@/components/tab-nav';
 import { t } from '@/lib/i18n';
 import { script } from '@/routes/productions';
+import { index as ideas } from '@/routes/productions/ideas';
 import { index as plan } from '@/routes/productions/plan';
 
 /** The title and, for whoever writes, the tabs of the script. */
@@ -45,6 +46,7 @@ export default function ScriptPage({
                 <TabNav
                     label={t('script.title')}
                     tabs={[
+                        { label: t('ideas.title'), href: ideas(slug) },
                         { label: t('plan.title'), href: plan(slug) },
                         {
                             label: t('script.title'),

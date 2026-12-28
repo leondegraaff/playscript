@@ -167,6 +167,24 @@ class Production extends Model
     }
 
     /**
+     * The board with ideas, each stack from the top.
+     *
+     * @return HasMany<Idea, $this>
+     */
+    public function ideas(): HasMany
+    {
+        return $this->hasMany(Idea::class)->orderBy('position')->orderByDesc('id');
+    }
+
+    /**
+     * @return HasMany<IdeaStack, $this>
+     */
+    public function ideaStacks(): HasMany
+    {
+        return $this->hasMany(IdeaStack::class)->orderBy('position')->orderBy('id');
+    }
+
+    /**
      * @return HasMany<MusicItem, $this>
      */
     public function musicItems(): HasMany

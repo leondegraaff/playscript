@@ -17,17 +17,17 @@ use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Words that are nowhere but in the plan. */
-const SECRETS = ['GeheimeTitel', 'GeheimePlek', 'GeheimeKern', 'KernVanEenSchets', 'GeheimPersonage'];
+const SECRETS = ['GeheimeTitel', 'GeheimePlek', 'GeheimeKern', 'KernVanEenSchets', 'GeheimPersonage', 'GeheimIdee', 'geheimelink', 'GeheimeStapel', 'GeheimeReactie'];
 
 /** Pages without words: a picture, a sound, or the page of 'print.show' as a pdf. */
 const WITHOUT_WORDS = [
-    'productions.looks.photos.show', 'productions.music.recording.show', 'productions.practice.clip',
+    'productions.ideas.photo', 'productions.looks.photos.show', 'productions.music.recording.show', 'productions.practice.clip',
     'productions.print.pdf', 'productions.planning.events.call-sheet.pdf', 'productions.props.photo',
     'productions.recording.audio', 'productions.set.photo', 'productions.set-elements.photo', 'productions.voices.sample',
 ];
 
 /** The pages that are about the plan, for whoever writes. */
-const WITH_PLAN = ['productions.plan.index'];
+const WITH_PLAN = ['productions.ideas.index', 'productions.plan.index'];
 
 /**
  * The demo, with a plan that nobody but the writers may know of.
@@ -41,6 +41,9 @@ function demoWithPlan(): array
     ]);
     $scene->plannedCharacters()->attach(Character::factory()->for($production)->create(['name' => 'GeheimPersonage']));
     $production->scenes()->update(['summary' => 'KernVanEenSchets']);
+    $stack = $production->ideaStacks()->create(['name' => 'GeheimeStapel']);
+    $production->ideas()->create(['text' => 'GeheimIdee', 'url' => 'https://voorbeeld.nl/geheimelink', 'idea_stack_id' => $stack->id])
+        ->replies()->create(['author' => 'Noor', 'body' => 'GeheimeReactie']);
 
     foreach (['rehearsal', 'performance'] as $kind) {
         $event = $production->events()->create([
@@ -137,7 +140,7 @@ test('the ordinary pages show the planned scenes to a writer neither', function 
         foreach (addressesOf($route, $production, $production->scenes()->has('blocks')->firstOrFail()) as $url) {
             $content = (string) $this->get($url)->getContent();
 
-            foreach (['GeheimeTitel', 'GeheimePlek', 'GeheimeKern'] as $secret) {
+            foreach (array_diff(SECRETS, ['KernVanEenSchets', 'GeheimPersonage']) as $secret) {
                 expect(str_contains($content, $secret))->toBeFalse("{$secret} is on {$url}");
             }
         }
