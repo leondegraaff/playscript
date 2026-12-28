@@ -16,7 +16,7 @@
   <a href="https://playscript.nl">playscript.nl</a>
 </p>
 
-PlayScript is een webapplicatie voor de hele productie van een toneelstuk of musical. Je schrijft er het script, en daaruit komen de versies voor spelers, techniek, decor en rekwisieten. Verandert het script, dan veranderen de lijsten mee. Je plant er ook de repetities, spelers oefenen er hun tekst en elke afdeling houdt er haar werk bij.
+PlayScript is een webapplicatie voor de hele productie van een toneelstuk of musical. Je verzamelt er ideeën en schrijft er het script, en daaruit komen de versies voor spelers, techniek, decor en rekwisieten. Verandert het script, dan veranderen de lijsten mee. Je plant er ook de repetities, spelers oefenen er hun tekst en elke afdeling houdt er haar werk bij.
 
 Je zet het op je eigen server. Scripts, foto's en opnames blijven van jullie. De interface is Nederlands.
 
@@ -26,6 +26,13 @@ Je zet het op je eigen server. Scripts, foto's en opnames blijven van jullie. De
 </picture>
 
 ## Wat kan het
+
+### Bedenken
+
+- **Ideeënbord.** Gooi losse ideeën, foto's en links op een bord en orden ze in stapels. Iedereen die meeschrijft kan reageren, ook vanaf een telefoon.
+- **Van idee naar script.** Maak van een idee een scène, personage of rekwisiet. Je ziet terug wat ervan is geworden.
+- **Scèneplan.** Zet het stuk op kaarten: per scène de kern, de plek, de personages en de verwachte duur. Versleep ze tot de volgorde klopt en begin daarna met schrijven. Spelers zien niets van het plan.
+- **Groot scherm.** Zet het bord en het plan op de tv of beamer in jullie vergaderzaal. Je koppelt met een QR-code en bedient het scherm met je telefoon. Zie de [handleiding](docs/groot-scherm.md).
 
 ### Script schrijven
 
@@ -73,6 +80,7 @@ Alles komt als pdf op A4 uit hetzelfde script:
 - volledig script met alle notities
 - techniekversie met standby en GO
 - cuelijst, rekwisieten, decorwissels, kleedwissels en grimevolgorde
+- scèneplan, voor wie meeschrijft
 - lookbook
 - oproeplijsten voor repetities en voorstellingen
 
