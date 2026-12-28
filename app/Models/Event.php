@@ -78,7 +78,7 @@ class Event extends Model
      */
     public function scopeSeenBy(Builder $query, ProductionMember $member): void
     {
-        if ($member->role->canPlan()) {
+        if ($member->canPlan()) {
             return;
         }
 
@@ -86,16 +86,16 @@ class Event extends Model
             $query->where(function (Builder $query) use ($member): void {
                 $query->where('status', EventStatus::Published);
 
-                if (! $member->is_department_head) {
+                if (! $member->isHead()) {
                     $query->where(fn (Builder $query) => $query
                         ->whereHas('attendees', fn (Builder $query) => $query->where('production_member_id', $member->id))
                         ->orWhere(fn (Builder $query) => $query->openTo($member)));
                 }
             });
 
-            if ($member->is_department_head) {
+            if ($member->isHead()) {
                 $query->orWhere(fn (Builder $query) => $query
-                    ->where('department', $member->department)
+                    ->whereIn('department', $member->headOf())
                     ->whereIn('kind', [EventKind::BuildDay, EventKind::Fitting]));
             }
         });

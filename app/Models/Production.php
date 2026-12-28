@@ -125,7 +125,7 @@ class Production extends Model
      */
     public function charactersFor(?ProductionMember $member): HasMany
     {
-        if ($member?->role->canEditScript()) {
+        if ($member?->canEditScript()) {
             return $this->characters();
         }
 
@@ -312,7 +312,10 @@ class Production extends Model
         return $this->members()
             ->whereKeyNot($member->id)
             ->whereNotNull('user_id')
-            ->whereIn('role', [MemberRole::Admin->value, MemberRole::Director->value])
+            ->whereHas('roleAssignments', fn (Builder $query) => $query->whereIn('role', array_column(array_filter(
+                MemberRole::cases(),
+                fn (MemberRole $role) => $role->canManageMembers(),
+            ), 'value')))
             ->exists();
     }
 

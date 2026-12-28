@@ -20,7 +20,7 @@ export default function TaskFields({
     errors: Record<string, string>;
 }) {
     const { can, member } = usePage().props.currentProduction!;
-    const own = can.manage.find((each) => each === member.department);
+    const own = can.manage.find((each) => member.departments.includes(each));
     const [department, setDepartment] = useState<Department | ''>(
         task ? (task.department ?? '') : (own ?? ''),
     );

@@ -196,7 +196,7 @@ Beide zijn zwart-wit en A4, in dezelfde stijl als de printpagina's van fase 1.
 | Tijdlijn zien | Ja | Ja | Nee |
 | Tijdlijn bewerken | Ja | Nee | Nee |
 
-'Afdelingshoofd' is een nieuw kenmerk van een lid met de rol afdeling.
+'Afdelingshoofd' is een nieuw kenmerk van een lid met de rol afdeling. Wie in meer afdelingen zit, is per afdeling hoofd of niet.
 
 Spelers zien van elkaar niet waarom iemand zich afmeldt. Bij een bouwdag en bij passen zien ze wel wie er komt.
 

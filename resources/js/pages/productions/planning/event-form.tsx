@@ -39,7 +39,7 @@ export default function EventForm({
     event,
     moment,
     kinds,
-    department,
+    departments,
     groups,
     work,
     people,
@@ -55,8 +55,8 @@ export default function EventForm({
         scenes: ScenePick[];
     };
     kinds: EventKind[];
-    /** Set for a head, who plans for that department only. */
-    department: Department | null;
+    /** What this member may plan a build day or fitting for. */
+    departments: Department[];
     groups: GroupOption[];
     work: BuildDayWork[];
     people: AskedMember[];
@@ -69,6 +69,9 @@ export default function EventForm({
         kinds.find((kind) => kind === moment.kind) ??
         kinds[0] ??
         'rehearsal';
+    const departmentFor = (kind: EventKind) =>
+        departments.find((each) => each === usualDepartment(kind)) ??
+        departments[0];
     const form = useForm<EventFormData>({
         kind: firstKind,
         title: event?.title ?? '',
@@ -83,8 +86,7 @@ export default function EventForm({
         groups: event?.groups ?? usualGroups(firstKind, people),
         moments: event?.moments ?? [],
         scenes: moment.scenes,
-        department:
-            event?.department ?? department ?? usualDepartment(firstKind),
+        department: event?.department ?? departmentFor(firstKind),
         helpers_needed: event?.helpers_needed?.toString() ?? '',
         signup_deadline: event?.signup_deadline ?? '',
         tasks: event?.tasks ?? [],
@@ -139,7 +141,7 @@ export default function EventForm({
         data,
         errors,
         groups,
-        department,
+        departments,
         onChange: change,
     };
     const slots =
@@ -228,8 +230,7 @@ export default function EventForm({
                                 change({
                                     kind,
                                     groups: usualGroups(kind, people),
-                                    department:
-                                        department ?? usualDepartment(kind),
+                                    department: departmentFor(kind),
                                 })
                             }
                         >

@@ -61,7 +61,7 @@ class EventAttendee extends Model
 
     /**
      * The cancellations this member may see, with their reasons: all for the
-     * director, those of the own department for its head.
+     * director, those of the departments someone leads.
      *
      * @param  Builder<EventAttendee>  $query
      */
@@ -70,10 +70,8 @@ class EventAttendee extends Model
         $query->where('response', AttendeeResponse::Cancelled)
             ->whereHas('event', fn (Builder $query) => $query->where('production_id', $viewer->production_id));
 
-        if (! $viewer->role->canPlan()) {
-            $query->whereHas('member', fn (Builder $query) => $query
-                ->where('department', $viewer->is_department_head ? $viewer->department : null)
-                ->whereNotNull('department'));
+        if (! $viewer->canPlan()) {
+            $query->whereHas('member', fn (Builder $query) => $query->inDepartment($viewer->headOf()));
         }
     }
 

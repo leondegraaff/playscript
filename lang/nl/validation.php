@@ -131,8 +131,8 @@ return [
         'reason' => [
             'required_if' => 'Geef een reden.',
         ],
-        'department' => [
-            'required_if' => 'Afdeling is verplicht bij deze rol.',
+        'roles' => [
+            'required_without' => 'Kies minstens één functie.',
         ],
     ],
 
@@ -164,7 +164,6 @@ return [
         'department' => 'afdeling',
         'display_name' => 'naam',
         'email' => 'e-mailadres',
-        'is_department_head' => 'afdelingshoofd',
         'kind' => 'soort',
         'label' => 'periode',
         'letter' => 'letter',
@@ -172,6 +171,7 @@ return [
         'number' => 'nummer',
         'password' => 'wachtwoord',
         'role' => 'rol',
+        'roles' => 'functies',
         'setting' => 'tijd en plaats',
         'status' => 'status',
         'title' => 'titel',

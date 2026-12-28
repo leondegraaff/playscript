@@ -34,10 +34,7 @@ export default function FormDialog({
     return (
         <Dialog open={open ?? isOpen} onOpenChange={change}>
             {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-            <DialogContent
-                aria-describedby={undefined}
-                className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
-            >
+            <DialogContent aria-describedby={undefined}>
                 <DialogTitle>{title}</DialogTitle>
                 <Form
                     {...form}

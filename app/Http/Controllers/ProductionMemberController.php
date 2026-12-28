@@ -27,9 +27,7 @@ class ProductionMemberController extends Controller
                 ->map(fn (ProductionMember $member) => [
                     'id' => $member->id,
                     'display_name' => $member->display_name,
-                    'role' => $member->role->value,
-                    'department' => $member->department?->value,
-                    'is_department_head' => $member->is_department_head,
+                    ...$member->rolesToArray(),
                     'email' => $member->user?->email,
                     'has_account' => $member->user_id !== null,
                     'invite_url' => $member->inviteUrl(),
@@ -39,9 +37,14 @@ class ProductionMemberController extends Controller
 
     public function store(MemberRequest $request, Production $production, SyncAttendees $attendees): RedirectResponse
     {
-        $member = new ProductionMember($request->memberAttributes());
-        $member->renewInvite();
-        $production->members()->save($member);
+        $member = DB::transaction(function () use ($request, $production): ProductionMember {
+            $member = new ProductionMember($request->safe()->only('display_name'));
+            $member->renewInvite();
+            $production->members()->save($member);
+            $member->setRoles(...$request->roles());
+
+            return $member;
+        });
         $attendees->upcoming($production);
 
         $email = $request->validated('email');
@@ -62,13 +65,12 @@ class ProductionMemberController extends Controller
     {
         DB::transaction(function () use ($request, $production, $member): void {
             $production->lock();
-            $member->fill($request->memberAttributes());
+            $member->update($request->safe()->only('display_name'));
+            $member->setRoles(...$request->roles());
 
-            if (! $member->role->canManageMembers()) {
-                $this->ensureManagerRemains($production, $member, 'role');
+            if (! $member->canManageMembers()) {
+                $this->ensureManagerRemains($production, $member, 'roles');
             }
-
-            $member->save();
         });
         $attendees->upcoming($production);
 

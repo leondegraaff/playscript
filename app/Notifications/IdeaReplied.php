@@ -27,7 +27,7 @@ class IdeaReplied extends Notice
     public function text(): ?NoticeText
     {
         // Who stopped writing since then may not know of the ideas any more.
-        if (! $this->member->role->canEditScript()) {
+        if (! $this->member->canEditScript()) {
             return null;
         }
 

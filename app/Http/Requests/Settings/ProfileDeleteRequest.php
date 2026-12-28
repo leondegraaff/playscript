@@ -33,7 +33,7 @@ class ProfileDeleteRequest extends FormRequest
     {
         return [function (Validator $validator): void {
             $orphaned = $this->user()->memberships()->with('production')->get()
-                ->first(fn (ProductionMember $member) => $member->role->canManageMembers()
+                ->first(fn (ProductionMember $member) => $member->canManageMembers()
                     && ! $member->production->hasOtherManager($member));
 
             if ($orphaned !== null) {

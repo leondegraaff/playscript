@@ -24,6 +24,7 @@ De naam staat op één plek (`config/app.php`, `APP_NAME`). Schrijf hem nergens 
 | `docs/fase-4-bouwplan.md` | De tien stappen van fase 4 met taken en een klaar-als per stap. |
 | `docs/fase-5-specificatie.md` | Wat fase 5 is: het ideeënbord en het scèneplan. Het datamodel en de zes bouwstappen staan erin. |
 | `docs/groot-scherm-specificatie.md` | Uitbreiding op fase 5: ideeën en scèneplan op een groot scherm. Met datamodel en bouwstappen. |
+| `docs/aanmelden-en-rolverdeling-specificatie.md` | Aanmelden met een groepslink, meer functies per persoon en de rolverdeling. Met datamodel en zes bouwstappen. |
 | `docs/design/README.md` | Welke ontwerpen er zijn en hoe je ze leest. |
 | `docs/design/tokens.css` | Kleuren, contouren, radii en lettertypes voor licht en donker. |
 | `voorbeelden/README.md` | Vier documenten van een echte productie en waarvoor je ze gebruikt. Alleen lokaal aanwezig, en de inhoud komt nergens in de repository terug. |
@@ -95,6 +96,10 @@ Bij tegenspraak gaat de specificatie voor het datamodel, en het datamodel voor h
 40. **De tekst wint van het plan.** Zodra er tekst is, bepaalt die wie er in een scène zit. Het plan toont het verschil en past niets aan.
 41. **Een scherm is geen gebruiker.** Een groot scherm heeft een eigen sleutel, ziet alleen het bord en het plan van één productie, en wijzigt alleen zijn eigen stand.
 42. **Wie het plan niet mag zien, kan het ook niet laten zien.** De koppeling van een scherm leunt bij elk verzoek op het recht van degene die koppelde.
+43. **Aangemeld is geen lid.** Wie niet is toegelaten, ziet niets van de productie, ook niet met een directe URL.
+44. **De rolverdeling laat cijfers zien en geeft geen oordeel.** Geen score, geen voorstel, geen volgorde die de regie niet zelf koos.
+45. **Een concept van de rolverdeling is onzichtbaar.** Niets ervan komt bij spelers of afdelingen, ook niet via een melding, print of teller.
+46. **Rechten tellen op.** Een lid kan meer functies hebben. Vraag een recht aan het lid, nooit aan één functie.
 
 ## Taal en namen
 
@@ -139,7 +144,8 @@ Code, tabellen, kolommen en commits zijn Engels. Interfacetekst en documentatie 
 | tijdslot | `EventSlot` |
 | tijdlijn, periode, mijlpaal | timeline, `TimelinePeriod`, `Milestone` |
 | werkstroom | een `TimelinePeriod` |
-| afdelingshoofd | `is_department_head` |
+| functie | `RoleAssignment`, `MemberRole` |
+| afdelingshoofd | head (`is_head`, `isHead()`) |
 | oproeplijst | call sheet |
 | opname | `Recording` |
 | inspreken | recording (handeling), `RecordingTodo` (wat nog moet) |

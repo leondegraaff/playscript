@@ -112,9 +112,9 @@ test('who stopped writing hears nothing any more, and neither does a deleted rep
     $notice = new IdeaReplied($this->noor, [$reply->id]);
     expect($notice->shouldSend())->toBeTrue()->and($notice->pushBody($notice->text()))->toBe($this->production->name);
 
-    $this->noor->update(['role' => MemberRole::Actor]);
+    $this->noor->setRoles([MemberRole::Actor]);
     expect((new IdeaReplied($this->noor->fresh(), [$reply->id]))->shouldSend())->toBeFalse();
-    $this->noor->update(['role' => MemberRole::Writer]);
+    $this->noor->setRoles([MemberRole::Writer]);
     $reply->delete();
     expect((new IdeaReplied($this->noor->fresh(), [$reply->id]))->shouldSend())->toBeFalse();
 });

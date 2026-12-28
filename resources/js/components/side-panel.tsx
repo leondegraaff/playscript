@@ -19,7 +19,7 @@ export default function SidePanel({
             <DialogContent
                 aria-describedby={undefined}
                 className={cn(
-                    'top-0 right-0 left-auto flex h-dvh max-w-full translate-x-0 translate-y-0 flex-col gap-5 overflow-y-auto rounded-none border-y-0 border-r-0',
+                    'top-0 right-0 left-auto flex h-dvh max-h-none max-w-full translate-x-0 translate-y-0 flex-col gap-5 overflow-y-auto rounded-none border-y-0 border-r-0',
                     isWide ? 'sm:max-w-2xl' : 'sm:max-w-md',
                 )}
             >

@@ -2,7 +2,6 @@
 
 namespace App\Policies;
 
-use App\Enums\MemberRole;
 use App\Models\Event;
 use App\Models\ProductionMember;
 use App\Models\User;
@@ -38,7 +37,7 @@ class EventPolicy
         return match (true) {
             $view->denied() => $view,
             ! $event->canBeClocked() => Response::denyAsNotFound(),
-            $event->production->memberFor($user)?->role === MemberRole::Actor => Response::deny(),
+            $event->production->memberFor($user)?->isOnlyActor() === true => Response::deny(),
             default => Response::allow(),
         };
     }

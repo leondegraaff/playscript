@@ -7,15 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Input, Select } from '@/components/ui/input';
 import type { EventFormData } from '@/lib/event-form';
 import { t } from '@/lib/i18n';
-import { departments } from '@/lib/members';
 import type { BuildDayWork, Department, GroupOption } from '@/types';
 
 type Props = {
     data: EventFormData;
     errors: Partial<Record<string, string>>;
     groups: GroupOption[];
-    /** A head plans for one department only. */
-    department: Department | null;
+    /** To choose from: a head plans only for those. */
+    departments: Department[];
     onChange: (data: Partial<EventFormData>) => void;
 };
 
@@ -25,7 +24,7 @@ const groupsOf = (keys: string[]) =>
 function Shared({
     data,
     errors,
-    department,
+    departments,
     onChange,
     children,
 }: Omit<Props, 'groups'> & { children: ReactNode }) {
@@ -43,7 +42,7 @@ function Shared({
                     onChange={({ target }) => onChange({ title: target.value })}
                 />
             </Field>
-            {!department && (
+            {departments.length > 1 && (
                 <Field
                     name="department"
                     label={t('event.department')}

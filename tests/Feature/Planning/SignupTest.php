@@ -125,7 +125,7 @@ test('a head plans build days for the own department only', function () {
 
     $this->post($url, buildDay(['publish' => false]))->assertSessionHasNoErrors();
     $event = Event::query()->sole();
-    $this->get(place('edit', $event))->assertInertia(fn ($page) => $page->where('kinds', ['build_day', 'fitting'])->where('department', 'set'));
+    $this->get(place('edit', $event))->assertInertia(fn ($page) => $page->where('kinds', ['build_day', 'fitting'])->where('departments', ['set']));
     $this->post($url, buildDay(['department' => 'tech']))->assertForbidden();
     $this->put(place('update', $event), buildDay(['department' => 'tech']))->assertForbidden();
 

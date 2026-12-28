@@ -89,8 +89,7 @@ function addressesOf(RouteDefinition $route, Production $production, Scene $scen
 test('nothing of the plan is on any page of someone who does not write', function (MemberRole $role, ?Department $department) {
     [$production, $planned] = demoWithPlan();
     $user = User::factory()->create();
-    $member = ProductionMember::factory()->for($production)->for($user)->role($role, $department)
-        ->create(['is_department_head' => $department !== null]);
+    $member = ProductionMember::factory()->for($production)->for($user)->role($role, $department, isHead: true)->create();
     $production->characters()->whereHas('castings')->firstOrFail()->castings()->create(['production_member_id' => $member->id]);
     $this->actingAs($user);
     $started = $production->scenes()->has('blocks')->firstOrFail();

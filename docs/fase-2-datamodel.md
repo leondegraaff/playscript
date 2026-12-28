@@ -12,9 +12,9 @@ Alle tabellen hebben `id`, `created_at` en `updated_at`. Alles hangt aan een pro
 
 | Kolom | Wijziging |
 | --- | --- |
-| `department` | Twee waarden erbij: `band`, `wardrobe` (grime en kleding) |
-| `is_department_head` | Nieuw, boolean, standaard false |
 | `calendar_token` | Nieuw, string, nullable, unique. Geheim voor de agenda-feed. |
+
+De afdelingen `band` en `wardrobe` en het afdelingshoofd kwamen er ook bij. Die staan nu in `role_assignments`, zie `docs/datamodel.md`.
 
 ## Beschikbaarheid
 

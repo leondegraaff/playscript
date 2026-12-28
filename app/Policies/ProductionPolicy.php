@@ -31,7 +31,7 @@ class ProductionPolicy
 
     public function editScript(User $user, Production $production): Response
     {
-        return $this->check($user, $production, fn (ProductionMember $member) => $member->role->canEditScript());
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->canEditScript());
     }
 
     /**
@@ -40,7 +40,7 @@ class ProductionPolicy
      */
     public function seePlan(User $user, Production $production): Response
     {
-        return $production->memberFor($user)?->role->canEditScript() ? Response::allow() : Response::denyAsNotFound();
+        return $production->memberFor($user)?->canEditScript() ? Response::allow() : Response::denyAsNotFound();
     }
 
     /**
@@ -55,7 +55,7 @@ class ProductionPolicy
 
     public function annotate(User $user, Production $production, AnnotationType $type): Response
     {
-        return $this->check($user, $production, fn (ProductionMember $member) => $member->role->canAnnotate($type, $member->department));
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->canAnnotate($type));
     }
 
     /**
@@ -65,7 +65,7 @@ class ProductionPolicy
     {
         $subject = $department instanceof Department ? $department : Department::from($department);
 
-        return $this->check($user, $production, fn (ProductionMember $member) => $member->role->canManage($subject, $member->department));
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->canManage($subject));
     }
 
     public function comment(User $user, Production $production): Response
@@ -75,22 +75,22 @@ class ProductionPolicy
 
     public function createRevision(User $user, Production $production): Response
     {
-        return $this->check($user, $production, fn (ProductionMember $member) => $member->role->canCreateRevision());
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->canCreateRevision());
     }
 
     public function manageMembers(User $user, Production $production): Response
     {
-        return $this->check($user, $production, fn (ProductionMember $member) => $member->role->canManageMembers());
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->canManageMembers());
     }
 
     public function close(User $user, Production $production): Response
     {
-        return $this->check($user, $production, fn (ProductionMember $member) => $member->role->canReviewRecordings());
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->canReviewRecordings());
     }
 
     public function plan(User $user, Production $production): Response
     {
-        return $this->check($user, $production, fn (ProductionMember $member) => $member->role->canPlan());
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->canPlan());
     }
 
     public function overseePlanning(User $user, Production $production): Response
@@ -111,7 +111,7 @@ class ProductionPolicy
      */
     public function reviewRecordings(User $user, Production $production): Response
     {
-        return $this->check($user, $production, fn (ProductionMember $member) => $member->role->canReviewRecordings());
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->canReviewRecordings());
     }
 
     /**
@@ -135,7 +135,7 @@ class ProductionPolicy
      */
     public function chooseVoices(User $user, Production $production): Response
     {
-        return $this->check($user, $production, fn (ProductionMember $member) => $member->role->canReviewRecordings());
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->canReviewRecordings());
     }
 
     /**

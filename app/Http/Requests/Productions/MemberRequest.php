@@ -17,33 +17,29 @@ class MemberRequest extends FormRequest
     {
         return [
             'display_name' => ['required', 'string', 'max:255'],
-            'role' => ['required', Rule::enum(MemberRole::class)],
-            'department' => [
-                'nullable',
-                'required_if:role,'.MemberRole::Department->value,
-                Rule::enum(Department::class),
-            ],
-            'is_department_head' => ['boolean'],
+            // Someone does something, whether in a department or not.
+            'roles' => ['array', 'required_without:departments'],
+            'roles.*' => [Rule::enum(MemberRole::class)->except([MemberRole::Department])],
+            'departments' => ['array'],
+            'departments.*' => [Rule::enum(Department::class)],
+            'heads' => ['array'],
+            'heads.*' => [Rule::enum(Department::class)],
             'email' => ['nullable', 'string', 'email', 'max:255'],
         ];
     }
 
     /**
-     * A department and its head only mean something for the role 'department'.
+     * For ProductionMember::setRoles(), which leaves out the head of a
+     * department someone is not in.
      *
-     * @return array{display_name: string, role: MemberRole, department: Department|null, is_department_head: bool}
+     * @return array{list<MemberRole>, list<Department>, list<Department>}
      */
-    public function memberAttributes(): array
+    public function roles(): array
     {
-        $role = MemberRole::from($this->validated('role'));
-
         return [
-            'display_name' => $this->validated('display_name'),
-            'role' => $role,
-            'department' => $role === MemberRole::Department
-                ? Department::from($this->validated('department'))
-                : null,
-            'is_department_head' => $role === MemberRole::Department && $this->boolean('is_department_head'),
+            array_map(MemberRole::from(...), array_values($this->validated('roles', []))),
+            array_map(Department::from(...), array_values($this->validated('departments', []))),
+            array_map(Department::from(...), array_values($this->validated('heads', []))),
         ];
     }
 }

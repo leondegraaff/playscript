@@ -17,7 +17,7 @@ class RecordingPolicy
     public function listen(User $user, Recording $recording): Response
     {
         return $this->check($user, $recording, fn (ProductionMember $member) => $member->id === $recording->production_member_id
-            || $member->role->canReviewRecordings()
+            || $member->canReviewRecordings()
             || ($recording->status === RecordingStatus::Ok && $member->castings()->exists()));
     }
 
@@ -26,7 +26,7 @@ class RecordingPolicy
      */
     public function review(User $user, Recording $recording): Response
     {
-        return $this->check($user, $recording, fn (ProductionMember $member) => $member->role->canReviewRecordings());
+        return $this->check($user, $recording, fn (ProductionMember $member) => $member->canReviewRecordings());
     }
 
     public function delete(User $user, Recording $recording): Response

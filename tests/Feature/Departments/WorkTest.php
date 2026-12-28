@@ -26,7 +26,7 @@ beforeEach(function () {
 
 function member(MemberRole $role, ?Department $department = null, bool $isHead = false): ProductionMember
 {
-    return ProductionMember::factory()->for(test()->production)->role($role, $department)->create(['is_department_head' => $isHead]);
+    return ProductionMember::factory()->for(test()->production)->role($role, $department, $isHead)->create();
 }
 
 test('the old statuses move to the new ones and nothing gets lost', function () {

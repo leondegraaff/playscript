@@ -1,4 +1,4 @@
-export type Role = 'admin' | 'director' | 'writer' | 'department' | 'actor';
+export type Role = 'admin' | 'director' | 'writer' | 'actor';
 
 export type Department = 'tech' | 'set' | 'props' | 'band' | 'wardrobe';
 
@@ -145,9 +145,7 @@ export type ProductionSummary = {
 export type CurrentProduction = ProductionSummary & {
     member: {
         display_name: string;
-        role: Role;
-        department: Department | null;
-    };
+    } & Does;
     /** The day the production was closed. */
     closed_on: string | null;
     /** Cancellations this member still has to handle. */
@@ -175,12 +173,17 @@ export type CurrentProduction = ProductionSummary & {
     };
 };
 
-export type Member = {
+/** What someone does in the production: one thing or several. */
+export type Does = {
+    does: Role[];
+    departments: Department[];
+    /** The departments someone leads. */
+    heads: Department[];
+};
+
+export type Member = Does & {
     id: number;
     display_name: string;
-    role: Role;
-    department: Department | null;
-    is_department_head: boolean;
     email: string | null;
     has_account: boolean;
     invite_url: string | null;

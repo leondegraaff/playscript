@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Planning;
 use App\Actions\AnnounceEvents;
 use App\Actions\SaveEvent;
 use App\Actions\TrackEventChanges;
+use App\Enums\Department;
 use App\Enums\EventKind;
 use App\Enums\EventStatus;
 use App\Http\Controllers\Controller;
@@ -138,7 +139,7 @@ class EventController extends Controller
         $picks = $request->has('scenes')
             ? ScenePick::parse($input['scenes'] ?? null)
             : array_values($event?->scenes->map(fn (EventScene $row) => $row->pick())->all() ?? []);
-        $planner = $viewer->role->canPlan() ? RehearsalPlanner::of($production, $groups) : null;
+        $planner = $viewer->canPlan() ? RehearsalPlanner::of($production, $groups) : null;
 
         $date = $input['date'] ?? $event?->date;
         $start = $input['start_time'] ?? $event->start_time ?? '00:00';
@@ -172,10 +173,10 @@ class EventController extends Controller
             'evening' => fn () => $planner?->evening($date ?? '', $start, $end, $picks),
             'kinds' => array_values(array_filter(
                 EventKind::cases(),
-                fn (EventKind $kind) => $viewer->canPlanEvent($kind, $viewer->department),
+                fn (EventKind $kind) => $viewer->canPlanEvent($kind, $viewer->headOf()[0] ?? null),
             )),
-            // A head plans for the own department only.
-            'department' => $viewer->role->canPlan() ? null : $viewer->department?->value,
+            // What this member may plan a build day or fitting for.
+            'departments' => array_column($viewer->canPlan() ? Department::cases() : $viewer->headOf(), 'value'),
             'groups' => Group::options($production),
             'work' => BuildDayWork::options($production),
             // Who can come at the date and time in the form.

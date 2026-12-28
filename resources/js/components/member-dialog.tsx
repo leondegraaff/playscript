@@ -1,5 +1,5 @@
 import { Form, router } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { useState } from 'react';
 import Field from '@/components/field';
 import InputError from '@/components/input-error';
@@ -11,13 +11,13 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import { Input, Select } from '@/components/ui/input';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { t } from '@/lib/i18n';
 import { departments, roles } from '@/lib/members';
 import { renewInvite, store, update } from '@/routes/productions/members';
-import type { Member, Role } from '@/types';
+import type { Department, Member } from '@/types';
 
 /** Adds a member, or edits the given one. */
 export default function MemberDialog({
@@ -60,7 +60,9 @@ function MemberForm({
     member?: Member;
     onSaved: () => void;
 }) {
-    const [role, setRole] = useState<Role>(member?.role ?? 'actor');
+    const [chosen, setChosen] = useState<Department[]>(
+        member?.departments ?? [],
+    );
     const action = member
         ? update.form({ production, member: member.id })
         : store.form(production);
@@ -86,58 +88,60 @@ function MemberForm({
                             required
                         />
                     </Field>
-                    <Field
-                        name="role"
-                        label={t('field.role')}
-                        error={errors.role}
-                    >
-                        <Select
-                            id="role"
-                            name="role"
-                            value={role}
-                            onChange={(event) =>
-                                setRole(event.target.value as Role)
-                            }
-                        >
-                            {roles.map((value) => (
-                                <option key={value} value={value}>
-                                    {t(`role.${value}`)}
-                                </option>
-                            ))}
-                        </Select>
-                    </Field>
-                    {role === 'department' && (
-                        <>
-                            <Field
-                                name="department"
-                                label={t('field.department')}
-                                error={errors.department}
+                    <fieldset aria-describedby="roles-error">
+                        <legend className="mb-1 font-semibold">
+                            {t('members.does')}
+                        </legend>
+                        {roles.map((role) => (
+                            <Tick
+                                key={role}
+                                name="roles[]"
+                                value={role}
+                                label={t(`role.${role}`)}
+                                defaultChecked={
+                                    member?.does.includes(role) ??
+                                    role === 'actor'
+                                }
+                            />
+                        ))}
+                        {departments.map((department) => (
+                            <div
+                                key={department}
+                                className="grid grid-cols-2 gap-4"
                             >
-                                <Select
-                                    id="department"
-                                    name="department"
-                                    defaultValue={member?.department ?? 'tech'}
-                                >
-                                    {departments.map((value) => (
-                                        <option key={value} value={value}>
-                                            {t(`department.${value}`)}
-                                        </option>
-                                    ))}
-                                </Select>
-                            </Field>
-                            <div className="flex min-h-11 items-center gap-3">
-                                <Checkbox
-                                    id="is_department_head"
-                                    name="is_department_head"
-                                    value="1"
-                                    defaultChecked={member?.is_department_head}
+                                <Tick
+                                    name="departments[]"
+                                    value={department}
+                                    label={t(`department.${department}`)}
+                                    checked={chosen.includes(department)}
+                                    onCheckedChange={(isChosen) =>
+                                        setChosen((all) =>
+                                            isChosen
+                                                ? [...all, department]
+                                                : all.filter(
+                                                      (each) =>
+                                                          each !== department,
+                                                  ),
+                                        )
+                                    }
                                 />
-                                <Label htmlFor="is_department_head">
-                                    {t('field.department_head')}
-                                </Label>
+                                {chosen.includes(department) && (
+                                    <Tick
+                                        name="heads[]"
+                                        value={department}
+                                        label={t('field.department_head')}
+                                        about={` ${t(`department.${department}`)}`}
+                                        defaultChecked={member?.heads.includes(
+                                            department,
+                                        )}
+                                    />
+                                )}
                             </div>
-                        </>
-                    )}
+                        ))}
+                        <div id="roles-error">
+                            <InputError message={errors.roles} />
+                        </div>
+                    </fieldset>
                     {!member && (
                         <Field
                             name="email"
@@ -156,6 +160,32 @@ function MemberForm({
                 </>
             )}
         </Form>
+    );
+}
+
+function Tick({
+    name,
+    value,
+    label,
+    about,
+    ...props
+}: {
+    name: string;
+    value: string;
+    label: string;
+    /** What the label is about, for who does not see the row. */
+    about?: string;
+} & ComponentProps<typeof Checkbox>) {
+    const id = `${name}-${value}`;
+
+    return (
+        <div className="flex min-h-11 items-center gap-3">
+            <Checkbox id={id} name={name} value={value} {...props} />
+            <Label htmlFor={id}>
+                {label}
+                {about && <span className="sr-only">{about}</span>}
+            </Label>
+        </div>
     );
 }
 

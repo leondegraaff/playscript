@@ -84,7 +84,7 @@ test('a waiting screen keeps its code until that expires, and then has a new one
 
 test('whoever does not write links nothing', function (MemberRole $role, ?Department $department) {
     [$code] = waitingScreen();
-    $member = ProductionMember::factory()->for($this->production)->role($role, $department)->create(['is_department_head' => $department !== null]);
+    $member = ProductionMember::factory()->for($this->production)->role($role, $department, isHead: true)->create();
     $display = $this->production->displays()->create(['linked_by' => $this->writer->id, 'token_hash' => hash('sha256', 'x'), 'code' => 'AAAA', 'expires_at' => now()->addHour()]);
     $this->actingAs($member->user);
 
@@ -108,7 +108,7 @@ test('a screen ends with the rights of whoever linked it', function (Closure $en
 
     screenWith($key)->assertInertia(fn (AssertableInertia $page) => $page->component('display/waiting'))->assertDontSee('Het veer');
 })->with([
-    'another role' => [fn (ProductionMember $member) => $member->update(['role' => MemberRole::Actor])],
+    'another role' => [fn (ProductionMember $member) => $member->setRoles([MemberRole::Actor])],
     'no member any more' => [fn (ProductionMember $member) => $member->delete()],
     'the production is gone' => [fn ($member, Production $production) => $production->delete()],
     'half a day later' => [fn () => test()->travel(Display::HOURS)->hours()],

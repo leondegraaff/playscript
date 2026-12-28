@@ -21,7 +21,7 @@ class DisplayPairingController extends Controller
             ->with('production')
             ->where('user_id', $request->user()->id)
             ->get()
-            ->filter(fn (ProductionMember $member) => $member->role->canEditScript())
+            ->filter(fn (ProductionMember $member) => $member->canEditScript())
             ->sortBy('production.name');
         abort_if($members->isEmpty(), 404);
 

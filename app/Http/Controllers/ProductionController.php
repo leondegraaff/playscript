@@ -49,12 +49,10 @@ class ProductionController extends Controller
         $production = DB::transaction(function () use ($request): Production {
             $production = Production::create($request->validated());
 
-            $member = new ProductionMember([
-                'display_name' => $request->user()->name,
-                'role' => MemberRole::Admin,
-            ]);
+            $member = new ProductionMember(['display_name' => $request->user()->name]);
             $member->user()->associate($request->user());
             $production->members()->save($member);
+            $member->setRoles([MemberRole::Admin]);
 
             return $production;
         });

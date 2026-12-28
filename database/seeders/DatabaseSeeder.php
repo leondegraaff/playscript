@@ -44,8 +44,8 @@ class DatabaseSeeder extends Seeder
         ] as [$department, $names]) {
             foreach ($names as $position => $name) {
                 ProductionMember::factory()->for($production)->invited()
-                    ->role(MemberRole::Department, $department)
-                    ->create(['display_name' => $name, 'is_department_head' => $position === 0]);
+                    ->role(MemberRole::Department, $department, isHead: $position === 0)
+                    ->create(['display_name' => $name]);
             }
         }
 

@@ -31,15 +31,27 @@ Standaard Laravel, met twee extra kolommen. Eén gebruiker kan lid zijn van meer
 | `production_id` | fk | |
 | `user_id` | fk, nullable | Leeg zolang een uitnodiging niet is aangenomen |
 | `display_name` | string | 'Selma'. Ook bruikbaar voor spelers zonder account. |
-| `role` | enum | `admin`, `director`, `writer`, `department`, `actor` |
-| `department` | enum, nullable | `tech`, `set`, `props`, `band`, `wardrobe` (grime en kleding). Alleen bij `role = department`. |
-| `is_department_head` | boolean | Alleen bij `role = department`. Rechten: zie de specificatie van fase 2. |
 | `calendar_token` | string, nullable, unique | Geheim voor de agenda-feed van fase 2 |
 | `invite_token` | string, nullable, unique | Leeg zodra de uitnodiging is aangenomen |
 
-Uniek op (`production_id`, `user_id`).
+Uniek op (`production_id`, `user_id`). Wat iemand doet, staat in `role_assignments`.
 
 Een uitnodigingslink werkt één keer en is te vernieuwen, waarna de oude niet meer werkt. Een productie houdt altijd minstens één beheerder of regisseur met een account.
+
+### `role_assignments`
+
+Een rij per functie van een lid. Iemand heeft er minstens één en mag er meer hebben.
+
+| Kolom | Type | Toelichting |
+| --- | --- | --- |
+| `production_member_id` | fk | |
+| `role` | enum | `admin`, `director`, `writer`, `department`, `actor` |
+| `department` | enum, nullable | `tech`, `set`, `props`, `band`, `wardrobe` (grime en kleding). Alleen bij `role = department`. |
+| `is_head` | boolean | Hoofd van die afdeling. Rechten: zie de specificatie van fase 2. |
+
+Uniek op (`production_member_id`, `role`, `department`).
+
+De rechten tellen op: één functie met het recht is genoeg. Vraag ze daarom aan het lid (`$member->canManage(...)`) en niet aan een losse `MemberRole`. Wijzigen gaat met `ProductionMember::setRoles()`, dat alle functies in één keer vervangt.
 
 ## Personages en bezetting
 

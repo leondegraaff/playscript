@@ -74,11 +74,18 @@ function MemberRow({
                     {status(member)}
                 </p>
             </div>
-            <div className="w-32">
+            <div className="w-32 sm:w-48">
                 <p>{roleLabel(member)}</p>
-                {member.is_department_head && (
+                {member.heads.length > 0 && (
                     <p className="text-small text-muted">
-                        {t('field.department_head')}
+                        {member.departments.length === 1
+                            ? t('field.department_head')
+                            : t('members.head_of', {
+                                  departments: roleLabel({
+                                      does: [],
+                                      departments: member.heads,
+                                  }),
+                              })}
                     </p>
                 )}
             </div>

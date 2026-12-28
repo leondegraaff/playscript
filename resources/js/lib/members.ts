@@ -1,13 +1,7 @@
 import { t } from '@/lib/i18n';
-import type { Department, Role } from '@/types';
+import type { Department, Does, Role } from '@/types';
 
-export const roles: Role[] = [
-    'admin',
-    'director',
-    'writer',
-    'department',
-    'actor',
-];
+export const roles: Role[] = ['admin', 'director', 'writer', 'actor'];
 
 export const departments: Department[] = [
     'tech',
@@ -17,13 +11,9 @@ export const departments: Department[] = [
     'wardrobe',
 ];
 
-/** A department member is known by the department, not by the word. */
-export function roleLabel({
-    role,
-    department,
-}: {
-    role: Role;
-    department: Department | null;
-}): string {
-    return department ? t(`department.${department}`) : t(`role.${role}`);
-}
+/** 'Schrijver, Decor'. A department is known by its name. */
+export const roleLabel = ({ does, departments }: Omit<Does, 'heads'>) =>
+    [
+        ...does.map((role) => t(`role.${role}`)),
+        ...departments.map((department) => t(`department.${department}`)),
+    ].join(', ');

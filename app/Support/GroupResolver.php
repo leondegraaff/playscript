@@ -62,7 +62,7 @@ class GroupResolver
             GroupType::Generation => $id !== null
                 && $member->castings->contains(fn (Casting $casting) => (string) $casting->generation_id === $id),
             GroupType::SupportingCast => $member->castings->contains(fn (Casting $casting) => $casting->generation_id === null),
-            GroupType::Department => $id !== null && $member->department?->value === $id,
+            GroupType::Department => $id !== null && in_array($id, array_column($member->departments(), 'value'), true),
         })->values();
     }
 }

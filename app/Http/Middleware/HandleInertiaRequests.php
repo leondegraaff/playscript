@@ -119,30 +119,29 @@ class HandleInertiaRequests extends Middleware
             'title' => $member->production->title,
             'member' => [
                 'display_name' => $member->display_name,
-                'role' => $member->role->value,
-                'department' => $member->department?->value,
+                ...$member->rolesToArray(),
             ],
             'closed_on' => $member->production->closed_at?->timezone((string) config('app.local_timezone'))->toDateString(),
             'open_cancellations' => $member->canOverseePlanning()
                 ? EventAttendee::query()->cancelledFor($member)->whereNull('cancellation_handled_at')->count()
                 : 0,
             'can' => [
-                'edit_script' => $member->role->canEditScript(),
-                'create_revision' => $member->role->canCreateRevision(),
-                'manage_members' => $member->role->canManageMembers(),
+                'edit_script' => $member->canEditScript(),
+                'create_revision' => $member->canCreateRevision(),
+                'manage_members' => $member->canManageMembers(),
                 'practice' => $member->canPractice(),
                 'record' => $member->canRecord(),
-                'review_recordings' => $member->role->canReviewRecordings(),
+                'review_recordings' => $member->canReviewRecordings(),
                 'see_looks' => $member->canSeeLooks(),
                 'own_looks' => $member->castings()->exists(),
                 'manage_music' => $member->canManageMusic(),
-                'close' => $member->role->canReviewRecordings(),
-                'plan' => $member->role->canPlan(),
+                'close' => $member->canReviewRecordings(),
+                'plan' => $member->canPlan(),
                 'oversee_planning' => $member->canOverseePlanning(),
                 'annotate' => array_column($member->annotationTypes(), 'value'),
                 'manage' => array_column(array_filter(
                     Department::cases(),
-                    fn (Department $department) => $member->role->canManage($department, $member->department),
+                    fn (Department $department) => $member->canManage($department),
                 ), 'value'),
                 'see_costs' => array_column(array_filter(
                     Department::cases(),

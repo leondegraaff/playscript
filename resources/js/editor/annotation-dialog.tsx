@@ -45,7 +45,7 @@ export default function AnnotationDialog({
     return (
         <Dialog open={draft !== null} onOpenChange={onClose}>
             {draft && (
-                <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+                <DialogContent>
                     <DialogTitle>{t(`annotation.${draft.kind}`)}</DialogTitle>
                     <DialogDescription className="line-clamp-3">
                         ‘{draft.text}’

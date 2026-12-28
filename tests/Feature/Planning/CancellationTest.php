@@ -8,6 +8,7 @@ use App\Models\Event;
 use App\Models\EventAttendee;
 use App\Models\EventChange;
 use App\Models\ProductionMember;
+use App\Models\User;
 use Tests\Support\November;
 
 beforeEach(function () {
@@ -68,7 +69,9 @@ test('leaving it handles the cancellation and leaves the event alone', function 
 test('nobody else sees why someone cancelled', function () {
     $november = $this->november;
     respond($november->players['Joris'], 'cancelled', 'Geheime reden');
-    $head = ProductionMember::factory()->for($november->production)->departmentHead(Department::Band)->create();
+    $head = ProductionMember::factory()->for($november->production)->departmentHead(Department::Band)->create(['display_name' => 'Hoofd']);
+    // A made up name may be Joris as well.
+    User::query()->update(['name' => 'Iemand']);
 
     foreach ([$november->players['Pien'], $november->players['Selma']] as $player) {
         $this->actingAs($player->user);

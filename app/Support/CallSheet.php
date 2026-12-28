@@ -257,9 +257,18 @@ class CallSheet
         return match (true) {
             $letters->isNotEmpty() => new Group(GroupType::Generation, (string) $letters->sortBy('letter')->first()->id),
             $member->castings->isNotEmpty() => new Group(GroupType::SupportingCast),
-            $member->department !== null => new Group(GroupType::Department, $member->department->value),
+            $member->departments() !== [] => $this->departmentOf($member),
             default => null,
         };
+    }
+
+    /** Of someone in several, the one that is called. */
+    private function departmentOf(ProductionMember $member): Group
+    {
+        $groups = array_map(fn (Department $department) => new Group(GroupType::Department, $department->value), $member->departments());
+        $called = $this->event->groups->map(fn (EventGroup $row) => $row->group()->key());
+
+        return collect($groups)->first(fn (Group $group) => $called->contains($group->key())) ?? $groups[0];
     }
 
     /**
@@ -268,7 +277,7 @@ class CallSheet
     private function whatIs(ProductionMember $member, ?int $generationId = null): string
     {
         if ($member->castings->isEmpty()) {
-            return $member->department === null ? '' : Str::lower(__("print.department.{$member->department->value}"));
+            return Str::lower(implode(', ', array_map(fn (Department $department) => __("print.department.{$department->value}"), $member->departments())));
         }
 
         return $member->castings

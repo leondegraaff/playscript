@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+import type { Department, Role } from '@/types';
 import type { CastRole } from './views';
 import type { OwnRole } from './views';
 import { defaultView, isOwnLine, isView, ownRoles } from './views';
@@ -51,23 +52,22 @@ describe('views', () => {
     });
 
     it('starts with the view of the role in the production', () => {
-        const member = { display_name: 'x', department: null };
+        const view = (
+            does: Role[],
+            departments: Department[] = [],
+            own = roles,
+        ) => defaultView({ display_name: 'x', does, departments }, own);
 
-        expect(defaultView({ ...member, role: 'actor' }, roles)).toBe('mine');
-        expect(defaultView({ ...member, role: 'actor' }, [])).toBe('all');
-        expect(defaultView({ ...member, role: 'writer' }, roles)).toBe('all');
-        expect(
-            defaultView(
-                { ...member, role: 'department', department: 'set' },
-                [],
-            ),
-        ).toBe('set');
-        expect(
-            defaultView(
-                { ...member, role: 'department', department: 'band' },
-                [],
-            ),
-        ).toBe('all');
+        expect(view(['actor'])).toBe('mine');
+        expect(view(['actor'], [], [])).toBe('all');
+        expect(view(['writer'])).toBe('all');
+        expect(view([], ['set'])).toBe('set');
+        expect(view([], ['band'])).toBe('all');
+        // Several at once.
+        expect(view(['writer', 'actor'], ['set'])).toBe('all');
+        expect(view(['actor'], ['set'])).toBe('mine');
+        expect(view(['actor'], ['set'], [])).toBe('set');
+        expect(view([], ['band', 'props'])).toBe('props');
     });
 
     it('forgets a view that no longer exists', () => {

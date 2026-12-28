@@ -1,4 +1,9 @@
-import type { AnnotationKind, CurrentProduction, Role, Scene } from '@/types';
+import type {
+    AnnotationKind,
+    CurrentProduction,
+    Department,
+    Scene,
+} from '@/types';
 
 /** A character in one generation, or in all when it is not split. */
 export type CastRole = {
@@ -39,19 +44,27 @@ export function kindsIn(view: View): AnnotationKind[] {
     }
 }
 
-/** Every role starts with the view that belongs to it. */
+/**
+ * Everyone starts with the view of what they do: all of it for who writes or
+ * directs, then the own lines, then the department.
+ */
 export function defaultView(
-    { role, department }: CurrentProduction['member'],
+    { does, departments }: Omit<CurrentProduction['member'], 'heads'>,
     roles: CastRole[],
 ): View {
-    if (role === 'department' && isView(department, roles)) {
-        return department;
+    if (does.some((role) => role !== 'actor')) {
+        return 'all';
     }
 
-    return (role satisfies Role) === 'actor' &&
-        roles.some(({ is_mine }) => is_mine)
-        ? 'mine'
-        : 'all';
+    if (does.includes('actor') && isView('mine', roles)) {
+        return 'mine';
+    }
+
+    return (
+        departments.find((department): department is Department & View =>
+            isView(department, roles),
+        ) ?? 'all'
+    );
 }
 
 export function isView(value: string | null, roles: CastRole[]): value is View {

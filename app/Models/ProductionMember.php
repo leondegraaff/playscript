@@ -12,11 +12,13 @@ use App\Support\Group;
 use Database\Factories\ProductionMemberFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -24,16 +26,13 @@ use Illuminate\Support\Str;
  * @property int $production_id
  * @property int|null $user_id
  * @property string $display_name
- * @property MemberRole $role
- * @property Department|null $department
  * @property string|null $invite_token
- * @property bool $is_department_head
  * @property Carbon|null $recording_consent_at
  * @property string|null $calendar_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['display_name', 'role', 'department', 'is_department_head'])]
+#[Fillable(['display_name'])]
 #[Hidden(['invite_token', 'calendar_token'])]
 class ProductionMember extends Model
 {
@@ -41,14 +40,18 @@ class ProductionMember extends Model
     use HasFactory;
 
     /**
+     * What someone may do depends on it, everywhere.
+     *
+     * @var list<string>
+     */
+    protected $with = ['roleAssignments'];
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
-            'role' => MemberRole::class,
-            'department' => Department::class,
-            'is_department_head' => 'boolean',
             'recording_consent_at' => 'datetime',
         ];
     }
@@ -67,6 +70,152 @@ class ProductionMember extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return HasMany<RoleAssignment, $this>
+     */
+    public function roleAssignments(): HasMany
+    {
+        return $this->hasMany(RoleAssignment::class)->orderBy('id');
+    }
+
+    /**
+     * Everything someone does, in place of what it was.
+     *
+     * @param  list<MemberRole>  $roles  without the departments
+     * @param  list<Department>  $departments
+     * @param  list<Department>  $heads  the departments someone leads
+     */
+    public function setRoles(array $roles, array $departments = [], array $heads = []): void
+    {
+        $rows = [
+            ...array_map(fn (MemberRole $role) => ['role' => $role], array_filter(
+                MemberRole::cases(),
+                fn (MemberRole $role) => $role !== MemberRole::Department && in_array($role, $roles, true),
+            )),
+            ...array_map(fn (Department $department) => [
+                'role' => MemberRole::Department,
+                'department' => $department,
+                'is_head' => in_array($department, $heads, true),
+            ], array_filter(Department::cases(), fn (Department $department) => in_array($department, $departments, true))),
+        ];
+
+        DB::transaction(function () use ($rows): void {
+            $this->roleAssignments()->delete();
+            $this->roleAssignments()->createMany($rows);
+        });
+        $this->load('roleAssignments');
+    }
+
+    /**
+     * What someone does besides the departments.
+     *
+     * @return list<MemberRole>
+     */
+    public function roles(): array
+    {
+        return array_values($this->roleAssignments->pluck('role')->reject(fn (MemberRole $role) => $role === MemberRole::Department)->all());
+    }
+
+    /**
+     * @return list<Department>
+     */
+    public function departments(): array
+    {
+        return array_values($this->roleAssignments->pluck('department')->filter()->all());
+    }
+
+    /**
+     * @return list<Department>
+     */
+    public function headOf(): array
+    {
+        return array_values($this->roleAssignments->where('is_head', true)->pluck('department')->filter()->all());
+    }
+
+    /**
+     * What the screens need to say what someone does.
+     *
+     * @return array{does: list<string>, departments: list<string>, heads: list<string>}
+     */
+    public function rolesToArray(): array
+    {
+        return [
+            'does' => array_column($this->roles(), 'value'),
+            'departments' => array_column($this->departments(), 'value'),
+            'heads' => array_column($this->headOf(), 'value'),
+        ];
+    }
+
+    public function isHead(): bool
+    {
+        return $this->headOf() !== [];
+    }
+
+    /** Plays, and does nothing else. */
+    public function isOnlyActor(): bool
+    {
+        return ! $this->may(fn (MemberRole $role) => $role !== MemberRole::Actor);
+    }
+
+    /**
+     * @param  Builder<ProductionMember>  $query
+     * @param  list<Department>  $departments
+     */
+    public function scopeInDepartment(Builder $query, array $departments): void
+    {
+        $query->whereHas('roleAssignments', fn (Builder $query) => $query->whereIn('department', array_column($departments, 'value')));
+    }
+
+    public function canEditScript(): bool
+    {
+        return $this->may(fn (MemberRole $role) => $role->canEditScript());
+    }
+
+    public function canAnnotate(AnnotationType $type): bool
+    {
+        return $this->may(fn (MemberRole $role, ?Department $department) => $role->canAnnotate($type, $department));
+    }
+
+    public function canManage(Department $subject): bool
+    {
+        return $this->may(fn (MemberRole $role, ?Department $department) => $role->canManage($subject, $department));
+    }
+
+    public function canCreateRevision(): bool
+    {
+        return $this->may(fn (MemberRole $role) => $role->canCreateRevision());
+    }
+
+    public function canManageMembers(): bool
+    {
+        return $this->may(fn (MemberRole $role) => $role->canManageMembers());
+    }
+
+    public function canReviewRecordings(): bool
+    {
+        return $this->may(fn (MemberRole $role) => $role->canReviewRecordings());
+    }
+
+    public function canModerateIdeas(): bool
+    {
+        return $this->may(fn (MemberRole $role) => $role->canModerateIdeas());
+    }
+
+    public function canPlan(): bool
+    {
+        return $this->may(fn (MemberRole $role) => $role->canPlan());
+    }
+
+    /**
+     * Rights add up: one of the things someone does is enough.
+     *
+     * @param  callable(MemberRole, Department|null): bool  $test
+     */
+    private function may(callable $test): bool
+    {
+        return $this->roleAssignments->contains(fn (RoleAssignment $row) => $test($row->role, $row->department));
     }
 
     /**
@@ -95,12 +244,12 @@ class ProductionMember extends Model
 
     public function canPractice(): bool
     {
-        return $this->role->canReviewRecordings() || $this->castings()->exists();
+        return $this->canReviewRecordings() || $this->castings()->exists();
     }
 
     public function canManageMusic(): bool
     {
-        return $this->role->canReviewRecordings() || $this->department === Department::Band;
+        return $this->canReviewRecordings() || in_array(Department::Band, $this->departments(), true);
     }
 
     /** Also without a part any more, as long as there is something to delete. */
@@ -120,7 +269,7 @@ class ProductionMember extends Model
      */
     public function canOverseePlanning(): bool
     {
-        return $this->role->canPlan() || $this->is_department_head;
+        return $this->canPlan() || $this->isHead();
     }
 
     /**
@@ -138,7 +287,7 @@ class ProductionMember extends Model
             ...$generations->map(fn (?int $id) => $id === null
                 ? new Group(GroupType::SupportingCast)
                 : new Group(GroupType::Generation, (string) $id))->values()->all(),
-            ...($this->department === null ? [] : [new Group(GroupType::Department, $this->department->value)]),
+            ...array_map(fn (Department $department) => new Group(GroupType::Department, $department->value), $this->departments()),
         ];
     }
 
@@ -148,8 +297,8 @@ class ProductionMember extends Model
      */
     public function canPlanEvent(EventKind $kind, ?Department $department): bool
     {
-        return $this->role->canPlan()
-            || ($this->is_department_head && $kind->isOpenToSignup() && $department !== null && $department === $this->department);
+        return $this->canPlan()
+            || ($kind->isOpenToSignup() && in_array($department, $this->headOf(), true));
     }
 
     /**
@@ -157,9 +306,9 @@ class ProductionMember extends Model
      */
     public function canSeeAnswersOf(ProductionMember $member): bool
     {
-        return $this->role->canPlan()
+        return $this->canPlan()
             || $this->id === $member->id
-            || ($this->is_department_head && $this->department !== null && $this->department === $member->department);
+            || array_intersect(array_column($this->headOf(), 'value'), array_column($member->departments(), 'value')) !== [];
     }
 
     public function canHandleCancellationsOf(ProductionMember $member): bool
@@ -170,7 +319,7 @@ class ProductionMember extends Model
     /** Everyone but the players: they see their own. */
     public function canSeeLooks(): bool
     {
-        return $this->role !== MemberRole::Actor;
+        return ! $this->isOnlyActor();
     }
 
     public function canSeeLook(Look $look): bool
@@ -192,12 +341,12 @@ class ProductionMember extends Model
 
     public function canRemoveIdea(Idea $idea): bool
     {
-        return $this->role->canModerateIdeas() || $idea->created_by === $this->id;
+        return $this->canModerateIdeas() || $idea->created_by === $this->id;
     }
 
     public function canRemoveReply(IdeaReply $reply): bool
     {
-        return $this->role->canModerateIdeas() || $reply->production_member_id === $this->id;
+        return $this->canModerateIdeas() || $reply->production_member_id === $this->id;
     }
 
     public function canRemove(LookPhoto $photo): bool
@@ -210,7 +359,7 @@ class ProductionMember extends Model
      */
     public function canManageWork(?Department $department): bool
     {
-        return $department === null ? $this->role->canPlan() : $this->role->canManage($department, $this->department);
+        return $department === null ? $this->canPlan() : $this->canManage($department);
     }
 
     /**
@@ -235,9 +384,9 @@ class ProductionMember extends Model
      */
     public function canSeeCosts(?Department $department): bool
     {
-        return $this->role->canPlan()
-            || $this->is_department_head
-            || ($this->role === MemberRole::Department && $department !== null && $department === $this->department);
+        return $this->canPlan()
+            || $this->isHead()
+            || in_array($department, $this->departments(), true);
     }
 
     public function canSeeCostOf(Workable $work): bool
@@ -262,7 +411,7 @@ class ProductionMember extends Model
     {
         return array_values(array_filter(
             AnnotationType::cases(),
-            fn (AnnotationType $type) => $this->role->canAnnotate($type, $this->department),
+            fn (AnnotationType $type) => $this->canAnnotate($type),
         ));
     }
 

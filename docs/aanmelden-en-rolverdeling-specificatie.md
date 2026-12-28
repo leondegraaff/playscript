@@ -1,6 +1,6 @@
 # PlayScript: aanmelden en rolverdeling
 
-28 december 2026 · Leon · voorstel, nog niet gebouwd
+28 december 2026 · Leon · akkoord. Stap 1 is gebouwd.
 
 ## Samenvatting
 
@@ -70,14 +70,14 @@ Op het takenbord heeft een losse taak nu één eigenaar. Daar komen helpers bij.
 
 ## Meer functies per persoon
 
-Een lid heeft nu één rol en hooguit één afdeling. Dat wordt een lijst. Iemand is dan bijvoorbeeld speler, schrijver en hoofd van het decor.
+Een lid had één rol en hooguit één afdeling. Dat is een lijst geworden. Iemand is dan bijvoorbeeld speler, schrijver en hoofd van het decor.
 
 - De rechten tellen op. Wie schrijver en speler is, bewerkt het script en heeft een eigen spelersscript.
 - Hoofd zijn geldt per afdeling.
 - Een eigen functie, zoals kantine, geeft geen rechten. Ze is wel te kiezen als groep bij een afspraak, een ronde of een taak.
 - Bestaande leden houden precies wat ze hadden.
 
-Dit raakt de rechten op veel plekken. Daarom is het een eigen bouwstap, zonder zichtbare verandering voor bestaande producties.
+De eigen functies komen in stap 2, omdat ze daar voor het eerst te kiezen zijn. De rest is stap 1. Voor bestaande producties verandert alleen het venster van een lid: daar zijn nu meer functies aan te vinken.
 
 ## Beschikbaarheid voor de rolverdeling
 
@@ -136,7 +136,7 @@ Neemt iemand een rol over, dan gaat de look mee, zoals nu. Wordt een rol leeg, d
 
 ## Regels
 
-Bij akkoord komen deze in `CLAUDE.md`:
+Deze staan ook in `CLAUDE.md`:
 
 1. **Aangemeld is geen lid.** Wie niet is toegelaten, ziet niets van de productie, ook niet met een directe URL.
 2. **De rolverdeling laat cijfers zien en geeft geen oordeel.** Geen score, geen voorstel, geen volgorde die de regie niet zelf koos.
@@ -148,7 +148,7 @@ Regel 12 geldt ook hier: 'geen reactie' is geen 'kan', en ook geen 'kan weinig'.
 
 | Tabel | Kolommen |
 | --- | --- |
-| `member_roles` (nieuw) | `production_member_id`, `role`, `department` (nullable), `custom_role_id` (nullable), `is_head`. Vervangt `role`, `department` en `is_department_head` op `production_members`. |
+| `role_assignments` (gebouwd) | `production_member_id`, `role`, `department` (nullable), `is_head`. In stap 2 komt `custom_role_id` (nullable) erbij. Vervangt `role`, `department` en `is_department_head` op `production_members`. |
 | `custom_roles` (nieuw) | `production_id`, `name` |
 | `join_links` (nieuw) | `production_id` (uniek), `token` (uniek), `until`, `options` (json) |
 | `applications` (nieuw) | `production_id`, `user_id`, `part_size` (`large`, `small`, `any`, nullable), `note`, `status` (`open`, `admitted`, `declined`, `withdrawn`), `production_member_id` (nullable), `decided_at` |
@@ -160,7 +160,7 @@ Regel 12 geldt ook hier: 'geen reactie' is geen 'kan', en ook geen 'kan weinig'.
 - `applications` is uniek op productie en gebruiker.
 - De aantallen op het scherm worden berekend en niet opgeslagen. Een nieuwe klasse, `CastingFit`, gebruikt `AvailabilityMatrix` voor wie wanneer kan en `SceneCast` en het scèneplan voor wie in welke scène zit.
 - De nieuwe groepen `players` en `custom_role` komen in `GroupResolver`.
-- De migratie zet elk bestaand lid om naar één rij in `member_roles`.
+- De migratie zet elk bestaand lid om naar één rij in `role_assignments`.
 
 ### Namen
 
@@ -169,7 +169,7 @@ Regel 12 geldt ook hier: 'geen reactie' is geen 'kan', en ook geen 'kan weinig'.
 | groepslink | `JoinLink` |
 | aanmelding | `Application` |
 | toelaten, afwijzen, intrekken | `admit`, `decline`, `withdraw` |
-| functie | `MemberRole` |
+| functie | `RoleAssignment`, met het soort in `MemberRole` |
 | eigen functie | `CustomRole` |
 | rolverdeling in concept | `CastingDraft` |
 | vaststellen | `confirm` |
@@ -182,7 +182,7 @@ Regel 12 geldt ook hier: 'geen reactie' is geen 'kan', en ook geen 'kan weinig'.
 | Stap | Wat | Klaar als |
 | --- | --- | --- |
 | 1 | Meer functies per persoon | Bestaande leden houden precies hun rechten, en een speler die ook decor doet kan allebei |
-| 2 | Groepslink en aanmelden, met en zonder account | Een aangemelde komt met geen enkele URL in de productie |
+| 2 | Groepslink, eigen functies en aanmelden, met en zonder account | Een aangemelde komt met geen enkele URL in de productie |
 | 3 | Aanmeldingen beoordelen, indelen, koppelen, en helpers bij een taak | Tien mensen zijn in één handeling ingedeeld |
 | 4 | Ronde voor iedereen die speelt, met de melding over de rolverdeling | Iemand zonder rol geeft beschikbaarheid op |
 | 5 | Rolverdeling in concept | De aantallen kloppen met de matrix van dezelfde ronde, en een speler ziet er niets van |
@@ -194,9 +194,9 @@ Stap 1 tot en met 3 zijn ook zonder de rolverdeling te gebruiken.
 
 | Vraag | Voorstel |
 | --- | --- |
-| Moet de regie iedereen zelf toelaten? | Ja. Anders leest iedereen met de link het script. |
-| Mag een speler zonder rol het script al lezen? | Ja, na toelaten. Zo weet iemand waar die ja tegen zegt. |
+| Moet de regie iedereen zelf toelaten? | Ja. Anders leest iedereen met de link het script. Zo besloten. |
+| Mag een speler zonder rol het script al lezen? | Ja, na toelaten. Zo weet iemand waar die ja tegen zegt. Zo besloten. |
 | Betekent 'klus' een functie, een taak op het takenbord, of allebei? | Allebei, zoals hierboven. |
 | Vragen we de leeftijd, voor kinderen in de productie? | Nee. Het kan in de opmerking, en minder gegevens is veiliger. |
 | Mag een afdelingshoofd zien wie zich voor de eigen afdeling heeft aangemeld? | Nog niet. Het hoofd ziet de mensen zodra ze zijn ingedeeld. |
-| Krijgt iemand die wordt afgewezen een bericht? | Niet automatisch. |
+| Krijgt iemand die wordt afgewezen een bericht? | Niet automatisch. Zo besloten. |

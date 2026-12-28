@@ -148,7 +148,7 @@ class MakeupController extends Controller
             'is_released' => $planner->plan->released_at !== null,
             'is_adjusted' => $planner->isAdjusted(),
             'last_done' => $times->lastDone,
-            'artists' => $production->members()->where('department', Department::Wardrobe)->orderBy('display_name')->pluck('display_name'),
+            'artists' => $production->members()->inDepartment([Department::Wardrobe])->orderBy('display_name')->pluck('display_name'),
         ] : [
             ...$common,
             'rows' => array_map(fn (array $row) => array_diff_key($row, array_flip(['margin', 'is_tight', 'is_roomy'])), $times->rows),

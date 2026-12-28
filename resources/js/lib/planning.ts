@@ -82,7 +82,7 @@ export function answerLabel({ status, from, until }: Answer): string {
 
 /** 'Marilou A', or the department of someone without a part. */
 export const partLabel = (
-    member: Pick<PlanningMember, 'roles' | 'role' | 'department'>,
+    member: Pick<PlanningMember, 'roles' | 'does' | 'departments'>,
 ) => (member.roles.length > 0 ? member.roles.join(', ') : roleLabel(member));
 
 /** '7', or '5, plus 1 met tijd, plus 1 misschien'. */

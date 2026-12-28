@@ -51,11 +51,11 @@ class DepartmentOverview
     public function cards(): array
     {
         $costs = (new DepartmentCosts($this->production, $this->work))->seenBy($this->member)['departments'];
-        $heads = $this->production->members()->where('is_department_head', true)->orderBy('display_name')->get();
+        $heads = $this->production->members()->orderBy('display_name')->get();
 
         return array_map(fn (array $bar) => [
             ...$bar,
-            'heads' => $heads->filter(fn (ProductionMember $head) => $head->department?->value === $bar['department'])->pluck('display_name')->join(', '),
+            'heads' => $heads->filter(fn (ProductionMember $head) => in_array(Department::from($bar['department']), $head->headOf(), true))->pluck('display_name')->join(', '),
             'cost_cents' => $costs[$bar['department']] ?? null,
             'next' => $this->board->next(Department::from($bar['department']), self::NEXT_SHOWN),
         ], $this->bars());

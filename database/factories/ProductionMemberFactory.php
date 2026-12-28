@@ -24,20 +24,38 @@ class ProductionMemberFactory extends Factory
             'production_id' => Production::factory(),
             'user_id' => User::factory(),
             'display_name' => fake()->firstName(),
-            'role' => MemberRole::Actor,
-            'department' => null,
             'invite_token' => null,
         ];
     }
 
-    public function role(MemberRole $role, ?Department $department = null): static
+    /** An actor, until a state says otherwise. */
+    public function configure(): static
     {
-        return $this->state(['role' => $role, 'department' => $department]);
+        return $this->role(MemberRole::Actor);
+    }
+
+    public function role(MemberRole $role, ?Department $department = null, bool $isHead = false): static
+    {
+        return $department === null
+            ? $this->does([$role])
+            : $this->does([], [$department], $isHead ? [$department] : []);
+    }
+
+    /**
+     * Several things at once.
+     *
+     * @param  list<MemberRole>  $roles
+     * @param  list<Department>  $departments
+     * @param  list<Department>  $heads
+     */
+    public function does(array $roles, array $departments = [], array $heads = []): static
+    {
+        return $this->afterCreating(fn (ProductionMember $member) => $member->setRoles($roles, $departments, $heads));
     }
 
     public function departmentHead(Department $department): static
     {
-        return $this->role(MemberRole::Department, $department)->state(['is_department_head' => true]);
+        return $this->role(MemberRole::Department, $department, true);
     }
 
     public function invited(): static

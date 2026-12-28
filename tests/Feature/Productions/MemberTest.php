@@ -20,12 +20,12 @@ test('roles without the right to manage people reach none of the member routes',
     $this->actingAs($user);
 
     $this->get(route('productions.members.index', $this->production))->assertForbidden();
-    $this->post(route('productions.members.store', $this->production), ['display_name' => 'X', 'role' => 'admin'])->assertForbidden();
-    $this->patch(route('productions.members.update', [$this->production, $target]), ['display_name' => 'X', 'role' => 'admin'])->assertForbidden();
+    $this->post(route('productions.members.store', $this->production), ['display_name' => 'X', 'roles' => ['admin']])->assertForbidden();
+    $this->patch(route('productions.members.update', [$this->production, $target]), ['display_name' => 'X', 'roles' => ['admin']])->assertForbidden();
     $this->delete(route('productions.members.destroy', [$this->production, $target]))->assertForbidden();
     $this->post(route('productions.members.renew-invite', [$this->production, $target]))->assertForbidden();
 
-    expect($target->fresh()->only('role', 'invite_token'))->toEqual($target->only('role', 'invite_token'));
+    expect($target->fresh()->only('invite_token', 'roleAssignments'))->toEqual($target->only('invite_token', 'roleAssignments'));
 })->with([
     'writer' => [MemberRole::Writer, null],
     'department' => [MemberRole::Department, Department::Tech],
@@ -45,11 +45,11 @@ test('the director adds a member with an invite link', function () {
 
     $this->actingAs($director->user)
         ->post(route('productions.members.store', $this->production), [
-            'display_name' => 'Ruben', 'role' => 'department', 'department' => 'props',
+            'display_name' => 'Ruben', 'departments' => ['props'],
         ])->assertSessionHasNoErrors();
 
     $member = $this->production->members()->where('display_name', 'Ruben')->sole();
-    expect($member->department)->toBe(Department::Props)
+    expect($member->departments())->toBe([Department::Props])
         ->and($member->invite_token)->not->toBeNull();
     Notification::assertNothingSent();
 });
@@ -59,7 +59,7 @@ test('with an e-mail address the link is mailed', function () {
 
     $this->actingAs($this->admin->user)
         ->post(route('productions.members.store', $this->production), [
-            'display_name' => 'Selma', 'role' => 'actor', 'email' => 'selma@example.com',
+            'display_name' => 'Selma', 'roles' => ['actor'], 'email' => 'selma@example.com',
         ])->assertSessionHasNoErrors();
 
     $member = $this->production->members()->where('display_name', 'Selma')->sole();
@@ -70,30 +70,33 @@ test('with an e-mail address the link is mailed', function () {
     );
 });
 
-test('a department is required for the role department and dropped for others', function () {
+test('someone does at least one thing', function (array $input, string $field) {
+    $this->actingAs($this->admin->user)
+        ->post(route('productions.members.store', $this->production), ['display_name' => 'Ruben', ...$input])
+        ->assertSessionHasErrors($field);
+
+    expect($this->production->members()->where('display_name', 'Ruben')->exists())->toBeFalse();
+})->with([
+    'nothing' => [[], 'roles'],
+    'only a head' => [['heads' => ['set']], 'roles'],
+    'empty lists' => [['roles' => [], 'departments' => []], 'roles'],
+    'a department without a name' => [['roles' => ['department']], 'roles.0'],
+    'an unknown department' => [['departments' => ['catering']], 'departments.0'],
+]);
+
+test('someone does several things, and leads only a department they are in', function () {
     $this->actingAs($this->admin->user);
-    $url = route('productions.members.store', $this->production);
 
-    $this->post($url, ['display_name' => 'Ruben', 'role' => 'department'])->assertSessionHasErrors('department');
-    $this->post($url, ['display_name' => 'Selma', 'role' => 'actor', 'department' => 'tech'])->assertSessionHasNoErrors();
-
-    expect($this->production->members()->where('display_name', 'Selma')->sole()->department)->toBeNull();
-});
-
-test('only a department has a head', function () {
-    $this->actingAs($this->admin->user);
-    $url = route('productions.members.store', $this->production);
-
-    $this->post($url, ['display_name' => 'Daan', 'role' => 'department', 'department' => 'band', 'is_department_head' => '1'])->assertSessionHasNoErrors();
-    $this->post($url, ['display_name' => 'Selma', 'role' => 'actor', 'is_department_head' => '1'])->assertSessionHasNoErrors();
+    $this->post(route('productions.members.store', $this->production), [
+        'display_name' => 'Daan', 'roles' => ['actor', 'writer', 'actor'], 'departments' => ['set', 'band'], 'heads' => ['band', 'tech'],
+    ])->assertSessionHasNoErrors();
 
     $daan = $this->production->members()->where('display_name', 'Daan')->sole();
-    expect($daan->is_department_head)->toBeTrue()
-        ->and($this->production->members()->where('display_name', 'Selma')->sole()->is_department_head)->toBeFalse();
+    expect($daan->rolesToArray())->toBe(['does' => ['writer', 'actor'], 'departments' => ['set', 'band'], 'heads' => ['band']]);
 
     // An unticked box is not sent.
-    $this->patch(route('productions.members.update', [$this->production, $daan]), ['display_name' => 'Daan', 'role' => 'department', 'department' => 'band'])->assertSessionHasNoErrors();
-    expect($daan->fresh()->is_department_head)->toBeFalse();
+    $this->patch(route('productions.members.update', [$this->production, $daan]), ['display_name' => 'Daan', 'departments' => ['band']])->assertSessionHasNoErrors();
+    expect($daan->fresh()->rolesToArray())->toBe(['does' => [], 'departments' => ['band'], 'heads' => []]);
 });
 
 test('a production keeps at least one manager', function () {
@@ -101,13 +104,13 @@ test('a production keeps at least one manager', function () {
     $this->actingAs($this->admin->user);
     $route = [$this->production, $this->admin];
 
-    $this->patch(route('productions.members.update', $route), ['display_name' => 'X', 'role' => 'actor'])->assertSessionHasErrors('role');
+    $this->patch(route('productions.members.update', $route), ['display_name' => 'X', 'roles' => ['actor']])->assertSessionHasErrors('roles');
     $this->delete(route('productions.members.destroy', $route))->assertSessionHasErrors('member');
-    expect($this->admin->fresh()->role)->toBe(MemberRole::Admin);
+    expect($this->admin->fresh()->roles())->toBe([MemberRole::Admin]);
 
     ProductionMember::factory()->for($this->production)->role(MemberRole::Director)->create();
-    $this->patch(route('productions.members.update', $route), ['display_name' => 'X', 'role' => 'actor'])->assertRedirect(route('home'));
-    expect($this->admin->fresh()->role)->toBe(MemberRole::Actor);
+    $this->patch(route('productions.members.update', $route), ['display_name' => 'X', 'roles' => ['actor']])->assertRedirect(route('home'));
+    expect($this->admin->fresh()->roles())->toBe([MemberRole::Actor]);
 });
 
 test('members of another production cannot be changed through this one', function () {

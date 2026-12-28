@@ -41,7 +41,7 @@ class PlanningMembers
     }
 
     /**
-     * @return array{id: int, name: string, roles: list<string>, role: string, department: string|null, groups: list<string>}
+     * @return array{id: int, name: string, roles: list<string>, does: list<string>, departments: list<string>, heads: list<string>, groups: list<string>}
      */
     public function toArray(ProductionMember $member): array
     {
@@ -49,8 +49,7 @@ class PlanningMembers
             'id' => $member->id,
             'name' => $member->display_name,
             'roles' => $this->rolesOf($member->id),
-            'role' => $member->role->value,
-            'department' => $member->department?->value,
+            ...$member->rolesToArray(),
             'groups' => $this->groupsOf($member->id),
         ];
     }

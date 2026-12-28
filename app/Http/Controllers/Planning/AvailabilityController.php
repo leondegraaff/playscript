@@ -75,11 +75,11 @@ class AvailabilityController extends Controller
             'plan' => function () use ($request, $viewer, $round, $planner): ?array {
                 $date = $round?->dates->firstWhere('id', $request->integer('date'));
 
-                return $date === null || ! $viewer->role->canPlan()
+                return $date === null || ! $viewer->canPlan()
                     ? null
                     : $planner()->date($date, ScenePick::parse($request->string('scenes')->value()));
             },
-            'coverage' => fn () => $viewer->role->canPlan() ? $planner()->coverage($events) : null,
+            'coverage' => fn () => $viewer->canPlan() ? $planner()->coverage($events) : null,
         ]);
     }
 

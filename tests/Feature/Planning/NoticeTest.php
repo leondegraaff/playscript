@@ -189,7 +189,7 @@ test('a cancellation goes to who handles it, with the reason', function () {
     // Who lost the role hears nothing any more.
     $notice = new MemberCancelled($band, $event->attendees()->where('production_member_id', $november->band->id)->sole());
     expect($notice->shouldSend())->toBeTrue();
-    $band->update(['is_department_head' => false]);
+    $band->setRoles([], $band->departments());
     expect($notice->shouldSend())->toBeFalse();
 });
 

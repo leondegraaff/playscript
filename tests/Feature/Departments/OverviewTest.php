@@ -28,7 +28,7 @@ beforeEach(function () {
         ->for($this->production)->role($role, $department)->create(['display_name' => $name]);
     $this->director = $person('Regie', MemberRole::Director);
     $this->stijn = $person('Stijn', MemberRole::Department, Department::Set);
-    $this->stijn->update(['is_department_head' => true]);
+    $this->stijn->setRoles([], $this->stijn->departments(), $this->stijn->departments());
     $this->ruth = $person('Ruth', MemberRole::Actor);
     $this->selma = $person('Selma', MemberRole::Actor);
     $this->look = Casting::query()->create([

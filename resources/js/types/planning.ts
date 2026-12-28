@@ -1,4 +1,4 @@
-import type { Department, Role } from './production';
+import type { Does } from './production';
 
 export type EventKind =
     | 'rehearsal'
@@ -19,12 +19,10 @@ export type Answer = {
 /** 'cast', 'generation:3' or 'department:band'. */
 export type GroupOption = { key: string; label: string };
 
-export type PlanningMember = {
+export type PlanningMember = Does & {
     id: number;
     name: string;
     roles: string[];
-    role: Role;
-    department: Department | null;
     groups: string[];
 };
 

@@ -22,7 +22,7 @@ test('someone with the right creates a production and becomes its admin', functi
         ->assertRedirect(route('productions.show', 'winterspel-2026'));
 
     $production = Production::sole();
-    expect($production->memberFor($user)?->role)->toBe(MemberRole::Admin);
+    expect($production->memberFor($user)?->roles())->toBe([MemberRole::Admin]);
 });
 
 test('someone without the right cannot create a production', function () {
