@@ -14,11 +14,12 @@ use Illuminate\Support\Carbon;
  * @property int $production_id
  * @property string $title
  * @property string $deadline
+ * @property bool $is_for_casting whether the answers count for who gets which part
  * @property Carbon|null $closed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['title', 'deadline', 'closed_at'])]
+#[Fillable(['title', 'deadline', 'is_for_casting', 'closed_at'])]
 class AvailabilityRound extends Model
 {
     /**
@@ -26,7 +27,7 @@ class AvailabilityRound extends Model
      */
     protected function casts(): array
     {
-        return ['closed_at' => 'datetime'];
+        return ['is_for_casting' => 'boolean', 'closed_at' => 'datetime'];
     }
 
     /**

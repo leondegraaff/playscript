@@ -17,6 +17,8 @@ Vier tabellen stellen werk voor: `props`, `set_elements`, `look_items` en `cues`
 | `note` | text, nullable | |
 | `orphaned_at` | timestamp, nullable | Gevuld als de laatste markering is verdwenen. Niet bij `look_items` en `tasks`. |
 
+Een losse taak kan helpers hebben, in `task_helpers` (`task_id`, `production_member_id`, samen uniek). Zie `docs/aanmelden-en-rolverdeling-specificatie.md`.
+
 Leg dit vast in één PHP-interface, bijvoorbeeld `Workable`, met de methodes `department()`, `statusGroup()`, `isLate()` en `sceneLabel()`. Alle soorten staan in `DepartmentWork`; wat daar wordt toegevoegd, telt overal mee. De groep van een status is `todo`, `doing` of `done` en staat op één plek, in de enum zelf.
 
 ## Wijzigingen in bestaande tabellen

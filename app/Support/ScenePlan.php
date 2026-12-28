@@ -39,7 +39,7 @@ class ScenePlan
     {
         $subjects = Subjects::of($production);
         $this->characters = $subjects->characters->toBase();
-        $scenes = $production->planScenes()->with(['parts', 'blocks.annotations', 'plannedCharacters'])->get()->keyBy('id');
+        $scenes = $production->planScenes()->with(['parts', 'generations', 'blocks.annotations', 'plannedCharacters'])->get()->keyBy('id');
         $rows = $production->planOrder()->get();
         $clock = new SceneClock($production, array_values($rows
             ->filter(fn (RunningOrderItem $row) => $row->item_type === 'scene')
@@ -87,6 +87,22 @@ class ScenePlan
             ] : null,
             'music' => isset($item['music']) ? [...$item['music']->only('id', 'title'), 'seconds' => $item['music']->seconds()] : null,
         ], $this->rowIds, $this->items);
+    }
+
+    /**
+     * Who is in each scene: by its text, or else by the plan.
+     *
+     * @return list<array{scene: Scene, is_planned: bool, characters: list<int>}>
+     */
+    public function cast(): array
+    {
+        $scenes = array_values(array_filter($this->items, fn (array $item) => isset($item['scene'])));
+
+        return array_map(fn (array $item) => [
+            'scene' => $item['scene'],
+            'is_planned' => $item['in_text'] === null,
+            'characters' => $item['in_text'] ?? array_values($item['scene']->plannedCharacters->modelKeys()),
+        ], $scenes);
     }
 
     /**

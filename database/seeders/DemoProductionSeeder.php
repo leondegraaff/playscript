@@ -4,17 +4,24 @@ namespace Database\Seeders;
 
 use App\Actions\SaveCharacter;
 use App\Enums\CharacterKind;
+use App\Enums\EventKind;
+use App\Enums\GroupType;
 use App\Enums\MemberRole;
 use App\Enums\PropStatus;
 use App\Enums\SceneStatus;
+use App\Models\Application;
 use App\Models\Casting;
 use App\Models\Character;
 use App\Models\Production;
 use App\Models\ProductionMember;
 use App\Models\Scene;
+use App\Models\User;
 use App\Support\AnnotationIndex;
 use App\Support\BlockContent;
+use App\Support\Group;
 use App\Support\IdeaBoard;
+use App\Support\Job;
+use App\Support\LocalClock;
 use App\Support\RunningOrder;
 use App\Support\SpeakerNames;
 use Illuminate\Database\Seeder;
@@ -190,6 +197,74 @@ class DemoProductionSeeder extends Seeder
 
         $this->plan($production);
         $this->ideas($production);
+        $this->people($production);
+    }
+
+    /**
+     * Who asked to take part, when everyone can, and a casting that is still
+     * on paper.
+     */
+    private function people(Production $production): void
+    {
+        $kantine = $production->customRoles()->create(['name' => 'Kantine']);
+        $link = $production->joinLink()->make([
+            'until' => LocalClock::now()->addWeeks(4)->toDateString(),
+            'options' => array_keys(Job::options($production)),
+        ]);
+        $link->renew();
+        $link->save();
+
+        foreach ([
+            ['Nina', ['actor', 'department:wardrobe'], 'large', null],
+            ['Omar', ['department:set', 'department:tech'], null, 'Ik heb een bus en een zaagtafel.'],
+            ['Petra', ['actor', "custom:{$kantine->id}"], 'small', 'In het voorjaar ben ik drie weken weg.'],
+        ] as [$name, $choices, $size, $note]) {
+            $application = new Application;
+            $application->production()->associate($production);
+            $application->user()->associate(User::factory()->create(['name' => $name, 'email' => mb_strtolower($name).'@example.com']));
+            $application->ask(['choices' => $choices, 'part_size' => $size, 'note' => $note]);
+        }
+
+        $round = $production->availabilityRounds()->create([
+            'title' => 'Voor de rolverdeling',
+            'deadline' => LocalClock::now()->addWeeks(2)->toDateString(),
+            'is_for_casting' => true,
+        ]);
+        $round->setGroups([(new Group(GroupType::Players))->key()]);
+        $dates = collect([4, 5, 6, 7, 8, 9, 10, 11])->map(fn (int $weeks) => $round->dates()->create([
+            'date' => LocalClock::now()->addWeeks($weeks)->toDateString(),
+            'start_time' => '19:30',
+            'end_time' => '22:00',
+            'kind' => match (true) {
+                $weeks > 9 => EventKind::Performance,
+                $weeks === 9 => EventKind::DressRehearsal,
+                default => EventKind::Rehearsal,
+            },
+        ]));
+
+        // By name the dates on which someone may or cannot come. Whoever is
+        // not here has not replied.
+        foreach ([
+            'Joris' => ['no' => [1, 3]],
+            'Wende' => ['maybe' => [2], 'no' => [0]],
+            'Hidde' => [],
+            'Fleur' => ['no' => [0, 1, 4, 6]],
+        ] as $name => $answers) {
+            $member = $production->members()->where('display_name', $name)->sole();
+
+            foreach ($answers as $status => $positions) {
+                foreach ($positions as $position) {
+                    $dates[$position]->availabilities()->create(['production_member_id' => $member->id, 'status' => $status]);
+                }
+            }
+
+            $round->confirmations()->create(['production_member_id' => $member->id, 'confirmed_at' => now()]);
+        }
+
+        $production->castingDrafts()->create([
+            'character_id' => $production->characters()->where('name', 'Burgemeester')->sole()->id,
+            'production_member_id' => $production->members()->where('display_name', 'Joris')->sole()->id,
+        ]);
     }
 
     /**

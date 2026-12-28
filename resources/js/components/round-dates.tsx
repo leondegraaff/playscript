@@ -7,6 +7,7 @@ import ConfirmDialog from '@/components/confirm-dialog';
 import Field from '@/components/field';
 import FormDialog from '@/components/form-dialog';
 import GroupPicker from '@/components/group-picker';
+import Tick from '@/components/tick';
 import { Button } from '@/components/ui/button';
 import { Input, Select } from '@/components/ui/input';
 import { t } from '@/lib/i18n';
@@ -79,6 +80,12 @@ export function RoundDialog({
                         options={groups}
                         selected={round?.groups ?? ['everyone']}
                         error={errors.groups}
+                    />
+                    <Tick
+                        name="is_for_casting"
+                        value="1"
+                        label={t('round.for_casting')}
+                        defaultChecked={round?.is_for_casting}
                     />
                 </>
             )}

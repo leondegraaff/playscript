@@ -68,6 +68,10 @@ Een aanmelding van een gebruiker, uniek op (`production_id`, `user_id`): `part_s
 
 Een aanmelding is geen lidmaatschap en geeft nergens toegang toe. Afgewezen en ingetrokken aanmeldingen verdwijnen na dertig dagen met `model:prune`, open aanmeldingen bij het afsluiten van de productie.
 
+### `casting_drafts`
+
+De rolverdeling in concept: `production_id`, `character_id`, `generation_id` (nullable) en `production_member_id` (nullable, leeg is 'niemand'). Er staat alleen in wat afwijkt van `castings`. Alleen `App\Support\CastingPlan` leest deze tabel; geen ander scherm, print of melding doet dat. `ConfirmCasting` zet alles in één keer om en maakt de tabel voor die productie leeg.
+
 ## Personages en bezetting
 
 ### `characters`

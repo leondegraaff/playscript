@@ -104,8 +104,8 @@ test('a preference turns off one kind of mail', function () {
 test('without a choice the defaults apply', function () {
     $wants = fn (NotificationChannel $channel) => collect(NotificationType::cases())->mapWithKeys(fn ($type) => [$type->value => $this->november->band->user->wants($type, $channel)])->all();
 
-    expect($wants(NotificationChannel::Email))->toBe(['schedule_published' => true, 'schedule_changed' => true, 'reminder' => false, 'script_updated' => true, 'comment_reply' => false, 'recording_rejected' => true, 'record_again' => true, 'cancellation' => true, 'makeup_released' => true, 'work_assigned' => true, 'work_due' => true, 'admitted' => true])
-        ->and($wants(NotificationChannel::Push))->toBe(['schedule_published' => true, 'schedule_changed' => true, 'reminder' => true, 'script_updated' => false, 'comment_reply' => false, 'recording_rejected' => true, 'record_again' => true, 'cancellation' => true, 'makeup_released' => true, 'work_assigned' => true, 'work_due' => true, 'admitted' => true]);
+    expect($wants(NotificationChannel::Email))->toBe(['schedule_published' => true, 'schedule_changed' => true, 'reminder' => false, 'script_updated' => true, 'comment_reply' => false, 'recording_rejected' => true, 'record_again' => true, 'cancellation' => true, 'makeup_released' => true, 'work_assigned' => true, 'work_due' => true, 'admitted' => true, 'casting_changed' => true])
+        ->and($wants(NotificationChannel::Push))->toBe(['schedule_published' => true, 'schedule_changed' => true, 'reminder' => true, 'script_updated' => false, 'comment_reply' => false, 'recording_rejected' => true, 'record_again' => true, 'cancellation' => true, 'makeup_released' => true, 'work_assigned' => true, 'work_due' => true, 'admitted' => true, 'casting_changed' => true]);
 });
 
 test('changes are gathered into one message', function () {

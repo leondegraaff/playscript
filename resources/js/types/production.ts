@@ -282,3 +282,46 @@ export type RunningOrderRow = {
     scene: Scene | null;
     music: MusicItem | null;
 };
+
+/** One role on the page with the casting. */
+export type CastingRole = {
+    key: string;
+    name: string;
+    /** On paper. */
+    member_id: number | null;
+    /** The whole evening, with where this role is. */
+    scenes: { label: string; is_planned: boolean; is_in: boolean }[];
+    scene_count: number;
+    lines: number;
+};
+
+/** On how many dates someone can come. */
+export type DateCount = {
+    yes: number;
+    maybe: number;
+    partial: number;
+    /** Not answered yet. */
+    open: number;
+    total: number;
+};
+
+export type Candidate = {
+    id: number;
+    name: string;
+    wish: PartSize | null;
+    note: string | null;
+    /** Null without a round; without a reply there are no numbers. */
+    reply: 'given' | 'none' | 'not_asked' | null;
+    rehearsals: DateCount | null;
+    performances: DateCount | null;
+    /** In the scene where it is the least; empty when nobody replied. */
+    together: {
+        scene: string;
+        count: number;
+        was: number;
+        unknown: number;
+    } | null;
+    has: string[];
+    has_scenes: number;
+    clashes: { scene: string; roles: string[] }[];
+};

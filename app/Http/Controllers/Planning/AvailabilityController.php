@@ -54,6 +54,7 @@ class AvailabilityController extends Controller
                 'title' => $round->title,
                 'deadline' => $round->deadline,
                 'is_closed' => $round->closed_at !== null,
+                'is_for_casting' => $round->is_for_casting,
                 'groups' => $round->groups->map(fn ($row) => $row->group()->key())->values(),
                 'dates' => $round->dates->map(fn (CandidateDate $date) => [
                     ...$date->only('id', 'date', 'start_time', 'end_time'),
@@ -99,7 +100,7 @@ class AvailabilityController extends Controller
                     $dates = $round->dates->filter(fn (CandidateDate $date) => $date->date >= $today);
 
                     return [
-                        ...$round->only('id', 'title', 'deadline'),
+                        ...$round->only('id', 'title', 'deadline', 'is_for_casting'),
                         'is_confirmed' => $round->confirmations->contains('production_member_id', $member->id)
                             && $dates->every(fn (CandidateDate $date) => $matrix->hasAnswered($member->id, $date)),
                         'dates' => $dates->map(fn (CandidateDate $date) => [

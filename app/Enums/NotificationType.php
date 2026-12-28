@@ -20,12 +20,13 @@ enum NotificationType: string
     case WorkAssigned = 'work_assigned';
     case WorkDue = 'work_due';
     case Admitted = 'admitted';
+    case CastingChanged = 'casting_changed';
 
     /** Whether someone who never chose gets it this way. */
     public function default(NotificationChannel $channel): bool
     {
         return match ($this) {
-            self::SchedulePublished, self::ScheduleChanged, self::Cancellation, self::RecordingRejected, self::RecordAgain, self::MakeupReleased, self::WorkAssigned, self::WorkDue, self::Admitted => true,
+            self::SchedulePublished, self::ScheduleChanged, self::Cancellation, self::RecordingRejected, self::RecordAgain, self::MakeupReleased, self::WorkAssigned, self::WorkDue, self::Admitted, self::CastingChanged => true,
             self::Reminder => $channel === NotificationChannel::Push,
             self::ScriptUpdated => $channel === NotificationChannel::Email,
             self::CommentReply => false,

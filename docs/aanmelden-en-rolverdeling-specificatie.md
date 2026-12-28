@@ -1,6 +1,6 @@
 # PlayScript: aanmelden en rolverdeling
 
-28 december 2026 · Leon · akkoord. Stap 1 tot en met 3 zijn gebouwd.
+28 december 2026 · Leon · akkoord. Alle zes stappen zijn gebouwd.
 
 ## Samenvatting
 
@@ -8,7 +8,7 @@ Aan het begin van een productie is er nog geen groep. De regie deelt één link,
 
 De regie laat mensen toe en deelt ze in voor één of meer functies. Daarna geven de spelers op wanneer ze kunnen. Op het scherm Rolverdeling ziet de regie hoe groot elke rol is, hoe vaak iemand kan en of dat past bij de tegenspelers. De regie schuift met rollen tot het klopt en stelt de verdeling dan vast.
 
-De klikbare schetsen staan in `docs/design/aanmelden-rolverdeling/`.
+De handleiding staat in `docs/aanmelden-en-rollen.md`. De klikbare schetsen staan in `docs/design/aanmelden-rolverdeling/`.
 
 ## Afbakening
 
@@ -109,11 +109,13 @@ Kiest de regie een rol, dan staan daarnaast de mensen die spelen:
 
 Staat iemand al in dezelfde scène met een andere rol, dan staat dat er in rood bij. Het mag wel, want een dubbelrol binnen een scène kan bedoeld zijn.
 
+De cijfers komen uit de laatste ronde die meetelt voor de rolverdeling. Een bouwdag of passen telt niet als repetitie. Alleen een volledig 'kan' telt mee in het grote getal en bij 'Samen'. Staat er in een scène iemand die nog niet heeft gereageerd, dan telt die scène niet mee bij 'Samen' en staat erbij dat hij nog niet bekend is. Wie niet bij de ronde hoort, staat apart bij 'Niet gevraagd'.
+
 De lijst staat op naam. De regie kan sorteren op repetities, voorstellingen of samen. Wie de ronde niet heeft bevestigd, staat onderaan bij 'Geen reactie', zonder aantallen.
 
 ### Concept en vaststellen
 
-Het concept begint als kopie van de huidige bezetting. Wijzigen kan zonder dat iemand het merkt. Bij 'Stel vast' staat er eerst wat er verandert. Daarna:
+Het concept begint als kopie van de huidige bezetting. Wijzigen kan zonder dat iemand het merkt. Met 'Concept wissen' gaat de regie terug naar de vastgestelde verdeling. Bij 'Stel vast' staat er eerst wat er verandert. Heeft iemand anders intussen iets gewijzigd, dan gaat het niet door en kijkt de regie opnieuw. Daarna:
 
 - geldt de verdeling overal: script, rooster, oefenen en looks;
 - krijgt iedereen van wie iets veranderde één bericht;
@@ -156,11 +158,12 @@ Regel 12 geldt ook hier: 'geen reactie' is geen 'kan', en ook geen 'kan weinig'.
 | `applications` (gebouwd) | `production_id`, `user_id`, `part_size` (`large`, `small`, `any`, nullable), `note`, `status` (`open`, `admitted`, `declined`, `withdrawn`), `production_member_id` (nullable), `decided_at` |
 | `application_choices` (gebouwd) | `application_id`, `role`, `department` (nullable), `custom_role_id` (nullable) |
 | `task_helpers` (gebouwd) | `task_id`, `production_member_id` |
-| `casting_drafts` (nieuw) | `production_id`, `character_id`, `generation_id` (nullable), `production_member_id` (nullable) |
-| `availability_rounds` | Erbij: `is_for_casting` |
+| `casting_drafts` (gebouwd) | `production_id`, `character_id`, `generation_id` (nullable), `production_member_id` (nullable) |
+| `availability_rounds` | Erbij: `is_for_casting` (gebouwd) |
 
 - `applications` is uniek op productie en gebruiker.
-- De aantallen op het scherm worden berekend en niet opgeslagen. Een nieuwe klasse, `CastingFit`, gebruikt `AvailabilityMatrix` voor wie wanneer kan en `SceneCast` en het scèneplan voor wie in welke scène zit.
+- De aantallen op het scherm worden berekend en niet opgeslagen. `CastingFit` gebruikt `AvailabilityMatrix` voor wie wanneer kan en `ScenePlan` voor wie in welke scène zit: volgens de tekst, en zonder tekst volgens het plan.
+- `casting_drafts` bewaart alleen wat afwijkt van de vastgestelde bezetting. `CastingPlan` legt dat over de bezetting heen en is de enige plek die de tabel leest. Een rij zonder lid betekent dat de rol leeg wordt.
 - De nieuwe groepen `players` en `custom_role` komen in `GroupResolver`.
 - De migratie zet elk bestaand lid om naar één rij in `role_assignments`.
 

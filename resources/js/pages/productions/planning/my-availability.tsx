@@ -20,6 +20,7 @@ type Round = {
     id: number;
     title: string;
     deadline: string;
+    is_for_casting: boolean;
     is_confirmed: boolean;
     dates: OwnDate[];
 };
@@ -163,6 +164,11 @@ export default function MyAvailability({
                                           ).toLowerCase(),
                                       })}
                             </p>
+                            {round.is_for_casting && (
+                                <p className="mt-1 font-semibold">
+                                    {t('round.counts_for_casting')}
+                                </p>
+                            )}
                         </div>
                         <ul className="grid gap-2">
                             {round.dates.map((date) => (

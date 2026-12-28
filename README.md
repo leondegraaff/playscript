@@ -34,6 +34,13 @@ Je zet het op je eigen server. Scripts, foto's en opnames blijven van jullie. De
 - **Scèneplan.** Zet het stuk op kaarten: per scène de kern, de plek, de personages en de verwachte duur. Versleep ze tot de volgorde klopt en begin daarna met schrijven. Spelers zien niets van het plan.
 - **Groot scherm.** Zet het bord en het plan op de tv of beamer in jullie vergaderzaal. Je koppelt met een QR-code en bedient het scherm met je telefoon. Zie de [handleiding](docs/groot-scherm.md).
 
+### De groep en de rollen
+
+- **Groepslink.** Deel één link in de groepsapp. Iedereen meldt zich aan en kiest: spelen, decor, kleding of een functie die je zelf toevoegt. Wie je niet toelaat, ziet niets.
+- **Rolverdeling.** Zie per rol hoeveel scènes en clausen erin zitten, en op hoeveel repetities en voorstellingen elke speler kan. Je schuift in een concept dat niemand anders ziet, en stelt het vast als het klopt.
+
+Hoe dat werkt, staat in de [handleiding](docs/aanmelden-en-rollen.md).
+
 ### Script schrijven
 
 - **Schrijven als in een tekstverwerker.** Typ `Maria: Antoon, de lamp knippert weer.` en de regel staat op naam van Maria. Cursieve tekst wordt een regieaanwijzing.

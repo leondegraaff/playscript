@@ -85,6 +85,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 label: t('nav.characters'),
                 href: characters(slug),
                 isExtra: can.practice,
+                hasPagesBelow: true,
             },
             {
                 label: t('planning.title'),

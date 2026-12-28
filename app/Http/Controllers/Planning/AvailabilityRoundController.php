@@ -88,12 +88,13 @@ class AvailabilityRoundController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'deadline' => ['required', 'date_format:Y-m-d'],
+            'is_for_casting' => ['boolean'],
             'groups' => ['required', 'array'],
             'groups.*' => ['string', 'distinct', Rule::in(array_column(Group::options($production), 'key'))],
         ]);
 
         DB::transaction(function () use ($production, $round, $data): void {
-            $round->fill(['title' => $data['title'], 'deadline' => $data['deadline']]);
+            $round->fill(['title' => $data['title'], 'deadline' => $data['deadline'], 'is_for_casting' => (bool) ($data['is_for_casting'] ?? false)]);
             $production->availabilityRounds()->save($round);
             $round->setGroups($data['groups']);
         });

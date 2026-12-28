@@ -4,6 +4,7 @@ use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\AudioController;
 use App\Http\Controllers\Auth\LoginLinkController;
 use App\Http\Controllers\CastingController;
+use App\Http\Controllers\CastingDraftController;
 use App\Http\Controllers\CharacterController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CostumeChangeController;
@@ -375,6 +376,10 @@ Route::middleware('auth')->group(function () {
 
             Route::middleware('can:manageMembers,production')->group(function () {
                 Route::put('castings', [CastingController::class, 'update'])->name('castings.update');
+                Route::get('characters/casting', [CastingDraftController::class, 'index'])->name('casting.index');
+                Route::put('characters/casting/draft', [CastingDraftController::class, 'update'])->name('casting.update');
+                Route::delete('characters/casting/draft', [CastingDraftController::class, 'destroy'])->name('casting.destroy');
+                Route::post('characters/casting/confirm', [CastingDraftController::class, 'confirm'])->name('casting.confirm');
 
                 Route::get('members', [ProductionMemberController::class, 'index'])->name('members.index');
                 Route::post('members', [ProductionMemberController::class, 'store'])->name('members.store');

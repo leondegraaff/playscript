@@ -3,6 +3,7 @@ import { Pencil, Play, Square, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { toast } from 'sonner';
 import CharacterFields, { characterKinds } from '@/components/character-fields';
+import CharactersTabs from '@/components/characters-tabs';
 import ConfirmDialog from '@/components/confirm-dialog';
 import Field from '@/components/field';
 import FormDialog from '@/components/form-dialog';
@@ -58,6 +59,8 @@ export default function Characters({
                     />
                 )}
             </PageHeader>
+
+            {can.manage_members && <CharactersTabs production={slug} />}
 
             {characters.length === 0 && (
                 <p className="text-muted">{t('characters.empty')}</p>

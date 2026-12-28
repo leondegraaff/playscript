@@ -25,6 +25,7 @@ export type Round = {
     title: string;
     deadline: string;
     is_closed: boolean;
+    is_for_casting: boolean;
     groups: string[];
     dates: (CandidateDate & { planned: string[] })[];
 };

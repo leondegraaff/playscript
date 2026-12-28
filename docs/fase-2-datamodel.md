@@ -28,6 +28,7 @@ Eén uitvraag van beschikbaarheid. Een productie kan er meerdere hebben.
 | `title` | string | 'Repetities najaar' |
 | `deadline` | date | Bevestigen voor deze datum |
 | `closed_at` | timestamp, nullable | Na sluiten vervallen ongebruikte data. Er wordt niets weggegooid: een ronde is weer te openen. |
+| `is_for_casting` | boolean | Telt mee voor de rolverdeling. Zie `docs/aanmelden-en-rolverdeling-specificatie.md` |
 
 ### `availability_round_groups`
 

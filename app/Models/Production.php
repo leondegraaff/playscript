@@ -119,6 +119,16 @@ class Production extends Model
     }
 
     /**
+     * Only for App\Support\CastingPlan.
+     *
+     * @return HasMany<CastingDraft, $this>
+     */
+    public function castingDrafts(): HasMany
+    {
+        return $this->hasMany(CastingDraft::class);
+    }
+
+    /**
      * @return HasMany<Application, $this>
      */
     public function applications(): HasMany
