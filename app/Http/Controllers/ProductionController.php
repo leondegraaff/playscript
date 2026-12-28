@@ -72,6 +72,9 @@ class ProductionController extends Controller
 
         return Inertia::render('productions/show', [
             'scenes' => $production->scenes()->pluck('status')->countBy(fn (SceneStatus $status) => $status->value),
+            'planned' => request()->user()->can('seePlan', $production)
+                ? $production->planScenes()->where('status', SceneStatus::Planned)->count()
+                : 0,
             'questions' => Annotation::query()
                 ->where('type', AnnotationType::Question)
                 ->whereRelation('block.scene', 'production_id', $production->id)

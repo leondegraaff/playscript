@@ -1171,5 +1171,6 @@
     "ideas.detach": "Losmaken van :name",
     "ideas.undo": "Maak :name ongedaan",
     "scene_plan.park": "Terug naar ideeën",
-    "scene_plan.park_confirm": ":title gaat uit het plan. De titel, kern en plek worden één idee in 'Niet nu'. Gekozen personages en de duur vervallen."
+    "scene_plan.park_confirm": ":title gaat uit het plan. De titel, kern en plek worden één idee in 'Niet nu'. Gekozen personages en de duur vervallen.",
+    "print.document.scene-plan": "Scèneplan"
 }

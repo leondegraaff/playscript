@@ -130,6 +130,7 @@ function DepartmentBars({
 
 export default function Dashboard({
     scenes,
+    planned,
     revision,
     changed,
     questions,
@@ -148,6 +149,8 @@ export default function Dashboard({
     openLines: OpenItem[];
     comments: OpenItem[];
     scenes: Partial<Record<SceneStatus, number>>;
+    /** Not written yet; none for whoever may not know. */
+    planned: number;
     departments: {
         bars: { department: Department; done: number; total: number }[];
         attention: number;
@@ -184,15 +187,23 @@ export default function Dashboard({
                     <p className="text-[22px] font-bold">
                         {scenesLabel(total)}
                     </p>
-                    {total > 0 && (
+                    {total + planned > 0 && (
                         <p className="text-muted">
-                            {sceneStatuses
-                                .filter((status) => scenes[status])
-                                .map(
-                                    (status) =>
-                                        `${scenes[status]} ${t(`scene_status.${status}`).toLowerCase()}`,
-                                )
-                                .join(' · ')}
+                            {[
+                                ...(planned > 0
+                                    ? [
+                                          t('scene_plan.planned', {
+                                              count: planned,
+                                          }),
+                                      ]
+                                    : []),
+                                ...sceneStatuses
+                                    .filter((status) => scenes[status])
+                                    .map(
+                                        (status) =>
+                                            `${scenes[status]} ${t(`scene_status.${status}`).toLowerCase()}`,
+                                    ),
+                            ].join(' · ')}
                         </p>
                     )}
                     {revision && (

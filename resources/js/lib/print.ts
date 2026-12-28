@@ -13,6 +13,7 @@ export const printDocuments = [
     'wardrobe',
     'costume-changes',
     'makeup',
+    'scene-plan',
 ] as const;
 
 export const isAboutLooks = (document: string) =>
@@ -20,7 +21,7 @@ export const isAboutLooks = (document: string) =>
 
 /** What can be printed of one scene. */
 export const sceneDocuments = printDocuments.filter(
-    (document) => !isAboutLooks(document),
+    (document) => !isAboutLooks(document) && document !== 'scene-plan',
 );
 
 export type PrintDocument = (typeof printDocuments)[number];

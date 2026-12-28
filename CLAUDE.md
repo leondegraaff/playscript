@@ -174,6 +174,7 @@ Code, tabellen, kolommen en commits zijn Engels. Interfacetekst en documentatie 
 | idee, kaartje | `Idea` |
 | stapel | `IdeaStack` |
 | niet nu | `parked_at` |
+| omgezet in, hangt aan | `IdeaUse` |
 | scèneplan | scene plan |
 | gepland | `planned` |
 | kern | `summary` |

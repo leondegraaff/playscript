@@ -13,7 +13,7 @@ Nodig: PHP 8.4 of hoger, Composer en Node 24.
 | `npm run dev` | Alleen Vite |
 | `npm run build` | De frontend bouwen |
 
-De demoproductie heeft drie accounts met wachtwoord `password`: `regie@example.com` (beheerder), `speler@example.com` (speler) en `techniek@example.com` (afdeling techniek). Gebruik de seed niet op een server die van buiten bereikbaar is.
+De demoproductie heeft drie accounts met wachtwoord `password`: `regie@example.com` (beheerder), `speler@example.com` (speler) en `techniek@example.com` (afdeling techniek). De regie ziet er ook een scèneplan en een gevuld ideeënbord. Gebruik de seed niet op een server die van buiten bereikbaar is.
 
 Zonder mailserver komen e-mails in `storage/logs/laravel.log`, ook de inloglinks.
 

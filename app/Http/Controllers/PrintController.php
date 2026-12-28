@@ -20,6 +20,7 @@ use App\Support\MakeupTimes;
 use App\Support\Paper;
 use App\Support\Photos;
 use App\Support\Roles;
+use App\Support\ScenePlan;
 use App\Support\SceneSummary;
 use App\Support\ScriptScene;
 use App\Support\ScriptText;
@@ -53,6 +54,7 @@ class PrintController extends Controller
                 ? $production->members()->whereHas('castings')->orderBy('display_name')->get()->map->only('id', 'display_name')
                 : [],
             'days' => ShowDays::options(ShowDays::withMakeup($production, $member)),
+            'has_plan' => $request->user()->can('seePlan', $production),
         ]);
     }
 
@@ -89,6 +91,7 @@ class PrintController extends Controller
             PrintDocument::Cues => $this->cues($production, $sceneId),
             PrintDocument::CostumeChanges => $this->costumeChanges($request, $production),
             PrintDocument::Makeup => $this->makeup($request, $production, isset($options['event']) ? (int) $options['event'] : null),
+            PrintDocument::ScenePlan => $this->scenePlan($request, $production),
             PrintDocument::Lookbook, PrintDocument::Wardrobe => $this->looks($request, $production, isset($options['player']) ? (int) $options['player'] : null),
         };
 
@@ -236,6 +239,24 @@ class PrintController extends Controller
             'start' => $this->start($production),
             'photo' => fn (Scene|SetElement $of) => Photos::dataUri($of instanceof Scene ? $of->set_photo_path : $of->photo_path),
             'elements' => $production->setElements()->with('owner')->get()->keyBy('id'),
+        ];
+    }
+
+    /**
+     * The whole evening, with what is not written yet.
+     *
+     * @return array<string, mixed>
+     */
+    private function scenePlan(Request $request, Production $production): array
+    {
+        abort_unless($request->user()->can('seePlan', $production), 404);
+        $plan = new ScenePlan($production);
+
+        return [
+            'rows' => $plan->rows(),
+            'duration' => $plan->duration(),
+            'characters' => $plan->characters->keyBy('id'),
+            'minutes' => fn (int $seconds) => __('print.minutes', ['count' => max(1, (int) round($seconds / 60))]),
         ];
     }
 

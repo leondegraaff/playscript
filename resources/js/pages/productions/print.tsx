@@ -22,17 +22,22 @@ type Props = {
     players: WorkOwner[];
     /** The evenings with an order for the make-up. */
     days: ShowDay[];
+    /** For whoever writes. */
+    has_plan: boolean;
 };
 
 export default function PrintPage(props: Props) {
     const production = usePage().props.currentProduction;
+    const documents = printDocuments.filter(
+        (document) => document !== 'scene-plan' || props.has_plan,
+    );
 
     return production ? (
         <>
             <Head title={t('print.title')} />
             <PageHeader title={t('print.title')} subtitle={production.name} />
             <div className="grid gap-4 md:grid-cols-2">
-                {printDocuments.map((document) => (
+                {documents.map((document) => (
                     <DocumentCard
                         key={document}
                         production={production.slug}
@@ -134,7 +139,7 @@ function DocumentCard({
             {document === 'makeup' && event !== null && (
                 <ShowDaySelect days={days} value={event} onChange={setEvent} />
             )}
-            {!isLooks && (
+            {!isLooks && document !== 'scene-plan' && (
                 <Field name={`scene-${document}`} label={t('print.which')}>
                     <Select
                         id={`scene-${document}`}

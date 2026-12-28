@@ -138,6 +138,10 @@ test('the ordinary pages show the planned scenes to a writer neither', function 
 
     foreach (array_filter(productionPages(), fn (RouteDefinition $route) => ! in_array($route->getName(), WITH_PLAN, true)) as $route) {
         foreach (addressesOf($route, $production, $production->scenes()->has('blocks')->firstOrFail()) as $url) {
+            if (str_ends_with($url, '/scene-plan')) {
+                continue;
+            }
+
             $content = (string) $this->get($url)->getContent();
 
             foreach (array_diff(SECRETS, ['KernVanEenSchets', 'GeheimPersonage']) as $secret) {

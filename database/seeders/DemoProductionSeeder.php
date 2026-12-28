@@ -14,6 +14,7 @@ use App\Models\ProductionMember;
 use App\Models\Scene;
 use App\Support\AnnotationIndex;
 use App\Support\BlockContent;
+use App\Support\IdeaBoard;
 use App\Support\RunningOrder;
 use App\Support\SpeakerNames;
 use Illuminate\Database\Seeder;
@@ -90,6 +91,30 @@ class DemoProductionSeeder extends Seeder
         '3' => ['light' => 'Avondrood', 'music' => 'Storm op komst'],
     ];
 
+    /** Per scene: the core, the minutes it may take and who is in it. */
+    private const PLAN = [
+        'De lamp gaat uit' => ['Maria merkt dat Antoon iets verzwijgt.', 6, ['Maria', 'Antoon', 'Burgemeester']],
+        'Drie brieven' => ['De brieven die nooit verstuurd zijn, komen toch aan.', 8, ['Maria', 'Antoon', 'Postbode']],
+        'De boot die niet kwam' => ['Het dorp geeft Antoon de schuld en Maria spreekt het niet tegen.', 7, ['Maria', 'Antoon', 'Kapitein', 'Vissersvrouw']],
+        'Weer licht' => [null, null, []],
+        'De laatste wacht' => ['Antoon draagt de sleutel over en blijft toch zitten.', null, ['Antoon', 'Vuurtoreninspecteur']],
+    ];
+
+    private const STACKS = ['Personages', 'Grappen', 'Einde'];
+
+    /** The stack and the words, from the oldest. */
+    private const IDEAS = [
+        ['Nieuw', 'Er wacht een heel dorp op één boot, en niemand zegt hardop waarom.'],
+        ['Personages', 'Een inspecteur die bang is voor hoogtes en dus nooit boven komt.'],
+        ['Personages', 'De koster weet alles, maar niemand vraagt het hem.'],
+        ['Grappen', "\"Is het licht aan?\"\n\"Dat hoor je toch.\""],
+        ['Grappen', 'De krantenjongen brengt steeds de krant van gisteren.'],
+        ['Einde', 'Het licht gaat uit en de zaal hoort alleen nog de zee.'],
+        ['Niet nu', 'Een walvis op het strand.'],
+        ['Nieuw', 'Wat als de brieven van iemand anders zijn?'],
+        ['Nieuw', 'Mist, zo dik dat twee mensen langs elkaar lopen.'],
+    ];
+
     public function run(Production $production, ProductionMember $actor): void
     {
         $generations = collect(['A' => '1962', 'B' => '1998'])
@@ -137,7 +162,9 @@ class DemoProductionSeeder extends Seeder
             ['1', 'De lamp gaat uit', '1962, winter', SceneStatus::Written, ['A'], []],
             'Storm op komst',
             ['2', 'Drie brieven', '1998, voorjaar', SceneStatus::Sketch, ['B'], ['Maria leest', 'Antoon zwijgt']],
+            [null, 'De boot die niet kwam', 'De kade, dezelfde nacht', SceneStatus::Planned, ['A'], []],
             ['3', 'Weer licht', '1962 en 1998', SceneStatus::Sketch, ['A', 'B'], []],
+            [null, 'De laatste wacht', 'De lichtkamer, bij zonsopgang', SceneStatus::Planned, ['B'], []],
         ] as $row) {
             if (is_string($row)) {
                 RunningOrder::insert($production, $production->musicItems()->create(['title' => $row]), null);
@@ -154,9 +181,52 @@ class DemoProductionSeeder extends Seeder
             }
 
             RunningOrder::insert($production, $scene, null);
-            $this->write($scene, self::TEXT[$number]);
-            $this->start($scene, $number);
+
+            if ($number !== null) {
+                $this->write($scene, self::TEXT[$number]);
+                $this->start($scene, $number);
+            }
         }
+
+        $this->plan($production);
+        $this->ideas($production);
+    }
+
+    /**
+     * What the writers have in mind with each scene.
+     */
+    private function plan(Production $production): void
+    {
+        // Nobody but the writers knows this one yet.
+        app(SaveCharacter::class)->handle($production, new Character, 'Vuurtoreninspecteur', [], CharacterKind::Supporting);
+
+        foreach (self::PLAN as $title => [$summary, $minutes, $names]) {
+            $scene = $production->planScenes()->where('title', $title)->sole();
+            $scene->update(['summary' => $summary, 'planned_minutes' => $minutes]);
+            $scene->plannedCharacters()->sync($production->characters()->whereIn('name', $names)->pluck('id'));
+        }
+    }
+
+    private function ideas(Production $production): void
+    {
+        $writer = $production->members()->orderBy('id')->firstOrFail();
+        $stacks = [];
+
+        foreach (self::STACKS as $position => $name) {
+            $stacks[$name] = $production->ideaStacks()->create(['name' => $name, 'position' => $position]);
+        }
+
+        foreach (self::IDEAS as [$stack, $text]) {
+            IdeaBoard::add($production, $writer, [
+                'text' => $text,
+                'idea_stack_id' => isset($stacks[$stack]) ? $stacks[$stack]->id : null,
+                'parked_at' => $stack === 'Niet nu' ? now() : null,
+            ]);
+        }
+
+        $idea = $production->ideas()->where('text', self::IDEAS[0][1])->sole();
+        $idea->uses()->create(['usable_type' => 'scene', 'usable_id' => $production->planScenes()->where('title', 'De boot die niet kwam')->sole()->id]);
+        $idea->replies()->create(['production_member_id' => $writer->id, 'author' => $writer->display_name, 'body' => 'Dit kan na de brieven.']);
     }
 
     /**

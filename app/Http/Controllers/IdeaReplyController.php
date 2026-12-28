@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendIdeaReplies;
 use App\Models\Idea;
 use App\Models\IdeaReply;
 use App\Models\Production;
@@ -17,7 +18,8 @@ class IdeaReplyController extends Controller
     {
         $data = $request->validate(['body' => self::BODY]);
         $member = $this->member($request, $production);
-        $idea->replies()->create([...$data, 'production_member_id' => $member->id, 'author' => $member->display_name]);
+        $reply = $idea->replies()->create([...$data, 'production_member_id' => $member->id, 'author' => $member->display_name]);
+        SendIdeaReplies::after($reply);
 
         return back();
     }

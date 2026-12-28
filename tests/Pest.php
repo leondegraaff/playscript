@@ -72,7 +72,7 @@ function planTitles(Production $production): array
 {
     $titles = $production->planScenes()->pluck('title', 'id');
 
-    return $production->planOrder()->pluck('item_id')->map(fn (int $id) => $titles[$id])->all();
+    return $production->planOrder()->where('item_type', 'scene')->pluck('item_id')->map(fn (int $id) => $titles[$id])->all();
 }
 
 function planRow(Production $production, Scene $scene): int

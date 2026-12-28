@@ -52,7 +52,7 @@ Er is één vaste stapel 'Niet nu', ingeklapt onderaan. Daar gaat naartoe wat af
 
 ### Reageren
 
-Onder een kaartje staan korte reacties, op volgorde van tijd. Een reactie geeft een melding aan wie het kaartje maakte en aan wie eerder reageerde, volgens hun eigen voorkeuren en gebundeld zoals de andere meldingen.
+Onder een kaartje staan korte reacties, op volgorde van tijd. Een reactie geeft een melding aan wie het kaartje maakte en aan wie eerder reageerde, volgens hun eigen voorkeuren en gebundeld zoals de andere meldingen. Dat valt onder de bestaande keuze 'Reactie op mijn opmerking', die standaard uit staat. Op een vergrendelde telefoon staat alleen dat er een reactie is, niet de tekst.
 
 ### Omzetten
 
@@ -244,20 +244,20 @@ De scènes komen vóór het bord. Daar zit het risico, en zonder scèneplan heef
 
 ## Acceptatiecriteria
 
-- [ ] Een schrijver zet tien ideeën achter elkaar op het bord met alleen het toetsenbord.
-- [ ] Een foto van een telefoon staat op het bord en is met een directe URL niet te openen door een speler.
-- [ ] Een kaartje wordt een geplande scène en toont daarna waar het gebruikt is.
-- [ ] Een verwijderde stapel laat geen kaartje verdwijnen.
-- [ ] Een geplande scène staat voor een speler nergens: niet in een lijst, print, teller, melding of het offline-pakket.
-- [ ] Een personage uit alleen geplande scènes is onzichtbaar tot het in een begonnen scène zit of een speler krijgt.
-- [ ] Een kaart verschuiven in het plan verandert de volgorde in de editor, en andersom.
-- [ ] 'Begin met schrijven' geeft een nummer, maakt de scène zichtbaar en opent de editor met de kern ernaast.
-- [ ] De kern komt niet in de tekst, niet in het script van een speler en niet in een revisie.
-- [ ] Een scène met tekst kan niet terug naar gepland.
-- [ ] Een personage dat gepland is en niet in de tekst staat, wordt op de kaart genoemd.
-- [ ] De verwachte duur gebruikt per scène de juiste bron en meldt hoeveel scènes nog geen duur hebben.
-- [ ] Het bord en het plan zijn volledig te bedienen met het toetsenbord, ook het verschuiven.
-- [ ] Alles klopt in licht en donker en op een scherm van 375 pixels breed.
+- [x] Een schrijver zet tien ideeën achter elkaar op het bord met alleen het toetsenbord.
+- [x] Een foto van een telefoon staat op het bord en is met een directe URL niet te openen door een speler.
+- [x] Een kaartje wordt een geplande scène en toont daarna waar het gebruikt is.
+- [x] Een verwijderde stapel laat geen kaartje verdwijnen.
+- [x] Een geplande scène staat voor een speler nergens: niet in een lijst, print, teller, melding of het offline-pakket.
+- [x] Een personage uit alleen geplande scènes is onzichtbaar tot het in een begonnen scène zit of een speler krijgt.
+- [x] Een kaart verschuiven in het plan verandert de volgorde in de editor, en andersom.
+- [x] 'Begin met schrijven' geeft een nummer, maakt de scène zichtbaar en opent de editor met de kern ernaast.
+- [x] De kern komt niet in de tekst, niet in het script van een speler en niet in een revisie.
+- [x] Een scène met tekst kan niet terug naar gepland.
+- [x] Een personage dat gepland is en niet in de tekst staat, wordt op de kaart genoemd.
+- [x] De verwachte duur gebruikt per scène de juiste bron en meldt hoeveel scènes nog geen duur hebben.
+- [x] Het bord en het plan zijn volledig te bedienen met het toetsenbord, ook het verschuiven.
+- [x] Alles klopt in licht en donker en op een scherm van 375 pixels breed.
 
 ## Open vragen
 
