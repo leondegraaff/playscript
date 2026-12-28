@@ -1,0 +1,95 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '../../docs/design/tokens.css';
+@import './fonts.css';
+@import './script.css';
+
+@source '../views';
+
+/*
+ * The colours live in docs/design/tokens.css. The default palette is switched
+ * off, so a class like bg-red-500 does not exist.
+ */
+@theme {
+    --color-*: initial;
+}
+
+@theme inline reference {
+    --color-ground: var(--color-ground);
+    --color-surface: var(--color-surface);
+    --color-paper: var(--color-paper);
+    --color-ink: var(--color-ink);
+    --color-muted: var(--color-muted);
+    --color-line: var(--color-line);
+    --color-soft: var(--color-soft);
+    --color-slate: var(--color-slate);
+    --color-on-slate: var(--color-on-slate);
+    --color-green: var(--color-green);
+    --color-green-bright: var(--color-green-bright);
+    --color-green-text: var(--color-green-text);
+    --color-on-green: var(--color-on-green);
+    --color-tint: var(--color-tint);
+    --color-selection: var(--color-selection);
+    --color-overlay: var(--color-overlay);
+    --color-negative: var(--color-negative);
+    --color-negative-bg: var(--color-negative-bg);
+    --color-negative-fg: var(--color-negative-fg);
+    --color-print-paper: var(--print-paper);
+
+    --radius-sm: var(--radius-sm);
+    --radius-md: var(--radius-md);
+    --radius-lg: var(--radius-lg);
+    --radius-pill: var(--radius-pill);
+    --radius-page: var(--radius-page);
+
+    --shadow-button: var(--shadow-button);
+    --shadow-page: var(--shadow-page);
+    --default-border-width: var(--border-width);
+
+    --font-sans: var(--font-sans);
+    --font-serif: var(--font-serif);
+    --text-body: var(--text-body);
+    --text-ui: var(--text-ui);
+    --text-small: var(--text-small);
+    --text-caption: var(--text-caption);
+    --text-title: var(--text-title);
+    --text-title-mobile: var(--text-title-mobile);
+}
+
+:root {
+    color-scheme: light dark;
+}
+
+[data-theme='light'] {
+    color-scheme: light;
+}
+
+[data-theme='dark'] {
+    color-scheme: dark;
+}
+
+@layer base {
+    /* A border is a contour; a line within a card is `border-soft`, 1 pixel. */
+    * {
+        @apply border-line;
+    }
+
+    body {
+        @apply bg-ground font-sans text-ui text-ink;
+    }
+
+    ::selection {
+        @apply bg-selection;
+    }
+
+    /* One visible focus for everything that can be reached by keyboard. */
+    :focus-visible {
+        outline: 2px solid var(--color-ink);
+        outline-offset: 2px;
+    }
+
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+}

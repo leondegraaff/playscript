@@ -1,0 +1,112 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-donker.png">
+    <img src="docs/images/logo-licht.png" alt="PlayScript: open source theater &amp; musical editor" width="560">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://payment-links.mollie.com/payment/azDDwZXRxGcMzhLyKUKhF"><img src="docs/images/doneer.png" alt="Doneer" height="50"></a>
+</p>
+
+<p align="center">
+  <a href="#wat-kan-het">Functies</a> ·
+  <a href="docs/installeren.md">Installeren</a> ·
+  <a href="#zelf-meebouwen">Meebouwen</a> ·
+  <a href="https://playscript.nl">playscript.nl</a>
+</p>
+
+PlayScript is een webapplicatie voor de hele productie van een toneelstuk of musical. Je schrijft er het script, en daaruit komen de versies voor spelers, techniek, decor en rekwisieten. Verandert het script, dan veranderen de lijsten mee. Je plant er ook de repetities, spelers oefenen er hun tekst en elke afdeling houdt er haar werk bij.
+
+Je zet het op je eigen server. Scripts, foto's en opnames blijven van jullie. De interface is Nederlands.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/script-donker.png">
+  <img src="docs/images/script-licht.png" alt="De scripteditor, met markeringen in de tekst, links het draaiboek en rechts wat er in de scène nodig is">
+</picture>
+
+## Wat kan het
+
+### Script schrijven
+
+- **Schrijven als in een tekstverwerker.** Typ `Maria: Antoon, de lamp knippert weer.` en de regel staat op naam van Maria. Cursieve tekst wordt een regieaanwijzing.
+- **Plakken uit Word en Google Docs.** Scènes worden gesplitst en sprekers herkend. Namen die PlayScript niet kent, krijg je in een lijst.
+- **Markeren.** Geef in de tekst aan wie opkomt of afgaat, en waar een rekwisiet, decor, licht, geluid of muziek nodig is. Elke soort heeft een eigen kleur en vorm.
+- **Bekijk als.** Bekijk het script als een bepaalde rol of afdeling. De eigen regels van een speler zijn uitgelicht.
+- **Reacties.** Iedereen in de productie kan vragen stellen en beantwoorden bij een alinea.
+- **Revisies.** Leg een versie vast en vergelijk twee versies. Spelers zien welke van hun regels zijn gewijzigd.
+- **Draaiboek.** Zet scènes en muzieknummers in volgorde. De decorwissels tussen twee scènes berekent PlayScript.
+- **Meerdere bezettingen.** Laat hetzelfde personage per scène door een andere speler spelen, bijvoorbeeld jong en oud. Dubbelrollen kunnen ook.
+
+### Repetities plannen
+
+- **Beschikbaarheid.** Iedereen geeft op zijn telefoon aan wanneer hij niet kan.
+- **Repetitie kiezen.** Per datum zie je welke scènes compleet zijn en wie er ontbreekt. PlayScript doet voorstellen, de regie beslist.
+- **Mijn rooster.** Ieder ziet zijn eigen afspraken met de tijd waarop hij er zelf moet zijn. Een speler bevestigt of meldt zich af.
+- **Bouwdagen en passen.** Mensen tekenen in voor een bouwdag of kiezen een tijdslot om kostuums te passen.
+- **Tijdlijn.** Zie van schrijven, repeteren, decor en kostuum of het op schema ligt.
+- **Meldingen.** Via e-mail, als pushmelding of in je eigen agenda. Voor WhatsApp maakt PlayScript een tekst die je zelf deelt.
+
+### Tekst oefenen
+
+- **Tegenspeler.** Je hoort de stemmen van de anderen en krijgt de tijd voor je eigen tekst. Je kunt ook alleen lezen, alles beluisteren of oefenen op je wachtwoord.
+- **Inspreken.** Spelers nemen hun eigen regels op. Ontbreekt een opname, dan leest een computerstem voor.
+- **Muziek.** Opnames van de band spelen mee.
+- **Offline.** Download een scène en oefen zonder internet.
+- **Voortgang.** De regie ziet hoe vaak een scène is geoefend en kan opnames beluisteren en afkeuren. Een speler ziet precies wat de regie van hem ziet.
+
+### Werk per afdeling
+
+- **Kostuum en grime.** Een look per personage met foto's, onderdelen, status en kosten.
+- **Kleedwissels.** PlayScript berekent wie zich tussen welke scènes omkleedt en waarschuwt als de tijd te krap is.
+- **Grimevolgorde.** Een voorstel per voorstelling, dat je daarna zelf aanpast.
+- **Rekwisieten.** Een lijst uit het script met eigenaar en status. Op de voorstellingsdag vink je alles af op je telefoon.
+- **Decor.** De stand per scène en wie wat verzet bij een wissel.
+- **Techniek.** Een genummerde cuelijst voor licht en geluid, met een donker scherm om de voorstelling te volgen.
+- **Taken.** Al het werk van alle afdelingen op één bord, met een overzicht voor de regie.
+
+### Afdrukken
+
+Alles komt als pdf op A4 uit hetzelfde script:
+
+- spelersscript met de eigen regels uitgelicht
+- volledig script met alle notities
+- techniekversie met standby en GO
+- cuelijst, rekwisieten, decorwissels, kleedwissels en grimevolgorde
+- lookbook
+- oproeplijsten voor repetities en voorstellingen
+
+### Verder
+
+- Iedere speler, schrijver en afdeling heeft eigen rechten, per productie.
+- Werkt op computer, tablet en telefoon, en is op het beginscherm te zetten.
+- Licht en donker.
+
+## Installeren
+
+Je hebt een computer of server met [Docker](https://docs.docker.com/get-started/get-docker/) nodig, en [Git](https://git-scm.com/downloads):
+
+```sh
+git clone https://github.com/leondegraaff/playscript.git
+cd playscript
+docker compose up -d
+docker compose exec app php artisan app:create-admin
+```
+
+Daarna staat PlayScript op <http://localhost:8080>.
+
+Dit is genoeg om het te proberen. Voor een server waar je productie op werkt, volg je de **[installatiehandleiding](docs/installeren.md)**. Daarin staan ook https, e-mail, pushmeldingen, back-ups en bijwerken.
+
+## Doneren
+
+PlayScript is gratis, voor iedereen die ermee wil werken. Wil je ons steunen, dan is een [donatie](https://payment-links.mollie.com/payment/azDDwZXRxGcMzhLyKUKhF) welkom. Je kiest zelf het bedrag.
+
+In het menu van PlayScript staat daarom ook een knop 'Doneer'. De licentie staat toe dat je hem weghaalt, maar je helpt ons door hem te laten staan.
+
+## Zelf meebouwen
+
+PlayScript is gemaakt met Laravel, React, TypeScript en Tiptap. Hoe je het lokaal draait en test, staat in [Ontwikkelen](docs/ontwikkelen.md). Daar vind je ook de specificaties en datamodellen.
+
+## Licentie
+
+[GNU Affero General Public License, versie 3](LICENSE). Je mag PlayScript gebruiken, aanpassen en verspreiden. Bied je een aangepaste versie als website aan, dan stel je de broncode daarvan beschikbaar aan de gebruikers.

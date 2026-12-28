@@ -1,0 +1,905 @@
+/* The papers, on screen and in the pdf; see app/Http/Controllers/PrintController.php. */
+@import '../../docs/design/tokens.css';
+@import './marks.css';
+
+@font-face {
+    font-family: Inter;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/inter-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: Inter;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/inter-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: Inter;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../fonts/inter-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: Inter;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/inter-latin-700-normal.woff2') format('woff2');
+}
+
+@page {
+    size: A4;
+    margin: 12mm 14mm;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--color-ground);
+    font:
+        14px/1.4 Inter,
+        system-ui,
+        sans-serif;
+    print-color-adjust: exact;
+}
+
+h1,
+h2,
+p {
+    margin: 0;
+}
+
+.bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-surface);
+}
+
+.bar :is(a, button) {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: 0 16px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-ink);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.bar :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+}
+
+.bar .main {
+    margin-left: auto;
+    border-color: var(--color-green);
+    background: var(--color-green);
+    color: var(--color-on-green);
+    font-weight: 600;
+}
+
+.empty {
+    padding: 24px;
+    color: var(--color-ink);
+}
+
+.sheet {
+    display: flex;
+    flex-direction: column;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 16px auto;
+    padding: 12mm 14mm;
+    background: var(--print-paper);
+    color: var(--print-ink);
+    --color-ink: var(--print-ink);
+    --mark-direction: var(--print-mark-direction);
+    --mark-entrance: var(--print-mark-entrance);
+    --mark-prop: var(--print-mark-prop);
+    --mark-prop-bg: var(--print-mark-prop-bg);
+    --mark-set: var(--print-mark-set);
+    --mark-light: var(--print-mark-light);
+    --mark-sound: var(--print-mark-sound);
+    --mark-music: var(--print-mark-music);
+    --mark-question-bg: var(--print-mark-question-bg);
+}
+
+@media screen {
+    .pages {
+        overflow-x: auto;
+    }
+}
+
+/* Reading on a phone: the text gets the whole width. */
+@media screen and (width < 210mm) {
+    .flow .sheet {
+        width: auto;
+        min-height: 0;
+        margin: 0 0 16px;
+        padding: 16px;
+    }
+
+    .flow .actor-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .flow .actor-head p {
+        text-align: left;
+    }
+
+    .flow .noted {
+        grid-template-columns: minmax(0, 1fr);
+        margin-bottom: 6px;
+    }
+
+    .margin:not(:has(*)) {
+        display: none;
+    }
+}
+
+@media print {
+    body {
+        background: none;
+    }
+
+    .bar,
+    .flow .foot {
+        display: none;
+    }
+
+    .sheet {
+        width: auto;
+        margin: 0;
+        padding: 0;
+    }
+
+    .sheet + .sheet {
+        break-before: page;
+    }
+
+    .flow .sheet {
+        display: block;
+        min-height: 0;
+    }
+
+    /* Slightly less than the page, or rounding makes an empty one after it. */
+    .fixed .sheet {
+        min-height: 272mm;
+    }
+}
+
+.kicker {
+    color: var(--print-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.quiet {
+    color: var(--print-muted);
+}
+
+.foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--print-ink);
+    color: var(--print-muted);
+    font-size: 12px;
+}
+
+.box {
+    padding: 10px 12px;
+    border: 1px solid var(--print-ink);
+    border-radius: 6px;
+    break-inside: avoid;
+}
+
+.check {
+    display: inline-block;
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--print-ink);
+}
+
+.photo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    border: 1px solid var(--print-line);
+    background: var(--print-empty);
+    color: var(--print-muted);
+    font-size: 12px;
+    object-fit: contain;
+}
+
+/* The script for a player */
+.actor-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--print-ink);
+}
+
+.actor-head h1 {
+    font-size: 22px;
+}
+
+.actor-head h1 span {
+    margin-left: 6px;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.actor-head p {
+    font-size: 12px;
+    text-align: right;
+}
+
+.line {
+    margin-bottom: 4px;
+    padding: 1px 6px;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+    /* Or the box of a prop leaves its edge on the page before. */
+    break-inside: avoid;
+}
+
+.said {
+    display: grid;
+    grid-template-columns: 86px minmax(0, 1fr) 28px;
+    gap: 0 8px;
+}
+
+.said b {
+    font-weight: 700;
+}
+
+.own {
+    padding-left: 2px;
+    border-left: 4px solid var(--print-own-line);
+    background: var(--print-own);
+    font-weight: 600;
+    break-inside: avoid;
+}
+
+.revision {
+    font-size: 12px;
+    font-weight: 700;
+    text-align: right;
+}
+
+.direction,
+.sheet em {
+    font-style: italic;
+    color: var(--mark-direction);
+}
+
+.title {
+    margin-top: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    break-after: avoid;
+}
+
+/* The version with cues */
+.tech-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--print-ink);
+    font-size: 12px;
+}
+
+.sheet > .tech-title {
+    margin-top: 24px;
+    font-size: 24px;
+}
+
+.boxes {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 12px;
+    margin: 16px 0 20px;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 24px;
+    margin-bottom: 14px;
+    line-height: 1.45;
+    break-inside: avoid;
+}
+
+.cues {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+}
+
+.go,
+.standby {
+    padding: 6px 10px;
+    border: 1px dashed var(--print-ink);
+    border-radius: 4px;
+    font-size: 12px;
+    overflow-wrap: break-word;
+}
+
+.go {
+    border-width: 2px;
+    border-style: solid;
+}
+
+/* A cue has the colour of its mark in the text. */
+[data-cue='light'] {
+    --cue: var(--mark-light);
+}
+
+[data-cue='sound'] {
+    --cue: var(--mark-sound);
+}
+
+[data-cue='music'] {
+    --cue: var(--mark-music);
+}
+
+[data-cue] {
+    border-color: var(--cue);
+}
+
+[data-cue] strong {
+    color: var(--cue);
+}
+
+.go strong {
+    display: block;
+    font-size: 16px;
+    text-transform: uppercase;
+}
+
+.speaker {
+    display: block;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+/* The whole script, with the notes of everyone beside it */
+.facts {
+    grid-template-columns: 130px minmax(0, 1fr);
+    margin: 14px 0 16px;
+    font-size: 12px;
+}
+
+.noted {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 190px;
+    gap: 0 16px;
+}
+
+.noted .said {
+    grid-template-columns: 86px minmax(0, 1fr);
+}
+
+.margin {
+    padding: 2px 0 4px 8px;
+    border-left: 1px solid var(--print-line);
+    font-size: 11px;
+    line-height: 1.35;
+    overflow-wrap: break-word;
+}
+
+.margin > div {
+    break-inside: avoid;
+}
+
+sup {
+    color: var(--print-ink);
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 0;
+}
+
+/* Two marks that end at the same word. */
+sup + sup::before {
+    content: ', ';
+}
+
+.remark {
+    margin: 4px 6px 8px;
+    padding: 6px 10px;
+    border: 1px dashed var(--print-ink);
+    border-radius: 4px;
+    font-size: 12px;
+    overflow-wrap: break-word;
+    break-inside: avoid;
+}
+
+.remark p {
+    white-space: pre-line;
+}
+
+.remark q {
+    display: block;
+    color: var(--print-muted);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--print-ink);
+    text-align: left;
+    vertical-align: top;
+}
+
+thead th {
+    font-size: 12px;
+}
+
+tr {
+    break-inside: avoid;
+}
+
+.changes {
+    margin: 20px 0;
+    font-size: 13px;
+    break-inside: avoid;
+}
+
+.changes h2 {
+    margin-bottom: 6px;
+    font-size: 15px;
+}
+
+/* A page per scene or changeover */
+.big-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 14px;
+    border-bottom: 3px solid var(--print-ink);
+}
+
+.big-head h1 {
+    margin-top: 4px;
+    font-size: 40px;
+    line-height: 1.2;
+}
+
+.big-head p {
+    margin-top: 2px;
+    font-size: 16px;
+}
+
+.count {
+    flex: none;
+    text-align: right;
+}
+
+.count strong {
+    display: block;
+    font-size: 22px;
+}
+
+.fixed .sheet {
+    gap: 18px;
+}
+
+.cards {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(min-content, 0.5fr);
+    gap: 16px;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.card.open {
+    border-width: 2px;
+}
+
+.card .photo {
+    height: 150px;
+}
+
+.card h2 {
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.status {
+    flex: none;
+    padding: 1px 8px;
+    border: 1px solid var(--print-ink);
+    border-radius: 12px;
+    font-size: 12px;
+}
+
+.open .status {
+    background: var(--print-ink);
+    color: var(--print-paper);
+    font-weight: 600;
+}
+
+dl {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 2px 8px;
+    margin: 0;
+}
+
+dt {
+    color: var(--print-muted);
+}
+
+dd {
+    margin: 0;
+}
+
+.note {
+    flex: 1;
+    min-height: 40px;
+    padding-top: 4px;
+    border-top: 1px solid var(--print-line);
+}
+
+.note span {
+    display: block;
+    color: var(--print-muted);
+    font-size: 12px;
+}
+
+.compact .big-head {
+    border-bottom-width: 4px;
+}
+
+.compact .big-head h1 {
+    font-size: 72px;
+    line-height: 1.05;
+}
+
+.compact .big-head p {
+    font-size: 22px;
+}
+
+.compact .count strong {
+    font-size: 40px;
+    line-height: 1;
+}
+
+.compact table {
+    font-size: 20px;
+    line-height: 1.3;
+}
+
+.compact :is(th, td) {
+    padding: 22px 10px;
+    border-bottom-width: 2px;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.compact thead th {
+    padding: 8px 10px;
+    font-size: 14px;
+}
+
+.compact tbody th {
+    font-size: 24px;
+}
+
+.compact .check {
+    width: 26px;
+    height: 26px;
+    border-width: 2px;
+}
+
+.photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.photos .photo {
+    aspect-ratio: 16 / 10;
+    margin-bottom: 6px;
+}
+
+.fixed .boxes {
+    margin: 0;
+}
+
+.fixed h2 {
+    font-size: 18px;
+}
+
+.people {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 12px;
+}
+
+.people > div {
+    display: grid;
+    gap: 12px;
+}
+
+.people strong {
+    font-size: 16px;
+}
+
+.task {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.task .thumb {
+    align-self: center;
+    width: 48px;
+    aspect-ratio: 4 / 3;
+    border-radius: 4px;
+    object-fit: cover;
+}
+
+.notes {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 90px;
+}
+
+.notes div {
+    flex: 1;
+    border: 1px solid var(--print-line);
+    border-radius: 6px;
+}
+
+/* The call sheets. The heights are counted in app/Support/CallSheet.php. */
+.call .big-head h1 {
+    font-size: 34px;
+}
+
+.call .call-head > p {
+    flex: none;
+    color: var(--print-muted);
+    font-size: 13px;
+    text-align: right;
+}
+
+.call .box > strong {
+    font-size: 18px;
+}
+
+.call tbody th {
+    font-weight: 600;
+}
+
+.call .evening :is(th, td),
+.call .expected :is(th, td) {
+    padding: 8px 10px;
+}
+
+.program :is(th, td):first-child,
+.evening :is(th, td):first-child {
+    width: 74px;
+}
+
+.program :is(th, td):nth-child(2) {
+    width: 245px;
+}
+
+.evening :is(th, td):nth-child(2),
+.evening :is(th, td):nth-child(4) {
+    width: 195px;
+}
+
+.expected :is(th, td):nth-child(3) {
+    width: 125px;
+}
+
+.expected :is(th, td):nth-child(4) {
+    width: 105px;
+}
+
+.expected :is(th, td):nth-child(5) {
+    width: 80px;
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 8px;
+}
+
+.columns h3 {
+    margin: 0;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--print-ink);
+    font-size: 13px;
+}
+
+.person + h3 {
+    margin-top: 14px;
+}
+
+.person {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    font-size: 13px;
+    line-height: 18px;
+    overflow-wrap: anywhere;
+}
+
+.free {
+    margin-top: 8px;
+}
+
+.message {
+    white-space: pre-line;
+}
+
+.cue-list caption {
+    padding: 18px 8px 4px;
+    break-after: avoid;
+    font-size: 17px;
+    font-weight: 700;
+    text-align: left;
+}
+
+.cue-list :is(th, td) {
+    padding-block: 9px;
+}
+
+/* The lookbook: one look on a page. */
+.lookbook .look-photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.lookbook .photo {
+    height: 78mm;
+}
+
+.lookbook .look-photos.single {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.lookbook .single .photo {
+    height: 120mm;
+}
+
+.look-text {
+    font-size: 15px;
+    line-height: 1.45;
+    white-space: pre-line;
+}
+
+.wardrobe .role {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 16px;
+}
+
+.wardrobe .role .photo {
+    height: 116px;
+}
+
+.wardrobe h2,
+.wardrobe h3 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.wardrobe-notes {
+    flex: 1;
+    min-height: 80px;
+}
+
+.wardrobe-changes {
+    grid-template-columns: 170px minmax(0, 1fr);
+}
+
+.wardrobe-changes dt {
+    color: var(--print-ink);
+    font-weight: 600;
+}
+
+.cue-list .tight td,
+.cue-list .tight th {
+    background: var(--print-empty);
+}
+
+/* The make-up room: a column for every chair. */
+.makeup .chairs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px;
+}
+
+.makeup h2 {
+    padding-block: 18px 8px;
+    border-bottom: 2px solid var(--print-ink);
+    font-size: 20px;
+}
+
+.makeup ol {
+    padding: 0;
+    list-style: none;
+}
+
+.makeup li {
+    display: flex;
+    gap: 14px;
+    padding-block: 10px;
+    border-bottom: 1px solid var(--print-line);
+    break-inside: avoid;
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.makeup .time {
+    font-size: 20px;
+    line-height: 1.1;
+}
+
+.makeup .until {
+    margin-left: auto;
+    color: var(--print-muted);
+}

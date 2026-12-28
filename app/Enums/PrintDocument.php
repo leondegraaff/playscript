@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Enums;
+
+/**
+ * The table 'Weergaven en print' in docs/fase-1-specificatie.md.
+ */
+enum PrintDocument: string
+{
+    case Full = 'full';
+    case Script = 'script';
+    case Tech = 'tech';
+    case Props = 'props';
+    case PropsCompact = 'props-compact';
+    case Changeovers = 'changeovers';
+    case Cues = 'cues';
+    case Lookbook = 'lookbook';
+    case Wardrobe = 'wardrobe';
+    case CostumeChanges = 'costume-changes';
+    case Makeup = 'makeup';
+}

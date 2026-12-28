@@ -1,0 +1,318 @@
+<?php
+
+use App\Http\Controllers\AudioController;
+use App\Http\Controllers\Auth\LoginLinkController;
+use App\Http\Controllers\CastingController;
+use App\Http\Controllers\CharacterController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\CostumeChangeController;
+use App\Http\Controllers\CueController;
+use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\GenerationController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ImportController;
+use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\LookController;
+use App\Http\Controllers\MakeupController;
+use App\Http\Controllers\ManifestController;
+use App\Http\Controllers\MusicItemController;
+use App\Http\Controllers\MusicRecordingController;
+use App\Http\Controllers\Planning\AvailabilityController;
+use App\Http\Controllers\Planning\AvailabilityRoundController;
+use App\Http\Controllers\Planning\CalendarController;
+use App\Http\Controllers\Planning\CallSheetController;
+use App\Http\Controllers\Planning\CancellationController;
+use App\Http\Controllers\Planning\EventController;
+use App\Http\Controllers\Planning\MyScheduleController;
+use App\Http\Controllers\Planning\SceneTimingController;
+use App\Http\Controllers\Planning\SignupController;
+use App\Http\Controllers\Planning\TimelineController;
+use App\Http\Controllers\PracticeController;
+use App\Http\Controllers\PrintController;
+use App\Http\Controllers\ProductionClosureController;
+use App\Http\Controllers\ProductionController;
+use App\Http\Controllers\ProductionMemberController;
+use App\Http\Controllers\PropCheckController;
+use App\Http\Controllers\PropController;
+use App\Http\Controllers\RecordingController;
+use App\Http\Controllers\RevisionController;
+use App\Http\Controllers\RunningOrderController;
+use App\Http\Controllers\SceneController;
+use App\Http\Controllers\ScenePartController;
+use App\Http\Controllers\SceneTextController;
+use App\Http\Controllers\SetController;
+use App\Http\Controllers\SpeakerController;
+use App\Http\Controllers\TaskController;
+use App\Http\Controllers\VoiceController;
+use App\Http\Controllers\WorkStatusController;
+use App\Http\Middleware\RememberProduction;
+use App\Models\Production;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('guest')->group(function () {
+    Route::get('login-link', [LoginLinkController::class, 'create'])->name('login-link.create');
+    Route::post('login-link', [LoginLinkController::class, 'store'])->middleware('throttle:login-link')->name('login-link.store');
+    Route::get('login-link/{token}', [LoginLinkController::class, 'show'])->name('login-link.show');
+    Route::post('login-link/{token}', [LoginLinkController::class, 'login'])->middleware('throttle:10,1')->name('login-link.login');
+});
+
+Route::middleware('throttle:30,1')->group(function () {
+    Route::get('invitations/{token}', [InvitationController::class, 'show'])->name('invitations.show');
+    Route::post('invitations/{token}', [InvitationController::class, 'accept'])->name('invitations.accept');
+});
+
+Route::get('manifest.webmanifest', ManifestController::class)->name('manifest');
+Route::get('calendar/{token}.ics', [CalendarController::class, 'show'])->middleware('throttle:60,1')->name('calendar');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/', HomeController::class)->name('home');
+
+    Route::get('productions', [ProductionController::class, 'index'])->name('productions.index');
+
+    Route::middleware('can:create,'.Production::class)->group(function () {
+        Route::get('productions/create', [ProductionController::class, 'create'])->name('productions.create');
+        Route::post('productions', [ProductionController::class, 'store'])->name('productions.store');
+    });
+
+    Route::prefix('productions/{production}')
+        ->name('productions.')
+        ->middleware(['can:view,production', RememberProduction::class])
+        ->scopeBindings()
+        ->group(function () {
+            Route::get('/', [ProductionController::class, 'show'])->name('show');
+            Route::middleware('can:close,production')->group(function () {
+                Route::post('closure', [ProductionClosureController::class, 'store'])->name('closure.store');
+                Route::delete('closure', [ProductionClosureController::class, 'destroy'])->name('closure.destroy');
+            });
+
+            Route::get('script', [ProductionController::class, 'script'])->name('script');
+
+            Route::get('scenes/{scene}', [SceneTextController::class, 'show'])->name('scenes.show');
+            Route::post('scenes/{scene}/sync', [SceneTextController::class, 'sync'])->name('scenes.sync');
+
+            Route::post('scenes/{scene}/comments', [CommentController::class, 'store'])->middleware('can:comment,production')->name('comments.store');
+            Route::patch('scenes/{scene}/comments/{comment}', [CommentController::class, 'update'])->middleware('can:comment,production')->name('comments.update');
+
+            Route::prefix('departments')->group(function () {
+                // The overview comes in step 9 of phase 4.
+                Route::get('/', [DepartmentController::class, 'index'])->name('departments.index');
+                Route::get('props', [PropController::class, 'index'])->name('props.index');
+                Route::get('props/checks', [PropCheckController::class, 'index'])->name('prop-checks.index');
+                Route::put('props/checks', [PropCheckController::class, 'update'])->middleware('can:manageDepartment,production,"props"')->name('prop-checks.update');
+                Route::get('set', [SetController::class, 'index'])->name('set.index');
+                Route::get('looks', [LookController::class, 'index'])->name('looks.index');
+                Route::get('costume-changes', [CostumeChangeController::class, 'index'])->name('costume-changes.index');
+                Route::get('makeup', [MakeupController::class, 'index'])->name('makeup.index');
+                Route::get('tasks', [TaskController::class, 'index'])->name('tasks.index');
+                Route::get('tech', [CueController::class, 'index'])->name('cues.index');
+                Route::get('tech/follow', [CueController::class, 'follow'])->name('cues.follow');
+            });
+
+            Route::get('props/{prop}/photo', [PropController::class, 'photo'])->name('props.photo');
+
+            Route::middleware('can:manageDepartment,production,"props"')->group(function () {
+                Route::post('props', [PropController::class, 'store'])->name('props.store');
+                Route::patch('props/{prop}', [PropController::class, 'update'])->middleware('can:update,prop')->name('props.update');
+                Route::delete('props/{prop}', [PropController::class, 'destroy'])->middleware('can:delete,prop')->name('props.destroy');
+                Route::put('props/{prop}/mark', [PropController::class, 'relink'])->name('props.relink');
+                Route::post('props/{prop}/photo', [PropController::class, 'storePhoto'])->name('props.photo.store');
+                Route::delete('props/{prop}/photo', [PropController::class, 'destroyPhoto'])->name('props.photo.destroy');
+            });
+
+            Route::get('set-elements/{setElement}/photo', [SetController::class, 'elementPhoto'])->name('set-elements.photo');
+            Route::get('scenes/{scene}/set-photo', [SetController::class, 'photo'])->name('set.photo');
+
+            Route::middleware('can:manageDepartment,production,"set"')->group(function () {
+                Route::post('set-elements', [SetController::class, 'storeElement'])->name('set-elements.store');
+                Route::patch('set-elements/{setElement}', [SetController::class, 'updateElement'])->middleware('can:update,setElement')->name('set-elements.update');
+                Route::put('set-elements/{setElement}/move', [SetController::class, 'moveElement'])->name('set-elements.move');
+                Route::delete('set-elements/{setElement}', [SetController::class, 'destroyElement'])->middleware('can:delete,setElement')->name('set-elements.destroy');
+                Route::post('set-elements/{setElement}/photo', [SetController::class, 'storeElementPhoto'])->name('set-elements.photo.store');
+                Route::delete('set-elements/{setElement}/photo', [SetController::class, 'destroyElementPhoto'])->name('set-elements.photo.destroy');
+                Route::put('scenes/{scene}/set-state', [SetController::class, 'updateState'])->name('set.state');
+                Route::post('scenes/{scene}/set-photo', [SetController::class, 'storePhoto'])->name('set.photo.store');
+                Route::delete('scenes/{scene}/set-photo', [SetController::class, 'destroyPhoto'])->name('set.photo.destroy');
+            });
+
+            Route::get('looks', [LookController::class, 'mine'])->name('looks.mine');
+            Route::get('looks/{look}', [LookController::class, 'show'])->name('looks.show');
+            Route::post('looks/{look}/photos', [LookController::class, 'storePhoto'])->name('looks.photos.store');
+            Route::delete('looks/{look}/photos/{photo}', [LookController::class, 'destroyPhoto'])->name('looks.photos.destroy');
+            Route::get('looks/{look}/photos/{photo}', [LookController::class, 'photo'])->name('looks.photos.show');
+            Route::middleware('can:manageDepartment,production,"wardrobe"')->group(function () {
+                Route::put('costume-changes', [CostumeChangeController::class, 'update'])->name('costume-changes.update');
+                Route::patch('costume-changes/settings', [CostumeChangeController::class, 'settings'])->name('costume-changes.settings');
+                Route::patch('makeup/{event}', [MakeupController::class, 'update'])->name('makeup.update');
+                Route::patch('makeup/{event}/slots/{member}', [MakeupController::class, 'updateSlot'])->whereNumber('member')->name('makeup.slots.update');
+                Route::post('makeup/{event}/proposal', [MakeupController::class, 'propose'])->name('makeup.propose');
+                Route::post('makeup/{event}/release', [MakeupController::class, 'release'])->name('makeup.release');
+                Route::patch('looks/{look}', [LookController::class, 'update'])->name('looks.update');
+                Route::post('looks/{look}/items', [LookController::class, 'storeItem'])->name('look-items.store');
+                Route::patch('look-items/{lookItem}', [LookController::class, 'updateItem'])->name('look-items.update');
+                Route::delete('look-items/{lookItem}', [LookController::class, 'destroyItem'])->name('look-items.destroy');
+            });
+            Route::get('tasks', [TaskController::class, 'mine'])->name('tasks.mine');
+            Route::post('tasks', [TaskController::class, 'store'])->name('tasks.store');
+            Route::patch('tasks/{task}', [TaskController::class, 'update'])->middleware('can:update,task')->name('tasks.update');
+            Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->middleware('can:delete,task')->name('tasks.destroy');
+            Route::post('scenes/{scene}/comments/{comment}/task', [TaskController::class, 'fromComment'])->name('comments.task');
+            Route::put('work/{type}/{id}', [WorkStatusController::class, 'update'])->whereNumber('id')->name('work.update');
+
+            Route::middleware('can:manageDepartment,production,"tech"')->group(function () {
+                Route::post('cues', [CueController::class, 'store'])->name('cues.store');
+                Route::put('cues/numbers', [CueController::class, 'renumber'])->name('cues.renumber');
+                Route::patch('cues/{cue}', [CueController::class, 'update'])->middleware('can:update,cue')->name('cues.update');
+                Route::delete('cues/{cue}', [CueController::class, 'destroy'])->middleware('can:delete,cue')->name('cues.destroy');
+            });
+            Route::put('scenes/{scene}/tech-state', [SetController::class, 'updateTech'])
+                ->middleware('can:manageDepartment,production,"tech"')
+                ->name('set.tech');
+
+            Route::get('revisions', [RevisionController::class, 'index'])->name('revisions.index');
+            Route::post('revisions', [RevisionController::class, 'store'])->middleware('can:createRevision,production')->name('revisions.store');
+            Route::get('revisions/compare', [RevisionController::class, 'compare'])->name('revisions.compare');
+
+            Route::middleware('can:practice,production')->group(function () {
+                Route::get('practice', [PracticeController::class, 'index'])->name('practice.index');
+                Route::get('practice/offline', [PracticeController::class, 'offline'])->name('practice.offline');
+                Route::get('practice/scenes/{scene}/offline', [PracticeController::class, 'bundle'])->name('practice.bundle');
+                Route::put('practice/settings', [PracticeController::class, 'settings'])->name('practice.settings');
+                Route::get('practice/scenes/{scene}', [PracticeController::class, 'show'])->name('practice.scene');
+                Route::post('practice/scenes/{scene}', [PracticeController::class, 'finish'])->middleware('throttle:60,1')->name('practice.finish');
+                Route::get('practice/clips/{clip}', [PracticeController::class, 'clip'])->withoutScopedBindings()->name('practice.clip');
+            });
+
+            Route::middleware('can:record,production')->group(function () {
+                Route::get('recording', [RecordingController::class, 'index'])->name('recording.index');
+                Route::put('recording/consent', [RecordingController::class, 'consent'])->name('recording.consent');
+                Route::get('recording/scenes/{scene}', [RecordingController::class, 'show'])->name('recording.scene');
+                Route::post('recording/scenes/{scene}/lines/{block}', [RecordingController::class, 'store'])->middleware('throttle:120,1')->name('recording.store');
+                Route::delete('recordings', [RecordingController::class, 'destroyAll'])->name('recording.destroy-all');
+            });
+            Route::get('recordings/{recording}/audio', [RecordingController::class, 'audio'])->name('recording.audio');
+            Route::delete('recordings/{recording}', [RecordingController::class, 'destroy'])->name('recording.destroy');
+
+            Route::middleware('can:reviewRecordings,production')->group(function () {
+                Route::get('audio', [AudioController::class, 'index'])->name('audio.index');
+                Route::get('audio/practice', [AudioController::class, 'practice'])->name('audio.practice');
+                Route::post('audio/reminder', [AudioController::class, 'remind'])->middleware('throttle:6,1')->name('audio.remind');
+                Route::put('recordings/{recording}/review', [AudioController::class, 'review'])->name('audio.review');
+            });
+
+            Route::middleware('can:manageMusic,production')->group(function () {
+                Route::get('audio/music', [MusicRecordingController::class, 'index'])->name('audio.music');
+                Route::post('music/{musicItem}/recording', [MusicRecordingController::class, 'store'])->middleware('throttle:60,1')->name('music.recording.store');
+                Route::put('music/{musicItem}/recording', [MusicRecordingController::class, 'update'])->name('music.recording.update');
+                Route::delete('music/{musicItem}/recording', [MusicRecordingController::class, 'destroy'])->name('music.recording.destroy');
+            });
+            Route::get('music/{musicItem}/recording', [MusicRecordingController::class, 'show'])
+                ->middleware('can:hearMusic,production')
+                ->name('music.recording.show');
+
+            Route::get('print', [PrintController::class, 'index'])->name('print.index');
+            Route::get('print/{document}', [PrintController::class, 'show'])->name('print.show');
+            Route::get('print/{document}/pdf', [PrintController::class, 'pdf'])->middleware('throttle:20,1')->name('print.pdf');
+
+            Route::prefix('planning')->name('planning.')->group(function () {
+                Route::get('/', [EventController::class, 'index'])->name('schedule');
+
+                Route::post('calendar', [CalendarController::class, 'store'])->name('calendar.store');
+                Route::delete('calendar', [CalendarController::class, 'destroy'])->name('calendar.destroy');
+                Route::get('mine', [MyScheduleController::class, 'index'])->name('mine');
+                Route::get('my-availability', [AvailabilityController::class, 'mine'])->name('my-availability');
+                Route::put('dates/{candidateDate}/answer', [AvailabilityController::class, 'answer'])->withoutScopedBindings()->name('answer');
+                Route::post('rounds/{availabilityRound}/confirm', [AvailabilityController::class, 'confirm'])->name('confirm');
+                Route::post('absences', [AvailabilityController::class, 'storeAbsence'])->name('absences.store');
+                Route::delete('absences/{absence}', [AvailabilityController::class, 'destroyAbsence'])->name('absences.destroy');
+
+                Route::middleware('can:plan,production')->group(function () {
+                    Route::post('periods', [TimelineController::class, 'storePeriod'])->name('periods.store');
+                    Route::put('periods/{timelinePeriod}', [TimelineController::class, 'updatePeriod'])->name('periods.update');
+                    Route::put('periods/{timelinePeriod}/move', [TimelineController::class, 'movePeriod'])->name('periods.move');
+                    Route::delete('periods/{timelinePeriod}', [TimelineController::class, 'destroyPeriod'])->name('periods.destroy');
+                    Route::post('milestones', [TimelineController::class, 'storeMilestone'])->name('milestones.store');
+                    Route::put('milestones/{milestone}', [TimelineController::class, 'updateMilestone'])->name('milestones.update');
+                    Route::delete('milestones/{milestone}', [TimelineController::class, 'destroyMilestone'])->name('milestones.destroy');
+
+                    Route::post('rounds', [AvailabilityRoundController::class, 'store'])->name('rounds.store');
+                    Route::put('rounds/{availabilityRound}', [AvailabilityRoundController::class, 'update'])->name('rounds.update');
+                    Route::put('rounds/{availabilityRound}/closed', [AvailabilityRoundController::class, 'close'])->name('rounds.close');
+                    Route::delete('rounds/{availabilityRound}', [AvailabilityRoundController::class, 'destroy'])->name('rounds.destroy');
+                    Route::post('rounds/{availabilityRound}/dates', [AvailabilityRoundController::class, 'storeDates'])->name('rounds.dates.store');
+                    Route::delete('rounds/{availabilityRound}/dates/{date}', [AvailabilityRoundController::class, 'destroyDate'])->name('rounds.dates.destroy');
+                });
+
+                Route::put('events/{event}/response', [MyScheduleController::class, 'respond'])->name('events.respond');
+                Route::put('events/{event}/signup', [SignupController::class, 'store'])->name('events.signup');
+                Route::delete('events/{event}/signup', [SignupController::class, 'destroy'])->name('events.withdraw');
+                Route::put('events/{event}/slots/{slot}', [SignupController::class, 'takeSlot'])->name('events.slots.take');
+                Route::delete('events/{event}/slots/{slot}', [SignupController::class, 'releaseSlot'])->name('events.slots.release');
+                Route::get('events/{event}/call-sheet', [CallSheetController::class, 'show'])->name('events.call-sheet');
+                Route::get('events/{event}/call-sheet/pdf', [CallSheetController::class, 'pdf'])->middleware('throttle:20,1')->name('events.call-sheet.pdf');
+                Route::get('events/{event}/clock', [SceneTimingController::class, 'index'])->name('timings.index');
+                Route::put('events/{event}/clock', [SceneTimingController::class, 'update'])->name('timings.update');
+                Route::get('events/{event}/edit', [EventController::class, 'edit'])->name('events.edit');
+                Route::put('events/{event}', [EventController::class, 'update'])->name('events.update');
+                Route::delete('events/{event}', [EventController::class, 'destroy'])->name('events.destroy');
+
+                Route::middleware('can:overseePlanning,production')->group(function () {
+                    Route::get('events/create', [EventController::class, 'create'])->name('events.create');
+                    Route::post('events', [EventController::class, 'store'])->name('events.store');
+                    Route::post('events/publish', [EventController::class, 'publish'])->name('events.publish');
+                    Route::get('timeline', [TimelineController::class, 'index'])->name('timeline');
+                    Route::get('availability', [AvailabilityController::class, 'index'])->name('availability');
+                    Route::get('cancellations', [CancellationController::class, 'index'])->name('cancellations');
+                    Route::put('cancellations/{eventAttendee}', [CancellationController::class, 'update'])->withoutScopedBindings()->name('cancellations.update');
+                });
+
+                Route::get('events/{event}', [MyScheduleController::class, 'show'])->name('events.show');
+            });
+
+            Route::get('characters', [CharacterController::class, 'index'])->name('characters.index');
+
+            Route::middleware('can:chooseVoices,production')->group(function () {
+                Route::put('characters/{character}/voice', [VoiceController::class, 'update'])->name('voices.update');
+                Route::get('voices/{voice}/sample', [VoiceController::class, 'sample'])->middleware('throttle:60,1')->name('voices.sample');
+            });
+
+            Route::middleware('can:editScript,production')->group(function () {
+                Route::post('characters', [CharacterController::class, 'store'])->name('characters.store');
+                Route::patch('characters/{character}', [CharacterController::class, 'update'])->name('characters.update');
+                Route::delete('characters/{character}', [CharacterController::class, 'destroy'])->name('characters.destroy');
+
+                Route::post('generations', [GenerationController::class, 'store'])->name('generations.store');
+                Route::patch('generations/{generation}', [GenerationController::class, 'update'])->name('generations.update');
+                Route::delete('generations/{generation}', [GenerationController::class, 'destroy'])->name('generations.destroy');
+
+                Route::post('scenes', [SceneController::class, 'store'])->name('scenes.store');
+                Route::patch('scenes/{scene}', [SceneController::class, 'update'])->name('scenes.update');
+                Route::delete('scenes/{scene}', [SceneController::class, 'destroy'])->name('scenes.destroy');
+                Route::post('scenes/{scene}/import', ImportController::class)->name('scenes.import');
+
+                Route::post('scenes/{scene}/parts', [ScenePartController::class, 'store'])->name('parts.store');
+                Route::patch('scenes/{scene}/parts/{part}', [ScenePartController::class, 'update'])->name('parts.update');
+                Route::delete('scenes/{scene}/parts/{part}', [ScenePartController::class, 'destroy'])->name('parts.destroy');
+
+                Route::post('music', [MusicItemController::class, 'store'])->name('music.store');
+                Route::patch('music/{musicItem}', [MusicItemController::class, 'update'])->name('music.update');
+                Route::delete('music/{musicItem}', [MusicItemController::class, 'destroy'])->name('music.destroy');
+
+                Route::get('speakers', [SpeakerController::class, 'index'])->name('speakers.index');
+                Route::post('speakers', [SpeakerController::class, 'store'])->name('speakers.store');
+                Route::put('speakers', [SpeakerController::class, 'update'])->name('speakers.update');
+                Route::put('running-order', [RunningOrderController::class, 'update'])->name('running-order.update');
+            });
+
+            Route::middleware('can:manageMembers,production')->group(function () {
+                Route::put('castings', [CastingController::class, 'update'])->name('castings.update');
+
+                Route::get('members', [ProductionMemberController::class, 'index'])->name('members.index');
+                Route::post('members', [ProductionMemberController::class, 'store'])->name('members.store');
+                Route::patch('members/{member}', [ProductionMemberController::class, 'update'])->name('members.update');
+                Route::delete('members/{member}', [ProductionMemberController::class, 'destroy'])->name('members.destroy');
+                Route::post('members/{member}/invite', [ProductionMemberController::class, 'renewInvite'])->name('members.renew-invite');
+            });
+        });
+});
+
+require __DIR__.'/settings.php';

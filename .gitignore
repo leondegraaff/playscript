@@ -1,0 +1,32 @@
+/.env
+/.env.backup
+/.env.production
+/.phpunit.cache
+/.phpunit.result.cache
+/.claude
+/.idea
+/.vscode
+/auth.json
+/bootstrap/cache/*.php
+/bootstrap/ssr
+/node_modules
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/resources/js/actions
+/resources/js/routes
+/resources/js/wayfinder
+/storage/*.key
+/storage/pail
+/vendor
+*.log
+.DS_Store
+Thumbs.db
+
+# Eigendom van de schrijvers en de productie
+/voorbeelden
+
+# Ontwerpen met scripttekst en namen van spelers. Lokaal aanwezig.
+/docs/design/html
+/docs/design/schermafbeeldingen

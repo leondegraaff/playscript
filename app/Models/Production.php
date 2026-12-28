@@ -1,0 +1,253 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\MemberRole;
+use Database\Factories\ProductionFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+
+/**
+ * @property int $id
+ * @property string $name
+ * @property string|null $title
+ * @property int|null $year
+ * @property string $slug
+ * @property Carbon|null $closed_at
+ * @property int $tight_change_seconds a change of costume in less time is too tight
+ * @property int $reading_wpm
+ * @property int $direction_seconds
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
+#[Fillable(['name', 'title', 'year', 'tight_change_seconds', 'reading_wpm', 'direction_seconds'])]
+class Production extends Model
+{
+    /** @use HasFactory<ProductionFactory> */
+    use HasFactory;
+
+    protected $attributes = ['tight_change_seconds' => 60, 'reading_wpm' => 150, 'direction_seconds' => 4];
+
+    /** Slugs that would collide with a route. */
+    private const RESERVED_SLUGS = ['create'];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['closed_at' => 'datetime'];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Production $production): void {
+            $production->slug = self::uniqueSlug($production->name);
+        });
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    /**
+     * @return HasMany<Look, $this>
+     */
+    public function looks(): HasMany
+    {
+        return $this->hasMany(Look::class);
+    }
+
+    /**
+     * @return HasManyThrough<LookItem, Look, $this>
+     */
+    public function lookItems(): HasManyThrough
+    {
+        return $this->hasManyThrough(LookItem::class, Look::class);
+    }
+
+    /**
+     * @return HasMany<Cue, $this>
+     */
+    public function cues(): HasMany
+    {
+        return $this->hasMany(Cue::class);
+    }
+
+    /**
+     * Everyone, to choose from.
+     *
+     * @return Collection<int, array{id: int, display_name: string}>
+     */
+    public function memberOptions(): Collection
+    {
+        return $this->members()->orderBy('display_name')->get(['id', 'display_name'])->toBase()->map(fn (ProductionMember $member) => $member->only('id', 'display_name'));
+    }
+
+    /**
+     * @return HasMany<ProductionMember, $this>
+     */
+    public function members(): HasMany
+    {
+        return $this->hasMany(ProductionMember::class);
+    }
+
+    /**
+     * @return HasManyThrough<Recording, ProductionMember, $this>
+     */
+    public function recordings(): HasManyThrough
+    {
+        return $this->hasManyThrough(Recording::class, ProductionMember::class);
+    }
+
+    /**
+     * @return HasMany<Character, $this>
+     */
+    public function characters(): HasMany
+    {
+        return $this->hasMany(Character::class)->orderBy('position')->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<Generation, $this>
+     */
+    public function generations(): HasMany
+    {
+        return $this->hasMany(Generation::class)->orderBy('position')->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<Scene, $this>
+     */
+    public function scenes(): HasMany
+    {
+        return $this->hasMany(Scene::class);
+    }
+
+    /**
+     * @return HasMany<MusicItem, $this>
+     */
+    public function musicItems(): HasMany
+    {
+        return $this->hasMany(MusicItem::class);
+    }
+
+    /**
+     * @return HasMany<Prop, $this>
+     */
+    public function props(): HasMany
+    {
+        return $this->hasMany(Prop::class)->orderBy('name')->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<Task, $this>
+     */
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(Task::class)->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<TimelinePeriod, $this>
+     */
+    public function timelinePeriods(): HasMany
+    {
+        return $this->hasMany(TimelinePeriod::class)->orderBy('position')->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<Milestone, $this>
+     */
+    public function milestones(): HasMany
+    {
+        return $this->hasMany(Milestone::class)->orderBy('date')->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<SetElement, $this>
+     */
+    public function setElements(): HasMany
+    {
+        return $this->hasMany(SetElement::class)->orderBy('position')->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<AvailabilityRound, $this>
+     */
+    public function availabilityRounds(): HasMany
+    {
+        return $this->hasMany(AvailabilityRound::class)->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<Event, $this>
+     */
+    public function events(): HasMany
+    {
+        return $this->hasMany(Event::class)->orderBy('date')->orderBy('start_time')->orderBy('id');
+    }
+
+    /**
+     * Newest first.
+     *
+     * @return HasMany<Revision, $this>
+     */
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(Revision::class)->orderByDesc('number');
+    }
+
+    /**
+     * @return HasMany<RunningOrderItem, $this>
+     */
+    public function runningOrder(): HasMany
+    {
+        return $this->hasMany(RunningOrderItem::class)->orderBy('position')->orderBy('id');
+    }
+
+    /**
+     * Changes that check the whole production wait in line; call this inside a
+     * transaction.
+     */
+    public function lock(): void
+    {
+        self::query()->whereKey($this->id)->lockForUpdate()->first();
+    }
+
+    public function memberFor(User $user): ?ProductionMember
+    {
+        return $this->members()->where('user_id', $user->id)->first();
+    }
+
+    /**
+     * Whether someone other than this member can still manage the production.
+     */
+    public function hasOtherManager(ProductionMember $member): bool
+    {
+        return $this->members()
+            ->whereKeyNot($member->id)
+            ->whereNotNull('user_id')
+            ->whereIn('role', [MemberRole::Admin->value, MemberRole::Director->value])
+            ->exists();
+    }
+
+    private static function uniqueSlug(string $name): string
+    {
+        $base = Str::limit(Str::slug($name), 200, '') ?: 'productie';
+        $slug = $base;
+
+        for ($i = 2; in_array($slug, self::RESERVED_SLUGS, true) || self::where('slug', $slug)->exists(); $i++) {
+            $slug = "{$base}-{$i}";
+        }
+
+        return $slug;
+    }
+}

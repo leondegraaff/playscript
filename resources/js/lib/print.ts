@@ -1,0 +1,41 @@
+import { t } from '@/lib/i18n';
+import type { SceneRef } from '@/types';
+
+export const printDocuments = [
+    'full',
+    'script',
+    'tech',
+    'props',
+    'props-compact',
+    'changeovers',
+    'cues',
+    'lookbook',
+    'wardrobe',
+    'costume-changes',
+    'makeup',
+] as const;
+
+export const isAboutLooks = (document: string) =>
+    ['lookbook', 'wardrobe', 'costume-changes', 'makeup'].includes(document);
+
+/** What can be printed of one scene. */
+export const sceneDocuments = printDocuments.filter(
+    (document) => !isAboutLooks(document),
+);
+
+export type PrintDocument = (typeof printDocuments)[number];
+
+export type PrintOptions = {
+    role?: string;
+    scene?: string | number;
+    /** Also the scenes without the role. */
+    whole?: 1;
+    revision?: string | number;
+    /** Of which evening. */
+    event?: string | number;
+    /** Whose looks. */
+    player?: string | number;
+};
+
+export const sceneLabel = ({ number, title }: SceneRef) =>
+    t('editor.scene', { number, title });

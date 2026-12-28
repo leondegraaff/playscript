@@ -1,0 +1,311 @@
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import type { ReactNode } from 'react';
+import ClosedNotice from '@/components/closed-notice';
+import ConfirmDialog from '@/components/confirm-dialog';
+import PageHeader from '@/components/page-header';
+import ProgressBar from '@/components/progress-bar';
+import TextLink from '@/components/text-link';
+import { Button } from '@/components/ui/button';
+import { t } from '@/lib/i18n';
+import { roleLabel } from '@/lib/members';
+import { sceneStatuses } from '@/lib/scenes';
+import { script } from '@/routes/productions';
+import { destroy, store } from '@/routes/productions/closure';
+import { index as departmentsIndex } from '@/routes/productions/departments';
+import { index as membersIndex } from '@/routes/productions/members';
+import { show as showScene } from '@/routes/productions/scenes';
+import type { Department, SceneRef, SceneStatus } from '@/types';
+
+function Card({ label, children }: { label: string; children: ReactNode }) {
+    return (
+        <section className="flex min-w-0 flex-col items-start gap-1 rounded-lg border bg-surface p-5">
+            <h2 className="text-caption font-semibold tracking-wider text-muted uppercase">
+                {label}
+            </h2>
+            {children}
+        </section>
+    );
+}
+
+function scenesLabel(count: number): string {
+    if (count === 0) {
+        return t('dashboard.no_scenes');
+    }
+
+    return count === 1
+        ? t('dashboard.scenes_one')
+        : t('dashboard.scenes_many', { count });
+}
+
+function invitedLabel(count: number): string {
+    if (count === 0) {
+        return t('dashboard.invited_none');
+    }
+
+    return count === 1
+        ? t('dashboard.invited_one')
+        : t('dashboard.invited_many', { count });
+}
+
+type OpenItem = {
+    text: string;
+    scene: SceneRef;
+    department?: Department | null;
+};
+
+const SHOWN = 5;
+
+/** What still has to be settled, each with a link to its scene. */
+function OpenItems({
+    label,
+    items,
+    production,
+}: {
+    label: string;
+    items: OpenItem[];
+    production: string;
+}) {
+    return (
+        items.length > 0 && (
+            <Card label={label}>
+                <p className="text-[22px] font-bold">{items.length}</p>
+                <ul className="w-full">
+                    {items
+                        .slice(0, SHOWN)
+                        .map(({ text, scene, department }, index) => (
+                            <li key={index}>
+                                <Link
+                                    href={showScene({
+                                        production,
+                                        scene: scene.id,
+                                    })}
+                                    className="flex min-h-11 items-center justify-between gap-3 rounded-sm hover:underline"
+                                >
+                                    <span className="truncate">{text}</span>
+                                    <span className="shrink-0 text-small text-muted">
+                                        {department &&
+                                            `${t(`department.${department}`)} · `}
+                                        {t('common.scene', {
+                                            number: scene.number,
+                                        })}
+                                    </span>
+                                </Link>
+                            </li>
+                        ))}
+                </ul>
+                {items.length > SHOWN && (
+                    <p className="text-muted">
+                        {t('dashboard.more', { count: items.length - SHOWN })}
+                    </p>
+                )}
+            </Card>
+        )
+    );
+}
+
+function DepartmentBars({
+    bars,
+}: {
+    bars: { department: Department; done: number; total: number }[];
+}) {
+    return (
+        <ul className="flex w-full flex-col gap-2.5 py-1.5">
+            {bars.map(({ department, done, total }) => (
+                <li key={department}>
+                    <p className="flex justify-between gap-3 text-small">
+                        <span>{t(`department.${department}`)}</span>
+                        <span className="text-muted">
+                            {t('overview.of', { done, total })}
+                        </span>
+                    </p>
+                    <div className="mt-1 flex">
+                        <ProgressBar value={done} total={total} />
+                    </div>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+export default function Dashboard({
+    scenes,
+    revision,
+    changed,
+    questions,
+    unknown,
+    openLines,
+    comments,
+    departments,
+    members,
+}: {
+    revision: { number: number; summary: string } | null;
+    /** The lines of this player that changed in the last revision. */
+    changed: OpenItem[];
+    questions: OpenItem[];
+    unknown: OpenItem[];
+    /** Lines that wait for the generation that says them. */
+    openLines: OpenItem[];
+    comments: OpenItem[];
+    scenes: Partial<Record<SceneStatus, number>>;
+    departments: {
+        bars: { department: Department; done: number; total: number }[];
+        attention: number;
+    };
+    members: { total: number; invited: number } | null;
+}) {
+    const production = usePage().props.currentProduction;
+
+    if (!production) {
+        return null;
+    }
+
+    const { slug, name, title, member, can, closed_on: closed } = production;
+    const total = Object.values(scenes).reduce((sum, count) => sum + count, 0);
+
+    return (
+        <>
+            <Head title={name} />
+            <PageHeader
+                title={
+                    members
+                        ? t('nav.dashboard')
+                        : t('dashboard.greeting', { name: member.display_name })
+                }
+                subtitle={[name, title, roleLabel(member)]
+                    .filter(Boolean)
+                    .join(' · ')}
+            />
+
+            <ClosedNotice />
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <Card label={t('nav.script')}>
+                    <p className="text-[22px] font-bold">
+                        {scenesLabel(total)}
+                    </p>
+                    {total > 0 && (
+                        <p className="text-muted">
+                            {sceneStatuses
+                                .filter((status) => scenes[status])
+                                .map(
+                                    (status) =>
+                                        `${scenes[status]} ${t(`scene_status.${status}`).toLowerCase()}`,
+                                )
+                                .join(' · ')}
+                        </p>
+                    )}
+                    {revision && (
+                        <p className="text-muted">
+                            {`${t('revision.number', { number: revision.number })} · ${revision.summary}`}
+                        </p>
+                    )}
+                    <TextLink href={script(slug)}>
+                        {t('dashboard.open_script')}
+                    </TextLink>
+                </Card>
+
+                {revision && (
+                    <OpenItems
+                        label={t('revision.changed_lines', {
+                            number: revision.number,
+                        })}
+                        items={changed}
+                        production={slug}
+                    />
+                )}
+                <OpenItems
+                    label={t('dashboard.questions')}
+                    items={questions}
+                    production={slug}
+                />
+                <OpenItems
+                    label={t('dashboard.unknown')}
+                    items={unknown}
+                    production={slug}
+                />
+                <OpenItems
+                    label={t('dashboard.open_lines')}
+                    items={openLines}
+                    production={slug}
+                />
+                <OpenItems
+                    label={t('dashboard.comments')}
+                    items={comments}
+                    production={slug}
+                />
+
+                {departments.bars.some((bar) => bar.total > 0) && (
+                    <Card label={t('departments.title')}>
+                        <DepartmentBars bars={departments.bars} />
+                        {departments.attention > 0 && (
+                            <p className="mt-1 text-muted">
+                                {departments.attention === 1
+                                    ? t('overview.attention_one')
+                                    : t('overview.attention_many', {
+                                          count: departments.attention,
+                                      })}
+                            </p>
+                        )}
+                        <TextLink href={departmentsIndex(slug)}>
+                            {t('dashboard.open_departments')}
+                        </TextLink>
+                    </Card>
+                )}
+
+                {members && (
+                    <Card label={t('dashboard.members')}>
+                        <p className="text-[22px] font-bold">
+                            {members.total === 1
+                                ? t('dashboard.members_one')
+                                : t('dashboard.members_many', {
+                                      count: members.total,
+                                  })}
+                        </p>
+                        <p className="text-muted">
+                            {invitedLabel(members.invited)}
+                        </p>
+                        <TextLink href={membersIndex(slug)}>
+                            {t('dashboard.open_members')}
+                        </TextLink>
+                    </Card>
+                )}
+            </div>
+
+            {can.close &&
+                (closed ? (
+                    <Button
+                        variant="ghost"
+                        className="self-start underline"
+                        onClick={() =>
+                            router.delete(destroy(slug), {
+                                preserveScroll: true,
+                            })
+                        }
+                    >
+                        {t('production.reopen')}
+                    </Button>
+                ) : (
+                    <ConfirmDialog
+                        title={t('production.close')}
+                        description={t('production.close_confirm')}
+                        confirmLabel={t('production.close')}
+                        confirmVariant="default"
+                        onConfirm={() =>
+                            router.post(
+                                store(slug),
+                                {},
+                                { preserveScroll: true },
+                            )
+                        }
+                    >
+                        <Button
+                            variant="ghost"
+                            className="self-start underline"
+                        >
+                            {t('production.close')}
+                        </Button>
+                    </ConfirmDialog>
+                ))}
+        </>
+    );
+}

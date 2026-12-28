@@ -1,0 +1,175 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\AnnotationType;
+use App\Enums\BlockType;
+use App\Enums\MemberRole;
+use App\Enums\SceneStatus;
+use App\Http\Requests\Productions\StoreProductionRequest;
+use App\Models\Annotation;
+use App\Models\Block;
+use App\Models\Comment;
+use App\Models\Production;
+use App\Models\ProductionMember;
+use App\Models\Revision;
+use App\Models\Scene;
+use App\Support\ActorScript;
+use App\Support\DepartmentOverview;
+use App\Support\LineCast;
+use App\Support\Roles;
+use App\Support\RunningOrder;
+use App\Support\ScriptText;
+use App\Support\SpeakerNames;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class ProductionController extends Controller
+{
+    public function index(): Response
+    {
+        return Inertia::render('productions/index');
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('productions/create');
+    }
+
+    /**
+     * Whoever creates a production becomes its first admin.
+     */
+    public function store(StoreProductionRequest $request): RedirectResponse
+    {
+        $production = DB::transaction(function () use ($request): Production {
+            $production = Production::create($request->validated());
+
+            $member = new ProductionMember([
+                'display_name' => $request->user()->name,
+                'role' => MemberRole::Admin,
+            ]);
+            $member->user()->associate($request->user());
+            $production->members()->save($member);
+
+            return $production;
+        });
+
+        return to_route('productions.show', $production);
+    }
+
+    public function show(Production $production): Response
+    {
+        $canManageMembers = request()->user()->can('manageMembers', $production);
+        $scenes = Scene::inOrder($production)->keyBy('id');
+        $place = fn (int $sceneId) => $scenes[$sceneId]->only('id', 'number', 'title');
+
+        $revision = $production->revisions()->first();
+
+        return Inertia::render('productions/show', [
+            'scenes' => $production->scenes()->pluck('status')->countBy(fn (SceneStatus $status) => $status->value),
+            'questions' => Annotation::query()
+                ->where('type', AnnotationType::Question)
+                ->whereRelation('block.scene', 'production_id', $production->id)
+                ->with('block:id,scene_id')
+                ->orderBy('id')
+                ->get()
+                ->unique('mark_id')
+                ->map(fn (Annotation $question) => ['text' => $question->text, 'scene' => $place($question->block->scene_id)])
+                ->values(),
+            'unknown' => Block::query()
+                ->whereRelation('scene', 'production_id', $production->id)
+                ->where('type', BlockType::Dialogue)
+                ->whereNull('character_id')
+                ->whereNotNull('speaker')
+                ->get(['speaker', 'scene_id'])
+                ->unique(fn (Block $block) => SpeakerNames::key((string) $block->speaker))
+                ->map(fn (Block $block) => ['text' => $block->speaker, 'scene' => $place($block->scene_id)])
+                ->values(),
+            'openLines' => request()->user()->can('editScript', $production) ? $this->openLines($production, $scenes) : [],
+            'comments' => Comment::query()
+                ->whereIn('scene_id', $scenes->keys())
+                ->whereNull('parent_id')
+                ->whereNull('resolved_at')
+                ->orderBy('id')
+                ->get()
+                ->map(fn (Comment $comment) => ['text' => $comment->body, 'department' => $comment->department?->value, 'scene' => $place($comment->scene_id)]),
+            'revision' => $revision?->only('number', 'summary'),
+            'changed' => $this->changedLines($production, $revision),
+            'departments' => fn () => $this->departments($production),
+            'members' => $canManageMembers ? [
+                'total' => $production->members()->count(),
+                'invited' => $production->members()->whereNotNull('invite_token')->count(),
+            ] : null,
+        ]);
+    }
+
+    /**
+     * @return array{bars: list<array{department: string, done: int, total: int}>, attention: int}
+     */
+    private function departments(Production $production): array
+    {
+        $overview = new DepartmentOverview($production, $production->memberFor(request()->user()) ?? abort(404));
+
+        return ['bars' => $overview->bars(), 'attention' => $overview->attentionCount()];
+    }
+
+    /**
+     * Lines that two players could say: nobody can record those.
+     *
+     * @param  Collection<int, Scene>  $scenes
+     * @return list<array{text: string, scene: array<string, mixed>}>
+     */
+    private function openLines(Production $production, Collection $scenes): array
+    {
+        $cast = new LineCast($production);
+
+        return array_values(Block::query()
+            ->whereIn('scene_id', $scenes->keys())
+            ->where('type', BlockType::Dialogue)
+            ->whereNotNull('character_id')
+            ->whereNull('generation_id')
+            ->with('character')
+            ->orderBy('position')
+            ->get()
+            ->filter(fn (Block $block) => $cast->isOpen($block, $scenes[$block->scene_id]))
+            ->sortBy(fn (Block $block) => $scenes->keys()->search($block->scene_id))
+            ->map(fn (Block $block) => [
+                'text' => "{$block->character?->name}: {$block->plain_text}",
+                'scene' => $scenes[$block->scene_id]->only('id', 'number', 'title'),
+            ])
+            ->all());
+    }
+
+    /**
+     * What a player has to learn again since the last revision.
+     *
+     * @return list<array{text: string, scene: array{id: int, number: string, title: string}}>
+     */
+    private function changedLines(Production $production, ?Revision $revision): array
+    {
+        $member = $production->memberFor(request()->user());
+        $roles = Roles::of($production)->filter(fn (array $role) => in_array($member?->id, $role['member_ids'], true));
+
+        if ($revision === null || $roles->isEmpty()) {
+            return [];
+        }
+
+        $script = new ActorScript(ScriptText::current($production), array_values($roles->all()));
+
+        return array_map(fn (array $changed) => [
+            'text' => $changed['line']->text,
+            'scene' => ['id' => $changed['scene']->id, 'number' => $changed['scene']->number, 'title' => $changed['scene']->title],
+        ], $script->changedIn($revision->number));
+    }
+
+    public function script(Production $production): Response
+    {
+        return Inertia::render('productions/script', [
+            'runningOrder' => RunningOrder::toArray($production),
+            'generations' => $production->generations()->get(['id', 'letter', 'label']),
+        ]);
+    }
+}

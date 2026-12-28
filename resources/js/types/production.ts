@@ -1,0 +1,176 @@
+export type Role = 'admin' | 'director' | 'writer' | 'department' | 'actor';
+
+export type Department = 'tech' | 'set' | 'props' | 'band' | 'wardrobe';
+
+export type AnnotationKind =
+    | 'entrance'
+    | 'prop'
+    | 'set'
+    | 'light'
+    | 'sound'
+    | 'music'
+    | 'question';
+
+/** What a mark can point at, besides characters. */
+export type Subjects = Partial<
+    Record<AnnotationKind, { id: number; name: string }[]>
+>;
+
+/** What follows from the text of a scene. */
+export type SceneSummary = {
+    on_stage: string[];
+    unknown: string[];
+    props: { id: number | null; name: string; mentions: number }[];
+    questions: string[];
+    set: string[];
+    light: string[];
+    sound: string[];
+    music: string[];
+    free: number;
+};
+
+/** How a scene starts. */
+export type SceneStart = {
+    set: { element: string; state: string }[];
+    light: string | null;
+    music: string | null;
+};
+
+type CommentEntry = {
+    id: number;
+    author: string;
+    body: string;
+    created_at: string;
+};
+
+export type Comment = CommentEntry & {
+    block_uid: string;
+    quote: string | null;
+    quote_start: number | null;
+    department: Department | null;
+    /** What it was made into. */
+    task_id: number | null;
+    resolved: boolean;
+    replies: CommentEntry[];
+};
+
+export type Revision = {
+    number: number;
+    summary: string;
+    author: string;
+    created_at: string;
+};
+
+export type SceneRef = { id: number; number: string; title: string };
+
+export type ProductionSummary = {
+    slug: string;
+    name: string;
+    title: string | null;
+};
+
+export type CurrentProduction = ProductionSummary & {
+    member: {
+        display_name: string;
+        role: Role;
+        department: Department | null;
+    };
+    /** The day the production was closed. */
+    closed_on: string | null;
+    /** Cancellations this member still has to handle. */
+    open_cancellations: number;
+    can: {
+        edit_script: boolean;
+        create_revision: boolean;
+        manage_members: boolean;
+        practice: boolean;
+        /** Has lines to record. */
+        record: boolean;
+        review_recordings: boolean;
+        manage_music: boolean;
+        /** The looks of everyone; a player sees the own ones. */
+        see_looks: boolean;
+        own_looks: boolean;
+        close: boolean;
+        plan: boolean;
+        oversee_planning: boolean;
+        /** The kinds of marks this member may place. */
+        annotate: AnnotationKind[];
+        /** The departments whose lists this member may change. */
+        manage: Department[];
+        see_costs: Department[];
+    };
+};
+
+export type Member = {
+    id: number;
+    display_name: string;
+    role: Role;
+    department: Department | null;
+    is_department_head: boolean;
+    email: string | null;
+    has_account: boolean;
+    invite_url: string | null;
+};
+
+export type CharacterKind = 'lead' | 'supporting' | 'group';
+
+/** As in config/voices.php. */
+export type ServerVoice =
+    | 'man'
+    | 'man_low'
+    | 'man_high'
+    | 'man_deep'
+    | 'woman'
+    | 'woman_low'
+    | 'woman_high'
+    | 'woman_bright';
+
+export type Character = {
+    id: number;
+    name: string;
+    kind: CharacterKind;
+    /** The voice of the server; empty until it is needed. */
+    voice: ServerVoice | null;
+    aliases: string[];
+    castings: { generation_id: number | null; member_id: number }[];
+};
+
+export type Generation = {
+    id: number;
+    letter: string;
+    label: string | null;
+};
+
+/** A generation where only its letter matters. */
+export type Letter = Pick<Generation, 'id' | 'letter'>;
+
+export type SceneStatus = 'sketch' | 'written' | 'processed';
+
+export type ScenePart = { id: number; title: string };
+
+export type Scene = {
+    id: number;
+    number: string;
+    title: string;
+    setting: string | null;
+    status: SceneStatus;
+    generations: Letter[];
+    parts: ScenePart[];
+};
+
+export type MusicItem = {
+    id: number;
+    title: string;
+    /** How long it takes, if known. */
+    seconds: number | null;
+    /** The recording says how long it takes. */
+    has_recording: boolean;
+};
+
+/** A row holds either a scene or a music item. */
+export type RunningOrderRow = {
+    id: number;
+    scene: Scene | null;
+    music: MusicItem | null;
+};

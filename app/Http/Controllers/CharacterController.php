@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Actions\SaveCharacter;
+use App\Enums\CharacterKind;
+use App\Http\Requests\Script\CharacterRequest;
+use App\Models\Annotation;
+use App\Models\Block;
+use App\Models\Casting;
+use App\Models\Character;
+use App\Models\Production;
+use App\Support\LookFiles;
+use App\Support\TtsGenerator;
+use App\Support\VoiceCast;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class CharacterController extends Controller
+{
+    public function index(Request $request, Production $production): Response
+    {
+        return Inertia::render('productions/characters', [
+            'characters' => $production->characters()
+                ->with(['aliases', 'castings'])
+                ->get()
+                ->map(fn (Character $character) => [
+                    'id' => $character->id,
+                    'name' => $character->name,
+                    'kind' => $character->kind->value,
+                    'voice' => isset(VoiceCast::all()[$character->tts_voice]) ? $character->tts_voice : null,
+                    'aliases' => $character->aliases->pluck('alias'),
+                    'castings' => $character->castings->map(fn (Casting $casting) => [
+                        'generation_id' => $casting->generation_id,
+                        'member_id' => $casting->production_member_id,
+                    ]),
+                ]),
+            'generations' => $production->generations()->get(['id', 'letter', 'label']),
+            // To choose from; none without the server or the right.
+            'voices' => TtsGenerator::isOn() && $request->user()->can('chooseVoices', $production) ? array_keys(VoiceCast::all()) : [],
+            'members' => $production->members()->orderBy('display_name')->get(['id', 'display_name']),
+        ]);
+    }
+
+    public function store(CharacterRequest $request, Production $production, SaveCharacter $save): RedirectResponse
+    {
+        return $this->save($request, $production, new Character, $save);
+    }
+
+    public function update(CharacterRequest $request, Production $production, Character $character, SaveCharacter $save): RedirectResponse
+    {
+        return $this->save($request, $production, $character, $save);
+    }
+
+    public function destroy(Production $production, Character $character): RedirectResponse
+    {
+        // Lines without a speaker would lose what the writer meant.
+        if (Block::query()->where('character_id', $character->id)->exists()
+            || Annotation::query()->where('subject_type', 'character')->where('subject_id', $character->id)->exists()) {
+            throw ValidationException::withMessages([
+                'character' => __('messages.character_speaks', ['name' => $character->name]),
+            ]);
+        }
+
+        LookFiles::during($production, fn () => $character->delete());
+
+        return back();
+    }
+
+    private function save(CharacterRequest $request, Production $production, Character $character, SaveCharacter $save): RedirectResponse
+    {
+        $save->handle(
+            $production,
+            $character,
+            $request->validated('name'),
+            $request->aliases(),
+            CharacterKind::from($request->validated('kind')),
+        );
+
+        return back();
+    }
+}

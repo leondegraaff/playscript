@@ -1,0 +1,180 @@
+/*
+ * Design tokens voor PlayScript.
+ * Stijl: crème achtergrond, donkere contouren, leigrijs voor wat actief is,
+ * groen voor de hoofdactie en voortgang, een schreefletter voor titels.
+ * Licht is de standaard. Donker geldt bij [data-theme="dark"] en, zonder
+ * expliciete keuze, bij een donker systeemthema.
+ * Gebruik in componenten alleen deze variabelen, geen losse hex-kleuren.
+ */
+
+:root {
+  /* Vlakken en tekst */
+  --color-ground: #FCF9EA;      /* achtergrond van de pagina: crème */
+  --color-surface: #F4EEE8;     /* kaarten, balken, zijbalk: beige */
+  --color-paper: #FFFEF8;       /* de documentpagina in de editor */
+  --color-ink: #2D2B36;         /* tekst */
+  --color-muted: #6A6674;       /* bijschriften, secundaire tekst */
+  --color-line: #2D2B36;        /* contouren om kaarten, knoppen en velden */
+  --color-soft: #E2DACF;        /* scheidingslijnen, lege balken, fotovakken, schakelaar uit */
+  --color-shadow: #2D2B36;      /* harde schaduw onder de hoofdknop */
+
+  /* Leigrijs: navigatie, actieve tab, gekozen filter, gekozen deel van een keuzebalk */
+  --color-slate: #4B4759;
+  --color-on-slate: #FFFCEF;
+
+  /* Groen: de hoofdactie van een scherm, voortgang, schakelaar aan, geselecteerde kaart */
+  --color-green: #0B7F60;         /* vlak van de hoofdknop, donkerder dan de balken zodat de tekst 4,5:1 haalt */
+  --color-green-bright: #0F9D76;  /* voortgangsbalken, rand van een geselecteerde kaart */
+  --color-green-text: #0B6B50;    /* groene tekst op een lichte tint */
+  --color-on-green: #FFFCEF;
+  --color-tint: #DDEFE6;          /* eigen regel, actieve regel in het draaiboek, positief label */
+  --color-selection: #BFE3D4;     /* geselecteerde tekst */
+  --color-overlay: rgb(20 18 24 / 0.6); /* achter een dialoogvenster, in beide modi */
+
+  /* Negatief: kan niet, afgemeld, niet compleet, loopt achter. Nooit groen of leigrijs. */
+  --color-negative: #A61E4D;      /* gevuld, bijvoorbeeld de gekozen knop 'Niet' */
+  --color-negative-bg: #FEE2E2;   /* label */
+  --color-negative-fg: #991B1B;
+
+  /* Markeringen in de tekst. Kleuren uit de legenda van het technisch script. */
+  --mark-direction: #1D4ED8;    /* regie: cursief, gekleurde tekst */
+  --mark-entrance: #9F1239;     /* op of af: gestippelde onderstreping */
+  --mark-prop: #A21CAF;         /* rekwisiet: omlijnd vakje */
+  --mark-prop-bg: #FAE8FF;
+  --mark-set: #6D28D9;          /* decor: dubbele onderstreping met pictogram */
+  --mark-light: #DC2626;        /* licht: dikke onderstreping met pictogram */
+  --mark-sound: #C2410C;        /* geluid: golflijn met pictogram */
+  --mark-music: #15803D;        /* muziek: lijn boven en onder met pictogram */
+  --mark-question-bg: #FEF08A;  /* vraag: gemarkeerde achtergrond */
+
+  /* Bestandstypes in het bestandenoverzicht (latere fase) */
+  --file-pdf-bg: #FEE2E2;   --file-pdf-fg: #991B1B;
+  --file-image-bg: #DCFCE7; --file-image-fg: #166534;
+  --file-audio-bg: #FEF3C7; --file-audio-fg: #92400E;
+  --file-doc-bg: #DBEAFE;   --file-doc-fg: #1E40AF;
+
+  /* Papier: gelijk in licht en donker, want het papier is wit */
+  --print-paper: #FFFFFF;
+  --print-ink: #1A1A1A;
+  --print-muted: #555555;
+  --print-own: #DDEFE6;     /* het vlak achter eigen regels */
+  --print-own-line: #0F9D76; /* de balk links van eigen regels */
+  --print-line: #767676;
+  --print-empty: #E9E9E9;   /* vak zonder foto */
+
+  /* De markeringen op papier: de lichte kleuren, ook als de app donker is */
+  --print-mark-direction: #1D4ED8;
+  --print-mark-entrance: #9F1239;
+  --print-mark-prop: #A21CAF;
+  --print-mark-prop-bg: #FAE8FF;
+  --print-mark-set: #6D28D9;
+  --print-mark-light: #DC2626;
+  --print-mark-sound: #C2410C;
+  --print-mark-music: #15803D;
+  --print-mark-question-bg: #FEF08A;
+
+  /* Vorm */
+  --border-width: 1.5px;        /* contouren */
+  --border-width-selected: 2px; /* geselecteerde kaart, in --color-green-bright */
+  --radius-sm: 5px;             /* kleine knoppen, regels in het draaiboek */
+  --radius-md: 6px;             /* knoppen, invoervelden, kaarten op desktop */
+  --radius-lg: 8px;             /* kaarten op mobiel */
+  --radius-pill: 20px;          /* knoppen in de werkbalk, filters, soorten afspraak */
+  --radius-page: 3px;           /* de documentpagina in de editor */
+  --shadow-button: 0 2px 0 var(--color-shadow);        /* alleen onder de hoofdknop */
+  --shadow-page: 4px 4px 0 var(--color-soft);          /* onder de documentpagina */
+
+  /* Typografie */
+  --font-sans: Figtree, system-ui, sans-serif;               /* alles behalve titels */
+  --font-serif: Fraunces, Georgia, 'Times New Roman', serif; /* paginatitels en de naam van de tool, gewicht 600 */
+  --text-body: 16px;        /* tekst in het script, regelhoogte 1.6 */
+  --text-ui: 14px;
+  --text-small: 13px;
+  --text-caption: 12px;
+  --text-title: 28px;       /* paginatitel op desktop */
+  --text-title-mobile: 20px;
+
+  /* Maten */
+  --touch-target: 44px;     /* minimale hoogte van een knop */
+  --page-width: 740px;      /* de documentpagina in de editor */
+}
+
+[data-theme="dark"] {
+  --color-ground: #19181C;      /* warm bijna-zwart, geen blauwzwart */
+  --color-surface: #232127;
+  --color-paper: #1E1C21;
+  --color-ink: #EFE9DB;         /* crème, geen wit: minder licht in een donkere zaal */
+  --color-muted: #A9A294;
+  --color-line: #8A8475;        /* contouren zijn grijsbeige, niet zo licht als de tekst */
+  --color-soft: #37333C;
+  --color-shadow: #0B0A0D;
+
+  --color-slate: #5B566D;
+  --color-on-slate: #FFFCEF;
+
+  --color-green: #0C8364;         /* donkerder, zodat crème tekst erop leesbaar blijft */
+  --color-green-bright: #1BAA82;
+  --color-green-text: #7FDDBD;
+  --color-on-green: #FFFCEF;
+  --color-tint: #1F3A31;
+  --color-selection: #1F5A47;
+
+  --color-negative: #A61E4D;
+  --color-negative-bg: #4C1D1D;
+  --color-negative-fg: #FCA5A5;
+
+  --mark-direction: #93C5FD;
+  --mark-entrance: #FDA4AF;
+  --mark-prop: #F0ABFC;
+  --mark-prop-bg: #3B1A47;
+  --mark-set: #C4B5FD;
+  --mark-light: #FCA5A5;
+  --mark-sound: #FDBA74;
+  --mark-music: #86EFAC;
+  --mark-question-bg: #5B4A00;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --color-ground: #19181C;
+    --color-surface: #232127;
+    --color-paper: #1E1C21;
+    --color-ink: #EFE9DB;
+    --color-muted: #A9A294;
+    --color-line: #8A8475;
+    --color-soft: #37333C;
+    --color-shadow: #0B0A0D;
+    --color-slate: #5B566D;
+    --color-green: #0C8364;
+    --color-green-bright: #1BAA82;
+    --color-green-text: #7FDDBD;
+    --color-tint: #1F3A31;
+    --color-selection: #1F5A47;
+    --color-negative-bg: #4C1D1D;
+    --color-negative-fg: #FCA5A5;
+    --mark-direction: #93C5FD;
+    --mark-entrance: #FDA4AF;
+    --mark-prop: #F0ABFC;
+    --mark-prop-bg: #3B1A47;
+    --mark-set: #C4B5FD;
+    --mark-light: #FCA5A5;
+    --mark-sound: #FDBA74;
+    --mark-music: #86EFAC;
+    --mark-question-bg: #5B4A00;
+  }
+}
+
+/* Print is zwart op wit, in Inter. Alleen het script heeft kleur: de markeringen en de eigen regels, uit --print-*. */
+@media print {
+  :root {
+    --color-ground: #FFFFFF;
+    --color-surface: #FFFFFF;
+    --color-paper: #FFFFFF;
+    --color-ink: #1A1A1A;
+    --color-muted: #555555;
+    --color-line: #1A1A1A;
+    --color-soft: #E3E3E3;  /* het grijze vlak achter eigen regels */
+    --font-sans: Inter, system-ui, sans-serif;
+    --font-serif: Inter, system-ui, sans-serif;
+  }
+}

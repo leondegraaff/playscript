@@ -1,0 +1,143 @@
+<?php
+
+namespace App\Policies;
+
+use App\Enums\AnnotationType;
+use App\Enums\Department;
+use App\Models\Production;
+use App\Models\ProductionMember;
+use App\Models\User;
+use Closure;
+use Illuminate\Auth\Access\Response;
+
+/**
+ * Rights apply per production. Someone who is not a member gets a 404, so
+ * that a guessed URL does not reveal that a production exists.
+ */
+class ProductionPolicy
+{
+    public function create(User $user): bool
+    {
+        return $user->can_create_productions;
+    }
+
+    /**
+     * Also covers reading the script.
+     */
+    public function view(User $user, Production $production): Response
+    {
+        return $this->check($user, $production, fn () => true);
+    }
+
+    public function editScript(User $user, Production $production): Response
+    {
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->role->canEditScript());
+    }
+
+    public function annotate(User $user, Production $production, AnnotationType $type): Response
+    {
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->role->canAnnotate($type, $member->department));
+    }
+
+    /**
+     * Keeping the lists of a department: props, scenery, or cues at the start.
+     */
+    public function manageDepartment(User $user, Production $production, Department|string $department): Response
+    {
+        $subject = $department instanceof Department ? $department : Department::from($department);
+
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->role->canManage($subject, $member->department));
+    }
+
+    public function comment(User $user, Production $production): Response
+    {
+        return $this->check($user, $production, fn () => true);
+    }
+
+    public function createRevision(User $user, Production $production): Response
+    {
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->role->canCreateRevision());
+    }
+
+    public function manageMembers(User $user, Production $production): Response
+    {
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->role->canManageMembers());
+    }
+
+    public function close(User $user, Production $production): Response
+    {
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->role->canReviewRecordings());
+    }
+
+    public function plan(User $user, Production $production): Response
+    {
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->role->canPlan());
+    }
+
+    public function overseePlanning(User $user, Production $production): Response
+    {
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->canOverseePlanning());
+    }
+
+    /**
+     * Recording lines is for whoever has a part, whatever else they do.
+     */
+    public function record(User $user, Production $production): Response
+    {
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->canRecord());
+    }
+
+    /**
+     * How far the players are with recording and practising.
+     */
+    public function reviewRecordings(User $user, Production $production): Response
+    {
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->role->canReviewRecordings());
+    }
+
+    /**
+     * The recordings of the numbers: the director and the band.
+     */
+    public function manageMusic(User $user, Production $production): Response
+    {
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->canManageMusic());
+    }
+
+    /**
+     * To whoever adds them, and to whoever practises.
+     */
+    public function hearMusic(User $user, Production $production): Response
+    {
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->canManageMusic() || $member->canPractice());
+    }
+
+    /**
+     * Which voice of the server a character has.
+     */
+    public function chooseVoices(User $user, Production $production): Response
+    {
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->role->canReviewRecordings());
+    }
+
+    /**
+     * Practising is for whoever has a part, and for the director.
+     */
+    public function practice(User $user, Production $production): Response
+    {
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->canPractice());
+    }
+
+    /**
+     * @param  Closure(ProductionMember): bool  $allows
+     */
+    private function check(User $user, Production $production, Closure $allows): Response
+    {
+        $member = $production->memberFor($user);
+
+        if ($member === null) {
+            return Response::denyAsNotFound();
+        }
+
+        return $allows($member) ? Response::allow() : Response::deny();
+    }
+}
