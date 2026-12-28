@@ -179,6 +179,25 @@ export type Does = {
     departments: Department[];
     /** The departments someone leads. */
     heads: Department[];
+    /** What only this production has. */
+    custom: CustomRole[];
+};
+
+/** Something to do that a production named itself, such as the canteen. */
+export type CustomRole = { id: number; name: string };
+
+/** 'actor', 'department:set' or 'custom:3', to choose from. */
+export type Job = { key: string; label: string };
+
+export type PartSize = 'large' | 'small' | 'any';
+
+/** The one link for the whole group. */
+export type JoinLink = {
+    url: string;
+    until: string;
+    is_open: boolean;
+    options: string[];
+    qr: { size: number; path: string };
 };
 
 export type Member = Does & {

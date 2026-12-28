@@ -2,6 +2,7 @@ import { Head } from '@inertiajs/react';
 import Brand from '@/components/brand';
 import FullscreenButton from '@/components/display/fullscreen-button';
 import Stage from '@/components/display/stage';
+import QrImage from '@/components/qr-image';
 import { useScreenPoll } from '@/hooks/use-screen-poll';
 import { t } from '@/lib/i18n';
 
@@ -29,15 +30,11 @@ export default function Waiting({
                     {code}
                 </p>
             </div>
-            <svg
-                viewBox={`-3 -3 ${qr.size + 6} ${qr.size + 6}`}
-                role="img"
-                aria-label={t('display.qr')}
-                shapeRendering="crispEdges"
-                className="size-[760px] rounded-[18px] border-4 bg-print-paper"
-            >
-                <path d={qr.path} fill="var(--print-ink)" />
-            </svg>
+            <QrImage
+                code={qr}
+                label={t('display.qr')}
+                className="size-[760px] rounded-[18px] border-4"
+            />
             <FullscreenButton />
         </Stage>
     );

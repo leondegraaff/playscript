@@ -18,6 +18,8 @@ return [
     'no_help_needed' => 'Niemand nodig',
     'mark_in_use' => 'Iemand werkt nu in deze alinea.',
     'scenes' => 'Scène :numbers',
+    'application_withdrawn' => 'Je aanmelding is ingetrokken.',
+    'custom_role_in_use' => ':name is nog in gebruik.',
     'already_member' => 'Je bent al lid van deze productie.',
     'character_speaks' => ':name staat in het script en kan niet weg.',
     'element_marked' => ':name is gemarkeerd in het script en kan niet weg.',

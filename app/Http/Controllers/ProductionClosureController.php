@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ApplicationStatus;
 use App\Models\Production;
 use Illuminate\Http\RedirectResponse;
 
@@ -14,6 +15,8 @@ class ProductionClosureController extends Controller
     {
         // Closing twice does not move the day.
         $production->forceFill(['closed_at' => $production->closed_at ?? now()])->save();
+        // Nobody decides about these any more.
+        $production->applications()->where('status', ApplicationStatus::Open)->delete();
 
         return back();
     }

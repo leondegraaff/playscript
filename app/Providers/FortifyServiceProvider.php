@@ -88,6 +88,12 @@ class FortifyServiceProvider extends ServiceProvider
             Limit::perMinute(20)->by('ip:'.$request->ip()),
         ]);
 
+        // A whole group may stand in one room, behind one address.
+        RateLimiter::for('join', fn (Request $request) => [
+            Limit::perHour(100)->by('ip:'.$request->ip()),
+            Limit::perHour(300)->by('link:'.$request->route('token')),
+        ]);
+
         RateLimiter::for('passkeys', function (Request $request) {
             return Limit::perMinute(10)->by(
                 ($request->input('credential.id') ?: $request->session()->getId()).'|'.$request->ip(),

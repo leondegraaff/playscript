@@ -12,4 +12,7 @@ enum GroupType: string
     case Generation = 'generation';
     case SupportingCast = 'supporting_cast';
     case Department = 'department';
+    /** Whoever wants to play, also without a part. */
+    case Players = 'players';
+    case CustomRole = 'custom_role';
 }

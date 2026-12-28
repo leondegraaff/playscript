@@ -49,7 +49,10 @@ export function kindsIn(view: View): AnnotationKind[] {
  * directs, then the own lines, then the department.
  */
 export function defaultView(
-    { does, departments }: Omit<CurrentProduction['member'], 'heads'>,
+    {
+        does,
+        departments,
+    }: Pick<CurrentProduction['member'], 'does' | 'departments'>,
     roles: CastRole[],
 ): View {
     if (does.some((role) => role !== 'actor')) {

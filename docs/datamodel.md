@@ -45,13 +45,28 @@ Een rij per functie van een lid. Iemand heeft er minstens één en mag er meer h
 | Kolom | Type | Toelichting |
 | --- | --- | --- |
 | `production_member_id` | fk | |
-| `role` | enum | `admin`, `director`, `writer`, `department`, `actor` |
+| `role` | enum | `admin`, `director`, `writer`, `department`, `actor`, `custom` |
 | `department` | enum, nullable | `tech`, `set`, `props`, `band`, `wardrobe` (grime en kleding). Alleen bij `role = department`. |
+| `custom_role_id` | fk, nullable | Alleen bij `role = custom` |
 | `is_head` | boolean | Hoofd van die afdeling. Rechten: zie de specificatie van fase 2. |
 
 Uniek op (`production_member_id`, `role`, `department`).
 
 De rechten tellen op: één functie met het recht is genoeg. Vraag ze daarom aan het lid (`$member->canManage(...)`) en niet aan een losse `MemberRole`. Wijzigen gaat met `ProductionMember::setRoles()`, dat alle functies in één keer vervangt.
+
+### `custom_roles`
+
+Een functie die alleen deze productie heeft, zoals de kantine: `production_id` en `name`, samen uniek. Ze geeft geen rechten en is te kiezen als groep. Verwijderen kan pas als niemand haar heeft of erom vraagt.
+
+### `join_links`
+
+De groepslink, hooguit één per productie: `token` (uniek), `until` (laatste dag, op de klok van de productie) en `options` (json, sleutels van `App\Support\Job` zoals `actor`, `department:set` en `custom:3`). Een verlopen, vernieuwde of uitgezette link toont niets, ook niet de naam van de productie.
+
+### `applications` en `application_choices`
+
+Een aanmelding van een gebruiker, uniek op (`production_id`, `user_id`): `part_size` (`large`, `small`, `any`, alleen bij Speler), `note`, `status` (`open`, `admitted`, `declined`, `withdrawn`), `production_member_id` (na toelaten) en `decided_at`. De keuzes staan in `application_choices` met `role`, `department` en `custom_role_id`.
+
+Een aanmelding is geen lidmaatschap en geeft nergens toegang toe. Afgewezen en ingetrokken aanmeldingen verdwijnen na dertig dagen met `model:prune`, open aanmeldingen bij het afsluiten van de productie.
 
 ## Personages en bezetting
 

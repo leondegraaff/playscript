@@ -3,6 +3,7 @@
 return [
     'group' => [
         'everyone' => 'Iedereen',
+        'players' => 'Iedereen die speelt',
         'cast' => 'Spelers',
         'generation' => 'Generatie :letter',
         'supporting_cast' => 'Bijrollen',

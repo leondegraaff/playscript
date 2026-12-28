@@ -2,9 +2,15 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import PageHeader from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { t } from '@/lib/i18n';
+import { show as application } from '@/routes/applications';
 import { create, show } from '@/routes/productions';
 
-export default function Productions() {
+export default function Productions({
+    applications,
+}: {
+    /** Asked for, and not in yet. */
+    applications: { id: number; name: string; title: string | null }[];
+}) {
     const { auth, productions } = usePage().props;
 
     return (
@@ -18,7 +24,7 @@ export default function Productions() {
                 )}
             </PageHeader>
 
-            {productions.length === 0 ? (
+            {productions.length + applications.length === 0 ? (
                 <p className="text-muted">{t('productions.empty')}</p>
             ) : (
                 <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -34,6 +40,24 @@ export default function Productions() {
                                 {title && (
                                     <span className="text-muted">{title}</span>
                                 )}
+                            </Link>
+                        </li>
+                    ))}
+                    {applications.map(({ id, name, title }) => (
+                        <li key={id}>
+                            <Link
+                                href={application(id)}
+                                className="flex h-full min-h-20 flex-col justify-center rounded-lg border border-dashed p-5 hover:bg-surface"
+                            >
+                                <span className="text-lg font-bold">
+                                    {name}
+                                </span>
+                                {title && (
+                                    <span className="text-muted">{title}</span>
+                                )}
+                                <span className="text-small text-muted">
+                                    {t('join.waiting')}
+                                </span>
                             </Link>
                         </li>
                     ))}

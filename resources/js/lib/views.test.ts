@@ -56,7 +56,7 @@ describe('views', () => {
             does: Role[],
             departments: Department[] = [],
             own = roles,
-        ) => defaultView({ display_name: 'x', does, departments }, own);
+        ) => defaultView({ does, departments }, own);
 
         expect(view(['actor'])).toBe('mine');
         expect(view(['actor'], [], [])).toBe('all');

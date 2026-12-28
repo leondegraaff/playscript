@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -99,6 +100,30 @@ class Production extends Model
     public function members(): HasMany
     {
         return $this->hasMany(ProductionMember::class);
+    }
+
+    /**
+     * @return HasMany<CustomRole, $this>
+     */
+    public function customRoles(): HasMany
+    {
+        return $this->hasMany(CustomRole::class)->orderBy('name')->orderBy('id');
+    }
+
+    /**
+     * @return HasOne<JoinLink, $this>
+     */
+    public function joinLink(): HasOne
+    {
+        return $this->hasOne(JoinLink::class);
+    }
+
+    /**
+     * @return HasMany<Application, $this>
+     */
+    public function applications(): HasMany
+    {
+        return $this->hasMany(Application::class);
     }
 
     /**

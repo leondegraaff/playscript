@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AnnotationType;
+use App\Enums\ApplicationStatus;
 use App\Enums\BlockType;
 use App\Enums\MemberRole;
 use App\Enums\SceneStatus;
 use App\Http\Requests\Productions\StoreProductionRequest;
 use App\Models\Annotation;
+use App\Models\Application;
 use App\Models\Block;
 use App\Models\Comment;
 use App\Models\Production;
@@ -31,9 +33,17 @@ use Inertia\Response;
 
 class ProductionController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        return Inertia::render('productions/index');
+        return Inertia::render('productions/index', [
+            // Asked for, and not in yet.
+            'applications' => $request->user()->applications()
+                ->where('status', ApplicationStatus::Open)
+                ->with('production')
+                ->orderBy('id')
+                ->get()
+                ->map(fn (Application $application) => ['id' => $application->id, ...$application->production->only('name', 'title')]),
+        ]);
     }
 
     public function create(): Response

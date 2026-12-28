@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Enums\Department;
 use App\Enums\GroupType;
+use App\Models\CustomRole;
 use App\Models\Generation;
 use App\Models\Production;
 
@@ -46,6 +47,7 @@ readonly class Group
 
         return [
             $option(GroupType::Everyone, __('planning.group.everyone')),
+            $option(GroupType::Players, __('planning.group.players')),
             $option(GroupType::Cast, __('planning.group.cast')),
             ...$production->generations()->get()->map(fn (Generation $generation) => $option(
                 GroupType::Generation,
@@ -58,6 +60,7 @@ readonly class Group
                 __("print.department.{$department->value}"),
                 $department->value,
             ), Department::cases()),
+            ...$production->customRoles()->get()->map(fn (CustomRole $custom) => $option(GroupType::CustomRole, $custom->name, (string) $custom->id))->all(),
         ];
     }
 }

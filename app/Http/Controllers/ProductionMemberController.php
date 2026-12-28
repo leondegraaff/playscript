@@ -7,7 +7,9 @@ use App\Http\Requests\Productions\MemberRequest;
 use App\Models\Production;
 use App\Models\ProductionMember;
 use App\Notifications\ProductionInvitation;
+use App\Support\Job;
 use App\Support\LookFiles;
+use App\Support\QrCode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -19,7 +21,18 @@ class ProductionMemberController extends Controller
 {
     public function index(Production $production): Response
     {
+        $link = $production->joinLink;
+
         return Inertia::render('productions/members', [
+            'customRoles' => $production->customRoles()->get(['id', 'name']),
+            'jobs' => Job::toList(Job::options($production)),
+            'joinLink' => $link === null ? null : [
+                'url' => $link->url(),
+                'until' => $link->until,
+                'is_open' => $link->isOpen(),
+                'options' => array_keys($link->jobs()),
+                'qr' => QrCode::of($link->url()),
+            ],
             'members' => $production->members()
                 ->with('user')
                 ->orderBy('display_name')

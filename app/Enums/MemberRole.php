@@ -12,6 +12,8 @@ enum MemberRole: string
     case Writer = 'writer';
     case Department = 'department';
     case Actor = 'actor';
+    /** Named by the production itself; see App\Models\CustomRole. */
+    case Custom = 'custom';
 
     public function canEditScript(): bool
     {
@@ -37,7 +39,7 @@ enum MemberRole: string
             self::Admin, self::Director => true,
             self::Writer => $subject->annotationTypes() !== [],
             self::Department => $department === $subject,
-            self::Actor => false,
+            self::Actor, self::Custom => false,
         };
     }
 

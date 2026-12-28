@@ -12,8 +12,9 @@ export const departments: Department[] = [
 ];
 
 /** 'Schrijver, Decor'. A department is known by its name. */
-export const roleLabel = ({ does, departments }: Omit<Does, 'heads'>) =>
+export const roleLabel = ({ does, departments, custom }: Omit<Does, 'heads'>) =>
     [
         ...does.map((role) => t(`role.${role}`)),
         ...departments.map((department) => t(`department.${department}`)),
+        ...custom.map(({ name }) => name),
     ].join(', ');

@@ -92,11 +92,11 @@ test('someone does several things, and leads only a department they are in', fun
     ])->assertSessionHasNoErrors();
 
     $daan = $this->production->members()->where('display_name', 'Daan')->sole();
-    expect($daan->rolesToArray())->toBe(['does' => ['writer', 'actor'], 'departments' => ['set', 'band'], 'heads' => ['band']]);
+    expect($daan->rolesToArray())->toBe(['does' => ['writer', 'actor'], 'departments' => ['set', 'band'], 'heads' => ['band'], 'custom' => []]);
 
     // An unticked box is not sent.
     $this->patch(route('productions.members.update', [$this->production, $daan]), ['display_name' => 'Daan', 'departments' => ['band']])->assertSessionHasNoErrors();
-    expect($daan->fresh()->rolesToArray())->toBe(['does' => [], 'departments' => ['band'], 'heads' => []]);
+    expect($daan->fresh()->rolesToArray())->toBe(['does' => [], 'departments' => ['band'], 'heads' => [], 'custom' => []]);
 });
 
 test('a production keeps at least one manager', function () {

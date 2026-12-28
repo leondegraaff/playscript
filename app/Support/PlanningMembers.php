@@ -41,7 +41,7 @@ class PlanningMembers
     }
 
     /**
-     * @return array{id: int, name: string, roles: list<string>, does: list<string>, departments: list<string>, heads: list<string>, groups: list<string>}
+     * @return array{id: int, name: string, roles: list<string>, does: list<string>, departments: list<string>, heads: list<string>, custom: list<array{id: int, name: string}>, groups: list<string>}
      */
     public function toArray(ProductionMember $member): array
     {

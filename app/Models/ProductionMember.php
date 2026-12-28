@@ -44,7 +44,7 @@ class ProductionMember extends Model
      *
      * @var list<string>
      */
-    protected $with = ['roleAssignments'];
+    protected $with = ['roleAssignments.customRole'];
 
     /**
      * @return array<string, string>
@@ -86,36 +86,38 @@ class ProductionMember extends Model
      * @param  list<MemberRole>  $roles  without the departments
      * @param  list<Department>  $departments
      * @param  list<Department>  $heads  the departments someone leads
+     * @param  list<int>  $customRoleIds
      */
-    public function setRoles(array $roles, array $departments = [], array $heads = []): void
+    public function setRoles(array $roles, array $departments = [], array $heads = [], array $customRoleIds = []): void
     {
         $rows = [
             ...array_map(fn (MemberRole $role) => ['role' => $role], array_filter(
                 MemberRole::cases(),
-                fn (MemberRole $role) => $role !== MemberRole::Department && in_array($role, $roles, true),
+                fn (MemberRole $role) => ! in_array($role, [MemberRole::Department, MemberRole::Custom], true) && in_array($role, $roles, true),
             )),
             ...array_map(fn (Department $department) => [
                 'role' => MemberRole::Department,
                 'department' => $department,
                 'is_head' => in_array($department, $heads, true),
             ], array_filter(Department::cases(), fn (Department $department) => in_array($department, $departments, true))),
+            ...array_map(fn (int $id) => ['role' => MemberRole::Custom, 'custom_role_id' => $id], array_values(array_unique($customRoleIds))),
         ];
 
         DB::transaction(function () use ($rows): void {
             $this->roleAssignments()->delete();
             $this->roleAssignments()->createMany($rows);
         });
-        $this->load('roleAssignments');
+        $this->load('roleAssignments.customRole');
     }
 
     /**
-     * What someone does besides the departments.
+     * What someone does besides the departments and what is the production's own.
      *
      * @return list<MemberRole>
      */
     public function roles(): array
     {
-        return array_values($this->roleAssignments->pluck('role')->reject(fn (MemberRole $role) => $role === MemberRole::Department)->all());
+        return array_values($this->roleAssignments->pluck('role')->reject(fn (MemberRole $role) => in_array($role, [MemberRole::Department, MemberRole::Custom], true))->all());
     }
 
     /**
@@ -135,9 +137,19 @@ class ProductionMember extends Model
     }
 
     /**
+     * What someone does that only this production has.
+     *
+     * @return list<CustomRole>
+     */
+    public function customRoles(): array
+    {
+        return array_values($this->roleAssignments->pluck('customRole')->filter()->all());
+    }
+
+    /**
      * What the screens need to say what someone does.
      *
-     * @return array{does: list<string>, departments: list<string>, heads: list<string>}
+     * @return array{does: list<string>, departments: list<string>, heads: list<string>, custom: list<array{id: int, name: string}>}
      */
     public function rolesToArray(): array
     {
@@ -145,7 +157,14 @@ class ProductionMember extends Model
             'does' => array_column($this->roles(), 'value'),
             'departments' => array_column($this->departments(), 'value'),
             'heads' => array_column($this->headOf(), 'value'),
+            'custom' => array_map(fn (CustomRole $custom) => ['id' => $custom->id, 'name' => $custom->name], $this->customRoles()),
         ];
+    }
+
+    /** Also without a part. */
+    public function isPlayer(): bool
+    {
+        return in_array(MemberRole::Actor, $this->roles(), true) || $this->castings->isNotEmpty();
     }
 
     public function isHead(): bool
@@ -153,10 +172,10 @@ class ProductionMember extends Model
         return $this->headOf() !== [];
     }
 
-    /** Plays, and does nothing else. */
+    /** Plays or helps out, and does nothing that gives rights. */
     public function isOnlyActor(): bool
     {
-        return ! $this->may(fn (MemberRole $role) => $role !== MemberRole::Actor);
+        return ! $this->may(fn (MemberRole $role) => ! in_array($role, [MemberRole::Actor, MemberRole::Custom], true));
     }
 
     /**
@@ -288,6 +307,8 @@ class ProductionMember extends Model
                 ? new Group(GroupType::SupportingCast)
                 : new Group(GroupType::Generation, (string) $id))->values()->all(),
             ...array_map(fn (Department $department) => new Group(GroupType::Department, $department->value), $this->departments()),
+            ...($this->isPlayer() ? [new Group(GroupType::Players)] : []),
+            ...array_map(fn (CustomRole $custom) => new Group(GroupType::CustomRole, (string) $custom->id), $this->customRoles()),
         ];
     }
 

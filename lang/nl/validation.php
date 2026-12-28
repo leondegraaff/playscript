@@ -132,7 +132,16 @@ return [
             'required_if' => 'Geef een reden.',
         ],
         'roles' => [
-            'required_without' => 'Kies minstens één functie.',
+            'required_without_all' => 'Kies minstens één functie.',
+        ],
+        'choices' => [
+            'required' => 'Kies minstens één functie.',
+        ],
+        'options' => [
+            'required' => 'Kies minstens één functie.',
+        ],
+        'until' => [
+            'after_or_equal' => 'Kies vandaag of een dag daarna.',
         ],
     ],
 
@@ -157,6 +166,8 @@ return [
         'from_date' => 'begindatum',
         'groups' => 'groep',
         'start_time' => 'begintijd',
+        'until' => 'tot en met',
+        'note' => 'opmerking',
         'until_date' => 'einddatum',
         'appearance' => 'weergave',
         'code' => 'code',

@@ -51,7 +51,7 @@ class GroupResolver
     }
 
     /**
-     * @param  string|null  $id  The id of a generation, or the value of a department.
+     * @param  string|null  $id  The id of a generation or custom role, or the value of a department.
      * @return Collection<int, ProductionMember>
      */
     public function members(GroupType $type, ?string $id = null): Collection
@@ -63,6 +63,8 @@ class GroupResolver
                 && $member->castings->contains(fn (Casting $casting) => (string) $casting->generation_id === $id),
             GroupType::SupportingCast => $member->castings->contains(fn (Casting $casting) => $casting->generation_id === null),
             GroupType::Department => $id !== null && in_array($id, array_column($member->departments(), 'value'), true),
+            GroupType::Players => $member->isPlayer(),
+            GroupType::CustomRole => $id !== null && in_array((int) $id, array_column($member->customRoles(), 'id'), true),
         })->values();
     }
 }

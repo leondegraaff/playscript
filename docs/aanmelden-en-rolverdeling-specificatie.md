@@ -1,6 +1,6 @@
 # PlayScript: aanmelden en rolverdeling
 
-28 december 2026 · Leon · akkoord. Stap 1 is gebouwd.
+28 december 2026 · Leon · akkoord. Stap 1 en 2 zijn gebouwd.
 
 ## Samenvatting
 
@@ -148,11 +148,11 @@ Regel 12 geldt ook hier: 'geen reactie' is geen 'kan', en ook geen 'kan weinig'.
 
 | Tabel | Kolommen |
 | --- | --- |
-| `role_assignments` (gebouwd) | `production_member_id`, `role`, `department` (nullable), `is_head`. In stap 2 komt `custom_role_id` (nullable) erbij. Vervangt `role`, `department` en `is_department_head` op `production_members`. |
-| `custom_roles` (nieuw) | `production_id`, `name` |
-| `join_links` (nieuw) | `production_id` (uniek), `token` (uniek), `until`, `options` (json) |
-| `applications` (nieuw) | `production_id`, `user_id`, `part_size` (`large`, `small`, `any`, nullable), `note`, `status` (`open`, `admitted`, `declined`, `withdrawn`), `production_member_id` (nullable), `decided_at` |
-| `application_choices` (nieuw) | `application_id`, `role`, `department` (nullable), `custom_role_id` (nullable) |
+| `role_assignments` (gebouwd) | `production_member_id`, `role`, `department` (nullable), `custom_role_id` (nullable), `is_head`. Vervangt `role`, `department` en `is_department_head` op `production_members`. |
+| `custom_roles` (gebouwd) | `production_id`, `name` |
+| `join_links` (gebouwd) | `production_id` (uniek), `token` (uniek), `until`, `options` (json) |
+| `applications` (gebouwd) | `production_id`, `user_id`, `part_size` (`large`, `small`, `any`, nullable), `note`, `status` (`open`, `admitted`, `declined`, `withdrawn`), `production_member_id` (nullable), `decided_at` |
+| `application_choices` (gebouwd) | `application_id`, `role`, `department` (nullable), `custom_role_id` (nullable) |
 | `task_helpers` (nieuw) | `task_id`, `production_member_id` |
 | `casting_drafts` (nieuw) | `production_id`, `character_id`, `generation_id` (nullable), `production_member_id` (nullable) |
 | `availability_rounds` | Erbij: `is_for_casting` |

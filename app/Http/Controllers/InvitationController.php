@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Fortify\CreateNewUser;
+use App\Enums\ApplicationStatus;
 use App\Models\ProductionMember;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -52,6 +53,8 @@ class InvitationController extends Controller
                 'name', 'email', 'password', 'password_confirmation',
             ]));
 
+            $member->production->lock();
+
             if ($member->production->memberFor($user) !== null) {
                 return $member;
             }
@@ -59,6 +62,9 @@ class InvitationController extends Controller
             $member->user()->associate($user);
             $member->invite_token = null;
             $member->save();
+            // Whoever also used the link for the group is in now.
+            $member->production->applications()->where('user_id', $user->id)
+                ->update(['status' => ApplicationStatus::Admitted, 'production_member_id' => $member->id, 'decided_at' => now()]);
 
             return [$member, $user];
         });

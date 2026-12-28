@@ -7,6 +7,7 @@ use App\Http\Controllers\CharacterController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CostumeChangeController;
 use App\Http\Controllers\CueController;
+use App\Http\Controllers\CustomRoleController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DisplayController;
 use App\Http\Controllers\DisplayPairingController;
@@ -19,11 +20,14 @@ use App\Http\Controllers\IdeaStackController;
 use App\Http\Controllers\IdeaUseController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\JoinController;
+use App\Http\Controllers\JoinLinkController;
 use App\Http\Controllers\LookController;
 use App\Http\Controllers\MakeupController;
 use App\Http\Controllers\ManifestController;
 use App\Http\Controllers\MusicItemController;
 use App\Http\Controllers\MusicRecordingController;
+use App\Http\Controllers\OwnApplicationController;
 use App\Http\Controllers\Planning\AvailabilityController;
 use App\Http\Controllers\Planning\AvailabilityRoundController;
 use App\Http\Controllers\Planning\CalendarController;
@@ -69,6 +73,9 @@ Route::middleware('throttle:30,1')->group(function () {
     Route::post('invitations/{token}', [InvitationController::class, 'accept'])->name('invitations.accept');
 });
 
+Route::get('meedoen/{token}', [JoinController::class, 'show'])->middleware('throttle:120,1')->name('join.show');
+Route::post('meedoen/{token}', [JoinController::class, 'store'])->middleware('throttle:join')->name('join.store');
+
 // The address of a large screen. It has a key of its own instead of a user.
 Route::prefix('scherm')->name('display.')->middleware('cache.headers:no_store')->group(function () {
     Route::get('/', [DisplayScreenController::class, 'show'])->name('show');
@@ -86,6 +93,10 @@ Route::middleware('auth')->group(function () {
     Route::get('scherm/{code}', [DisplayPairingController::class, 'show'])->where('code', '[A-Za-z0-9]{4}')->name('pairing.show');
 
     Route::get('productions', [ProductionController::class, 'index'])->name('productions.index');
+
+    Route::get('applications/{application}', [OwnApplicationController::class, 'show'])->name('applications.show');
+    Route::patch('applications/{application}', [OwnApplicationController::class, 'update'])->name('applications.update');
+    Route::delete('applications/{application}', [OwnApplicationController::class, 'destroy'])->name('applications.destroy');
 
     Route::middleware('can:create,'.Production::class)->group(function () {
         Route::get('productions/create', [ProductionController::class, 'create'])->name('productions.create');
@@ -369,6 +380,13 @@ Route::middleware('auth')->group(function () {
                 Route::patch('members/{member}', [ProductionMemberController::class, 'update'])->name('members.update');
                 Route::delete('members/{member}', [ProductionMemberController::class, 'destroy'])->name('members.destroy');
                 Route::post('members/{member}/invite', [ProductionMemberController::class, 'renewInvite'])->name('members.renew-invite');
+
+                Route::put('join-link', [JoinLinkController::class, 'update'])->name('join-link.update');
+                Route::post('join-link/renew', [JoinLinkController::class, 'renew'])->name('join-link.renew');
+                Route::delete('join-link', [JoinLinkController::class, 'destroy'])->name('join-link.destroy');
+                Route::post('custom-roles', [CustomRoleController::class, 'store'])->name('custom-roles.store');
+                Route::patch('custom-roles/{customRole}', [CustomRoleController::class, 'update'])->name('custom-roles.update');
+                Route::delete('custom-roles/{customRole}', [CustomRoleController::class, 'destroy'])->name('custom-roles.destroy');
             });
         });
 });

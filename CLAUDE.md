@@ -189,6 +189,13 @@ Code, tabellen, kolommen en commits zijn Engels. Interfacetekst en documentatie 
 | kern | `summary` |
 | begin met schrijven | start scene |
 | groot scherm | `Display` |
+| groepslink | `JoinLink` |
+| aanmelding | `Application` |
+| toelaten, afwijzen, intrekken | `admit`, `decline`, `withdraw` |
+| eigen functie | `CustomRole` |
+| wat iemand kan kiezen | `Job` |
+| rolverdeling in concept, vaststellen | `CastingDraft`, `confirm` |
+| helper | helper |
 | koppelen, afstandsbediening | pairing, remote |
 | uitlichten | focus |
 

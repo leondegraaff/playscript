@@ -1,10 +1,10 @@
 import { Form, router } from '@inertiajs/react';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import Field from '@/components/field';
 import InputError from '@/components/input-error';
+import RoleFields from '@/components/role-fields';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogContent,
@@ -12,21 +12,21 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { t } from '@/lib/i18n';
-import { departments, roles } from '@/lib/members';
 import { renewInvite, store, update } from '@/routes/productions/members';
-import type { Department, Member } from '@/types';
+import type { CustomRole, Member } from '@/types';
 
 /** Adds a member, or edits the given one. */
 export default function MemberDialog({
     production,
     member,
+    customRoles,
     children,
 }: {
     production: string;
     member?: Member;
+    customRoles: CustomRole[];
     children: ReactNode;
 }) {
     const [open, setOpen] = useState(false);
@@ -41,6 +41,7 @@ export default function MemberDialog({
                 <MemberForm
                     production={production}
                     member={member}
+                    customRoles={customRoles}
                     onSaved={() => setOpen(false)}
                 />
                 {member && !member.has_account && (
@@ -54,15 +55,14 @@ export default function MemberDialog({
 function MemberForm({
     production,
     member,
+    customRoles,
     onSaved,
 }: {
     production: string;
     member?: Member;
+    customRoles: CustomRole[];
     onSaved: () => void;
 }) {
-    const [chosen, setChosen] = useState<Department[]>(
-        member?.departments ?? [],
-    );
     const action = member
         ? update.form({ production, member: member.id })
         : store.form(production);
@@ -88,60 +88,18 @@ function MemberForm({
                             required
                         />
                     </Field>
-                    <fieldset aria-describedby="roles-error">
-                        <legend className="mb-1 font-semibold">
-                            {t('members.does')}
-                        </legend>
-                        {roles.map((role) => (
-                            <Tick
-                                key={role}
-                                name="roles[]"
-                                value={role}
-                                label={t(`role.${role}`)}
-                                defaultChecked={
-                                    member?.does.includes(role) ??
-                                    role === 'actor'
-                                }
-                            />
-                        ))}
-                        {departments.map((department) => (
-                            <div
-                                key={department}
-                                className="grid grid-cols-2 gap-4"
-                            >
-                                <Tick
-                                    name="departments[]"
-                                    value={department}
-                                    label={t(`department.${department}`)}
-                                    checked={chosen.includes(department)}
-                                    onCheckedChange={(isChosen) =>
-                                        setChosen((all) =>
-                                            isChosen
-                                                ? [...all, department]
-                                                : all.filter(
-                                                      (each) =>
-                                                          each !== department,
-                                                  ),
-                                        )
-                                    }
-                                />
-                                {chosen.includes(department) && (
-                                    <Tick
-                                        name="heads[]"
-                                        value={department}
-                                        label={t('field.department_head')}
-                                        about={` ${t(`department.${department}`)}`}
-                                        defaultChecked={member?.heads.includes(
-                                            department,
-                                        )}
-                                    />
-                                )}
-                            </div>
-                        ))}
-                        <div id="roles-error">
-                            <InputError message={errors.roles} />
-                        </div>
-                    </fieldset>
+                    <RoleFields
+                        chosen={
+                            member ?? {
+                                does: ['actor'],
+                                departments: [],
+                                heads: [],
+                                custom: [],
+                            }
+                        }
+                        customRoles={customRoles}
+                        error={errors.roles}
+                    />
                     {!member && (
                         <Field
                             name="email"
@@ -160,32 +118,6 @@ function MemberForm({
                 </>
             )}
         </Form>
-    );
-}
-
-function Tick({
-    name,
-    value,
-    label,
-    about,
-    ...props
-}: {
-    name: string;
-    value: string;
-    label: string;
-    /** What the label is about, for who does not see the row. */
-    about?: string;
-} & ComponentProps<typeof Checkbox>) {
-    const id = `${name}-${value}`;
-
-    return (
-        <div className="flex min-h-11 items-center gap-3">
-            <Checkbox id={id} name={name} value={value} {...props} />
-            <Label htmlFor={id}>
-                {label}
-                {about && <span className="sr-only">{about}</span>}
-            </Label>
-        </div>
     );
 }
 
