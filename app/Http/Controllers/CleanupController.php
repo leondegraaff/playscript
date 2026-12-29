@@ -31,6 +31,10 @@ class CleanupController extends Controller
             'event' => $event?->id,
             'is_shared' => $event !== null && CleanupList::isShared($event),
             'jobs' => $event === null ? [] : CleanupList::jobs($event),
+            // To pick from; any other place can be typed.
+            'places' => $production->memberFor($request->user())?->canUseInventory($production)
+                ? $production->inventory?->places()->pluck('name') ?? []
+                : [],
             'people' => $event === null ? [] : CleanupList::people($event),
             'sources' => CleanupList::sources($request->user(), $production, $event)->map(fn (Event $source) => [
                 'id' => $source->id,

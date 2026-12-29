@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\ComesFromScript;
+use App\Concerns\FromInventory;
 use App\Concerns\IsWork;
 use App\Concerns\UsedByIdeas;
 use App\Contracts\Workable;
@@ -44,9 +45,10 @@ class Prop extends Model implements Workable
 {
     use ComesFromScript;
 
+    use FromInventory;
+
     /** @use HasFactory<PropFactory> */
     use HasFactory;
-
     use IsWork;
     use UsedByIdeas;
 

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import DepartmentsPage from '@/components/departments-page';
 import Field from '@/components/field';
 import FormDialog from '@/components/form-dialog';
+import FromInventory, { BorrowedPhoto } from '@/components/from-inventory';
 import GroupFilter from '@/components/group-filter';
 import Photo from '@/components/photo';
 import TextLink from '@/components/text-link';
@@ -256,6 +257,7 @@ function PropFacts({ prop, production }: { prop: Prop; production: string }) {
 
     return (
         <>
+            {!prop.photo && <BorrowedPhoto pieces={prop.inventory} />}
             {(prop.photo || prop.can_edit) && (
                 <Photo
                     name={prop.name}
@@ -297,6 +299,11 @@ function PropFacts({ prop, production }: { prop: Prop; production: string }) {
                     <Fact label={t('props.ready_at')}>{prop.location}</Fact>
                 )}
             </Facts>
+            <FromInventory
+                subject={{ type: 'prop', id: prop.id, name: prop.name }}
+                pieces={prop.inventory}
+                canEdit={prop.can_edit}
+            />
         </>
     );
 }

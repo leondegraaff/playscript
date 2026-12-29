@@ -1,3 +1,4 @@
+import type { InventoryPiece } from './inventory';
 import type { Department, SceneRef } from './production';
 
 export type WorkKind = 'prop' | 'element' | 'item' | 'cue' | 'task';
@@ -96,6 +97,7 @@ export type HelperOption = WorkOwner & {
 
 export type Prop = Work & {
     name: string;
+    inventory: InventoryPiece[];
     location: string | null;
     acquire: Acquire | null;
     photo: string | null;
@@ -132,6 +134,7 @@ export type CheckRound = 'preset' | 'during' | 'strike';
 
 export type SetElement = Work & {
     name: string;
+    inventory: InventoryPiece[];
     acquire: Acquire | null;
     photo: string | null;
     scenes: SceneRef[];
@@ -201,7 +204,11 @@ export type Cue = Work &
         can_remove: boolean;
     };
 
-export type LookItem = Work & { name: string; acquire: Acquire | null };
+export type LookItem = Work & {
+    name: string;
+    inventory: InventoryPiece[];
+    acquire: Acquire | null;
+};
 
 /** How one player looks in one role. */
 export type Look = {

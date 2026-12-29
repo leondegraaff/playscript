@@ -12,6 +12,7 @@ use App\Models\Annotation;
 use App\Models\Application;
 use App\Models\Block;
 use App\Models\Comment;
+use App\Models\Inventory;
 use App\Models\Production;
 use App\Models\ProductionMember;
 use App\Models\Revision;
@@ -19,6 +20,7 @@ use App\Models\Scene;
 use App\Support\ActorScript;
 use App\Support\CleanupList;
 use App\Support\DepartmentOverview;
+use App\Support\InventoryTransport;
 use App\Support\LineCast;
 use App\Support\Roles;
 use App\Support\RunningOrder;
@@ -46,12 +48,16 @@ class ProductionController extends Controller
                 ->orderBy('id')
                 ->get()
                 ->map(fn (Application $application) => ['id' => $application->id, ...$application->production->only('name', 'title')]),
+            // A manager may have no production at the moment.
+            'inventories' => Inventory::for($request->user())->filter(fn (Inventory $inventory) => $inventory->isManagedBy($request->user()))->values()->map->only('id', 'name'),
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
-        return Inertia::render('productions/create');
+        return Inertia::render('productions/create', [
+            'inventories' => Inventory::for($request->user())->map->only('id', 'name'),
+        ]);
     }
 
     /**
@@ -60,7 +66,8 @@ class ProductionController extends Controller
     public function store(StoreProductionRequest $request): RedirectResponse
     {
         $production = DB::transaction(function () use ($request): Production {
-            $production = Production::create($request->validated());
+            $production = new Production($request->safe()->except('inventory_id'));
+            $production->forceFill(['inventory_id' => $request->inventoryId()])->save();
 
             $member = new ProductionMember(['display_name' => $request->user()->name]);
             $member->user()->associate($request->user());
@@ -76,6 +83,7 @@ class ProductionController extends Controller
     public function show(Production $production): Response
     {
         $canManageMembers = request()->user()->can('manageMembers', $production);
+        $canClose = request()->user()->can('close', $production);
         $scenes = Scene::inOrder($production)->keyBy('id');
         $place = fn (int $sceneId) => $scenes[$sceneId]->only('id', 'number', 'title');
 
@@ -108,6 +116,7 @@ class ProductionController extends Controller
                 ->map(fn (Comment $comment) => ['text' => $comment->body, 'department' => $comment->department?->value, 'scene' => $place($comment->scene_id)]),
             'revision' => $revision?->only('number', 'summary'),
             'changed' => $this->changedLines($production, $revision),
+            'inventoryOut' => $canClose ? InventoryTransport::outstanding($production) : 0,
             'departments' => fn () => $this->departments($production),
             'members' => $canManageMembers ? [
                 'total' => $production->members()->count(),

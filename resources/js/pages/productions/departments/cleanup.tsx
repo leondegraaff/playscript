@@ -532,6 +532,9 @@ function JobFields({
     job?: CleanupJob;
     errors: Record<string, string>;
 }) {
+    /** Where the inventory is kept. */
+    const { places } = usePage<{ places: string[] }>().props;
+
     return (
         <>
             <Field name="title" label={t('cleanup.what')} error={errors.title}>
@@ -551,9 +554,15 @@ function JobFields({
                 <Input
                     id="destination"
                     name="destination"
+                    list="places"
                     maxLength={100}
                     defaultValue={job?.destination ?? ''}
                 />
+                <datalist id="places">
+                    {places.map((place) => (
+                        <option key={place} value={place} />
+                    ))}
+                </datalist>
             </Field>
             <Field name="extra" label={t('cleanup.extra')} error={errors.extra}>
                 <Textarea

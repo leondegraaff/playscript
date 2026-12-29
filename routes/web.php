@@ -22,6 +22,10 @@ use App\Http\Controllers\IdeaReplyController;
 use App\Http\Controllers\IdeaStackController;
 use App\Http\Controllers\IdeaUseController;
 use App\Http\Controllers\ImportController;
+use App\Http\Controllers\InventoryAdoptionController;
+use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\InventoryItemController;
+use App\Http\Controllers\InventoryUseController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\JoinController;
 use App\Http\Controllers\JoinLinkController;
@@ -46,6 +50,7 @@ use App\Http\Controllers\PremiereController;
 use App\Http\Controllers\PrintController;
 use App\Http\Controllers\ProductionClosureController;
 use App\Http\Controllers\ProductionController;
+use App\Http\Controllers\ProductionInventoryController;
 use App\Http\Controllers\ProductionMemberController;
 use App\Http\Controllers\PropCheckController;
 use App\Http\Controllers\PropController;
@@ -59,6 +64,7 @@ use App\Http\Controllers\SceneTextController;
 use App\Http\Controllers\SetController;
 use App\Http\Controllers\SharedCleanupController;
 use App\Http\Controllers\SpeakerController;
+use App\Http\Controllers\StoragePlaceController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskLayoutController;
 use App\Http\Controllers\TaskPasteController;
@@ -110,6 +116,42 @@ Route::middleware('auth')->group(function () {
         Route::get('productions/create', [ProductionController::class, 'create'])->name('productions.create');
         Route::post('productions', [ProductionController::class, 'store'])->name('productions.store');
     });
+
+    // Above the productions. The one that is open comes from the session.
+    Route::prefix('inventories/{inventory}')
+        ->name('inventories.')
+        ->middleware('can:view,inventory')
+        ->scopeBindings()
+        ->group(function () {
+            Route::get('/', [InventoryController::class, 'show'])->name('show');
+            Route::get('spots/{spot}', [InventoryController::class, 'spot'])->name('spots.show');
+            Route::put('items/place', [InventoryController::class, 'move'])->name('items.move');
+            Route::get('items/create', [InventoryItemController::class, 'create'])->name('items.create');
+            Route::post('items', [InventoryItemController::class, 'store'])->name('items.store');
+            Route::get('items/{item}/edit', [InventoryItemController::class, 'edit'])->name('items.edit');
+            Route::patch('items/{item}', [InventoryItemController::class, 'update'])->name('items.update');
+            Route::post('items/{item}/photos', [InventoryItemController::class, 'storePhoto'])->name('photos.store');
+            Route::get('photos/{photo}', [InventoryItemController::class, 'photo'])->name('photos.show');
+            Route::get('photos/{photo}/small', [InventoryItemController::class, 'smallPhoto'])->name('photos.small');
+            Route::put('photos/{photo}/first', [InventoryItemController::class, 'firstPhoto'])->name('photos.first');
+            Route::delete('photos/{photo}', [InventoryItemController::class, 'destroyPhoto'])->name('photos.destroy');
+            Route::get('places', [StoragePlaceController::class, 'index'])->name('places.index');
+            Route::get('places/{place}/stickers', [StoragePlaceController::class, 'stickers'])->name('stickers');
+            Route::get('places/{place}/stickers/pdf', [StoragePlaceController::class, 'stickers'])->name('stickers.pdf');
+
+            Route::middleware('can:manage,inventory')->group(function () {
+                Route::get('edit', [InventoryController::class, 'edit'])->name('edit');
+                Route::patch('/', [InventoryController::class, 'update'])->name('update');
+                Route::post('managers', [InventoryController::class, 'addManager'])->name('managers.store');
+                Route::delete('managers/{user}', [InventoryController::class, 'removeManager'])->whereNumber('user')->name('managers.destroy');
+                Route::put('items/{item}/removed', [InventoryItemController::class, 'remove'])->name('items.remove');
+                Route::delete('items/{item}', [InventoryItemController::class, 'destroy'])->name('items.destroy');
+                Route::post('places', [StoragePlaceController::class, 'store'])->name('places.store');
+                Route::patch('places/{place}', [StoragePlaceController::class, 'update'])->name('places.update');
+                Route::delete('places/{place}', [StoragePlaceController::class, 'destroy'])->name('places.destroy');
+                Route::put('uses/{use}/returned', [InventoryUseController::class, 'returnedTo'])->name('uses.returned');
+            });
+        });
 
     Route::prefix('productions/{production}')
         ->name('productions.')
@@ -210,6 +252,27 @@ Route::middleware('auth')->group(function () {
                 Route::put('scenes/{scene}/set-state', [SetController::class, 'updateState'])->name('set.state');
                 Route::post('scenes/{scene}/set-photo', [SetController::class, 'storePhoto'])->name('set.photo.store');
                 Route::delete('scenes/{scene}/set-photo', [SetController::class, 'destroyPhoto'])->name('set.photo.destroy');
+            });
+
+            Route::middleware('can:plan,production')->group(function () {
+                Route::get('inventory', [ProductionInventoryController::class, 'show'])->name('inventory.show');
+                Route::middleware('can:arrangeWork,production')->group(function () {
+                    Route::post('inventory', [ProductionInventoryController::class, 'store'])->name('inventory.store');
+                    Route::put('inventory', [ProductionInventoryController::class, 'update'])->name('inventory.update');
+                });
+                Route::delete('inventory', [ProductionInventoryController::class, 'destroy'])->name('inventory.destroy');
+            });
+            Route::get('inventory/uses/{inventoryUse}/photo', [InventoryUseController::class, 'photo'])->name('inventory.photo');
+            Route::middleware('can:useInventory,production')->group(function () {
+                Route::get('inventory/search', [InventoryUseController::class, 'search'])->name('inventory.search');
+                Route::get('inventory/subjects', [InventoryUseController::class, 'subjects'])->name('inventory.subjects');
+                Route::get('inventory/transport', [InventoryUseController::class, 'transport'])->name('inventory.transport');
+                Route::get('inventory/adopt', [InventoryAdoptionController::class, 'create'])->name('inventory.adopt');
+                Route::post('inventory/adopt', [InventoryAdoptionController::class, 'store'])->name('inventory.adopt.store');
+                Route::post('inventory/uses', [InventoryUseController::class, 'store'])->name('inventory.uses.store');
+                Route::delete('inventory/uses/{inventoryUse}', [InventoryUseController::class, 'destroy'])->name('inventory.uses.destroy');
+                Route::put('inventory/uses/{inventoryUse}/collected', [InventoryUseController::class, 'collected'])->name('inventory.uses.collected');
+                Route::put('inventory/uses/{inventoryUse}/returned', [InventoryUseController::class, 'returned'])->name('inventory.uses.returned');
             });
 
             Route::get('looks', [LookController::class, 'mine'])->name('looks.mine');

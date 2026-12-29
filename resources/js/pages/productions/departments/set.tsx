@@ -4,6 +4,7 @@ import { useState } from 'react';
 import DepartmentsPage from '@/components/departments-page';
 import Field from '@/components/field';
 import FormDialog from '@/components/form-dialog';
+import FromInventory, { BorrowedPhoto } from '@/components/from-inventory';
 import Photo from '@/components/photo';
 import Pill from '@/components/pill';
 import SetScenePanel, { knownStates } from '@/components/set-scene';
@@ -245,6 +246,9 @@ export default function SetPage({
                     removeWarning={t('set.remove_warning')}
                     onClose={close}
                 >
+                    {!opened.photo && (
+                        <BorrowedPhoto pieces={opened.inventory} />
+                    )}
                     {(opened.photo || opened.can_edit) && (
                         <Photo
                             name={opened.name}
@@ -269,6 +273,15 @@ export default function SetPage({
                                 .join(', ') || '-'}
                         </Fact>
                     </Facts>
+                    <FromInventory
+                        subject={{
+                            type: 'set_element',
+                            id: opened.id,
+                            name: opened.name,
+                        }}
+                        pieces={opened.inventory}
+                        canEdit={opened.can_edit}
+                    />
                     {opened.can_edit && elements.length > 1 && (
                         <div className="flex gap-1">
                             <Button

@@ -111,6 +111,15 @@ class ProductionPolicy
         return $production->memberFor($user)?->canPlan() ? Response::allow() : Response::denyAsNotFound();
     }
 
+    /**
+     * Choosing, collecting and bringing back. The others are not told that
+     * there is an inventory.
+     */
+    public function useInventory(User $user, Production $production): Response
+    {
+        return $production->memberFor($user)?->canUseInventory($production) ? Response::allow() : Response::denyAsNotFound();
+    }
+
     public function overseePlanning(User $user, Production $production): Response
     {
         return $this->check($user, $production, fn (ProductionMember $member) => $member->canOverseePlanning());

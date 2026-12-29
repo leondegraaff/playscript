@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schets: plekken</title>
+<link rel="stylesheet" href="../fase-5/schets.css"><link rel="stylesheet" href="../aanmelden-rolverdeling/mensen.css"><link rel="stylesheet" href="inventaris.css"><script src="../fase-5/schets.js"></script><script src="../aanmelden-rolverdeling/mensen.js"></script><script src="spullen.js"></script></head><body>
+<main>
+<header><div><h1>Inventaris</h1><p class="sub">3 plekken</p></div><button class="btn main">Plek toevoegen</button></header>
+<nav class="tabs" aria-label="Inventaris"></nav>
+<div class="with"><ul class="rows"></ul><section class="card detail" aria-label="Gekozen plek"></section></div>
+</main>
+<script>
+inventoryPage('Plekken');
+let on = 'schuur';
+function draw() {
+  $('.rows').innerHTML = places.map((p) => `<li><button class="spot" data-place="${p.id}" aria-pressed="${p.id === on}"><span><b>${p.name}</b><br><span class="muted">${p.address}</span></span><span>${p.contact ? `Bel ${p.contact.name}` : '<span class="muted">Geen contact nodig</span>'}</span><span class="muted">${((n) => `${n} ${n === 1 ? "item" : "items"}`)(items.filter((i) => i.place === p.id).length)}</span></button></li>`).join('');
+  const p = place(on), here = items.filter((i) => i.place === on), need = here.filter((i) => i.used?.[0] === NOW);
+  $('.detail').innerHTML = `<div class="ctop"><h2>${p.name}</h2><button class="btn">Bewerken</button></div><p>${p.address}${p.note ? `<br><span class="muted">${p.note}</span>` : ''}</p>${contactCard(p)}
+  <div><div class="ctop"><h3>Ophalen voor ${NOW}</h3><button class="btn">Afdrukken</button></div><ul class="rows" style="margin-top:8px">${need.map((i) => `<li><label class="line tick"><input type="checkbox">${photo(i.id)}<span><b>${i.name}</b><br><span class="muted">${i.shelf} · ${i.size}${i.carry ? `<br>${i.carry}` : ''}</span></span><span>${i.used[1]}×</span></label></li>`).join('') || '<li class="line">Niets</li>'}</ul></div>
+  <div><h3>Alles op deze plek</h3><ul class="rows">${p.shelves.map((s) => { const on = here.filter((i) => i.shelf === s); return `<li class="shelf">${s}</li>${on.map((i) => `<li class="line">${photo(i.id)}<span><b>${i.name}</b><br><span class="muted">${amount(i)}</span></span>${usePill(i)}</li>`).join('') || '<li class="line"><span></span><span class="muted">Leeg</span></li>'}`; }).join('')}</ul></div>`;
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-place]'); if (b) { on = b.dataset.place; draw(); $(`[data-place=${on}]`).focus({ preventScroll: true }); } });
+draw();
+</script></body></html>

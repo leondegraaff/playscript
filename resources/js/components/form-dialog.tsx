@@ -19,6 +19,7 @@ export default function FormDialog({
     trigger,
     open,
     onOpenChange,
+    onSaved,
 }: {
     title: string;
     submitLabel?: string;
@@ -27,6 +28,7 @@ export default function FormDialog({
     trigger?: ReactNode;
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
+    onSaved?: () => void;
 }) {
     const [isOpen, setIsOpen] = useState(false);
     const change = onOpenChange ?? setIsOpen;
@@ -39,7 +41,10 @@ export default function FormDialog({
                 <Form
                     {...form}
                     options={{ preserveScroll: true, preserveState: true }}
-                    onSuccess={() => change(false)}
+                    onSuccess={() => {
+                        change(false);
+                        onSaved?.();
+                    }}
                     className="grid gap-5"
                 >
                     {({ errors, processing }) => (

@@ -131,6 +131,12 @@ return [
         'reason' => [
             'required_if' => 'Geef een reden.',
         ],
+        'lender_name' => [
+            'required_with' => 'Vul in van wie het is geleend.',
+        ],
+        'contact_name' => [
+            'required' => 'Vul in wie je moet bellen.',
+        ],
         'roles' => [
             'required_without_all' => 'Kies minstens één functie.',
         ],
@@ -152,6 +158,19 @@ return [
         'groups.*.call_time' => 'aanwezig vanaf',
         'moments.*.time' => 'tijd',
         'moments.*.title' => 'wat',
+        'quantity' => 'aantal',
+        'width' => 'breed',
+        'height' => 'hoog',
+        'depth' => 'diep',
+        'size' => 'maat',
+        'lender_name' => 'geleend van',
+        'lender_phone' => 'telefoonnummer',
+        'return_by' => 'terug voor',
+        'contact_name' => 'contactpersoon',
+        'contact_phone' => 'telefoonnummer',
+        'contact_note' => 'wanneer bellen',
+        'spots.*.name' => 'vak',
+        'inventory_id' => 'inventaris',
         'aliases' => 'roepnamen',
         'date' => 'datum',
         'dates.*.date' => 'datum',

@@ -3,13 +3,17 @@ import PageHeader from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { t } from '@/lib/i18n';
 import { show as application } from '@/routes/applications';
+import { show as showInventory } from '@/routes/inventories';
 import { create, show } from '@/routes/productions';
 
 export default function Productions({
     applications,
+    inventories,
 }: {
     /** Asked for, and not in yet. */
     applications: { id: number; name: string; title: string | null }[];
+    /** That this user manages. */
+    inventories: { id: number; name: string }[];
 }) {
     const { auth, productions } = usePage().props;
 
@@ -24,7 +28,8 @@ export default function Productions({
                 )}
             </PageHeader>
 
-            {productions.length + applications.length === 0 ? (
+            {productions.length + applications.length + inventories.length ===
+            0 ? (
                 <p className="text-muted">{t('productions.empty')}</p>
             ) : (
                 <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -57,6 +62,21 @@ export default function Productions({
                                 )}
                                 <span className="text-small text-muted">
                                     {t('join.waiting')}
+                                </span>
+                            </Link>
+                        </li>
+                    ))}
+                    {inventories.map(({ id, name }) => (
+                        <li key={id}>
+                            <Link
+                                href={showInventory(id)}
+                                className="flex h-full min-h-20 flex-col justify-center rounded-lg border bg-surface p-5 hover:bg-ground"
+                            >
+                                <span className="text-lg font-bold">
+                                    {name}
+                                </span>
+                                <span className="text-muted">
+                                    {t('inventory.title')}
                                 </span>
                             </Link>
                         </li>

@@ -72,6 +72,7 @@ function addressesOf(RouteDefinition $route, Production $production, Scene $scen
         'document' => array_column(PrintDocument::cases(), 'value'),
         'event' => $production->events()->pluck('id')->all(),
         'look' => $production->looks()->pluck('id')->all(),
+        'inventoryUse' => $production->inventoryUses()->pluck('id')->all(),
     ];
     $names = array_values(array_diff($route->parameterNames(), ['production']));
 

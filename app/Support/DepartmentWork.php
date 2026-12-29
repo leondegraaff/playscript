@@ -59,6 +59,8 @@ class DepartmentWork
 
     /**
      * One of them, by its name in the morph map.
+     *
+     * @return (Workable&Model)|null
      */
     public static function find(Production $production, string $type, int $id): ?Workable
     {

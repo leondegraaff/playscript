@@ -1,6 +1,6 @@
 import type { InertiaLinkProps } from '@inertiajs/react';
 import { Link, usePage } from '@inertiajs/react';
-import { Heart, Share2 } from 'lucide-react';
+import { BookOpen, Heart, Share2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import Brand from '@/components/brand';
 import {
@@ -27,6 +27,8 @@ import { index as characters } from '@/routes/productions/characters';
 import { index as departments } from '@/routes/productions/departments';
 import { mine as myLooks } from '@/routes/productions/looks';
 import { mine as myTasks } from '@/routes/productions/tasks';
+import { show as showInventory } from '@/routes/inventories';
+import { show as startInventory } from '@/routes/productions/inventory';
 import { index as members } from '@/routes/productions/members';
 import { schedule } from '@/routes/productions/planning';
 import { index as practice } from '@/routes/productions/practice';
@@ -42,6 +44,8 @@ type Item = {
     isExtra?: boolean;
     /** Stays marked on the tabs under this page. */
     hasPagesBelow?: boolean;
+    /** Another page of the same part of the tool. */
+    also?: Item['href'];
     /** The page they are under, when the link leads to one of them. */
     top?: Item['href'];
     href: NonNullable<InertiaLinkProps['href']>;
@@ -51,18 +55,21 @@ const tabClass =
     'flex min-h-15 flex-1 items-center justify-center border-t-3 border-transparent text-caption -outline-offset-2';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
-    const { auth, currentProduction, donationUrl, name, website } =
+    const { auth, currentProduction, donationUrl, manualUrl, name, website } =
         usePage().props;
     const share = useShare();
     const shareTool = () => void share({ title: name, url: website });
-    const isCurrent = useIsCurrentUrl();
+    const isCurrentUrl = useIsCurrentUrl();
+    const isCurrent = ({ href, top, also, hasPagesBelow }: Item) =>
+        isCurrentUrl(top ?? href, hasPagesBelow) ||
+        (also !== undefined && isCurrentUrl(also, true));
     useAccountAppearance();
     useOffline();
 
     const items: Item[] = [];
 
     if (currentProduction) {
-        const { slug, can } = currentProduction;
+        const { slug, can, inventory_id: inventory } = currentProduction;
 
         items.push(
             {
@@ -105,6 +112,19 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             isExtra: true,
             hasPagesBelow: true,
         });
+
+        if (inventory !== null || can.arrange_work) {
+            items.push({
+                label: t('inventory.title'),
+                href:
+                    inventory === null
+                        ? startInventory(slug)
+                        : showInventory(inventory),
+                also: startInventory(slug),
+                isExtra: true,
+                hasPagesBelow: true,
+            });
+        }
 
         items.push({
             label: t('tasks.mine'),
@@ -188,28 +208,34 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 </div>
 
                 <nav aria-label={t('nav.main')} className="flex flex-col gap-1">
-                    {items.map(({ label, href, top, hasPagesBelow }) => (
+                    {items.map((item) => (
                         <Link
-                            key={label}
-                            href={href}
-                            aria-current={
-                                isCurrent(top ?? href, hasPagesBelow)
-                                    ? 'page'
-                                    : undefined
-                            }
+                            key={item.label}
+                            href={item.href}
+                            aria-current={isCurrent(item) ? 'page' : undefined}
                             className={cn(
                                 'flex min-h-11 items-center rounded-md px-3 text-[15px]',
-                                isCurrent(top ?? href, hasPagesBelow)
+                                isCurrent(item)
                                     ? 'bg-slate font-semibold text-on-slate'
                                     : 'hover:bg-soft',
                             )}
                         >
-                            {label}
+                            {item.label}
                         </Link>
                     ))}
                 </nav>
 
                 <div className="mt-auto flex flex-col gap-2">
+                    <Button variant="outline" asChild>
+                        <a
+                            href={manualUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <BookOpen aria-hidden="true" />
+                            {t('nav.manual')}
+                        </a>
+                    </Button>
                     <Button variant="outline" onClick={shareTool}>
                         <Share2 aria-hidden="true" />
                         {t('nav.share', { name })}
@@ -249,22 +275,17 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             >
                 {items
                     .filter(({ isExtra }) => !isExtra)
-                    .map(({ label, mobileLabel, href, top, hasPagesBelow }) => (
+                    .map((item) => (
                         <Link
-                            key={label}
-                            href={href}
-                            aria-current={
-                                isCurrent(top ?? href, hasPagesBelow)
-                                    ? 'page'
-                                    : undefined
-                            }
+                            key={item.label}
+                            href={item.href}
+                            aria-current={isCurrent(item) ? 'page' : undefined}
                             className={cn(
                                 tabClass,
-                                isCurrent(top ?? href, hasPagesBelow) &&
-                                    'border-slate font-bold',
+                                isCurrent(item) && 'border-slate font-bold',
                             )}
                         >
-                            {mobileLabel ?? label}
+                            {item.mobileLabel ?? item.label}
                         </Link>
                     ))}
                 <DropdownMenu>
@@ -282,6 +303,15 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         {currentProduction && <DropdownMenuSeparator />}
                         <ProductionMenuItems />
                         <DropdownMenuSeparator />
+                        <DropdownMenuItem asChild>
+                            <a
+                                href={manualUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                {t('nav.manual')}
+                            </a>
+                        </DropdownMenuItem>
                         <DropdownMenuItem onSelect={shareTool}>
                             {t('nav.share', { name })}
                         </DropdownMenuItem>

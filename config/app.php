@@ -28,6 +28,12 @@ return [
     'donation_url' => 'https://playscript.nl/doneren/',
 
     /*
+    | The manuals, which the menu opens in a new tab. Nothing is loaded from there.
+    */
+
+    'manual_url' => 'https://github.com/leondegraaff/playscript/wiki',
+
+    /*
     | The site about the tool, which the share button in the menu passes on.
     */
 

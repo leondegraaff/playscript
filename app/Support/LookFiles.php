@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\InventoryUse;
+use App\Models\LookItem;
 use App\Models\LookPhoto;
 use App\Models\Production;
 use Closure;
@@ -23,6 +25,7 @@ class LookFiles
     {
         $paths = LookPhoto::query()->whereRelation('look', 'production_id', $production->id)->pluck('path');
         $result = $remove();
+        self::releaseItems($production);
 
         if ($paths->isNotEmpty()) {
             $left = LookPhoto::query()->whereRelation('look', 'production_id', $production->id)->pluck('path');
@@ -30,5 +33,15 @@ class LookFiles
         }
 
         return $result;
+    }
+
+    /** What came from the inventory for something that is gone. */
+    private static function releaseItems(Production $production): void
+    {
+        $production->inventoryUses()
+            ->where('subject_type', (new LookItem)->getMorphClass())
+            ->whereNotIn('subject_id', LookItem::query()->select('id'))
+            ->get()
+            ->each(fn (InventoryUse $use) => $use->release());
     }
 }

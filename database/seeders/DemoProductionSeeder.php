@@ -5,11 +5,13 @@ namespace Database\Seeders;
 use App\Actions\AddTasks;
 use App\Actions\SaveCharacter;
 use App\Actions\SaveEvent;
+use App\Actions\TakeFromInventory;
 use App\Enums\AnnotationType;
 use App\Enums\CharacterKind;
 use App\Enums\CleanupAudience;
 use App\Enums\EventKind;
 use App\Enums\GroupType;
+use App\Enums\ItemKind;
 use App\Enums\MemberRole;
 use App\Enums\PropStatus;
 use App\Enums\SceneStatus;
@@ -17,6 +19,7 @@ use App\Models\Application;
 use App\Models\Casting;
 use App\Models\Character;
 use App\Models\Event;
+use App\Models\Inventory;
 use App\Models\Production;
 use App\Models\ProductionMember;
 use App\Models\Scene;
@@ -26,6 +29,7 @@ use App\Support\BlockContent;
 use App\Support\CleanupList;
 use App\Support\Group;
 use App\Support\IdeaBoard;
+use App\Support\InventoryTransport;
 use App\Support\Job;
 use App\Support\LocalClock;
 use App\Support\RunningOrder;
@@ -43,6 +47,25 @@ class DemoProductionSeeder extends Seeder
         'Anouk' => 'Bakker', 'Bas' => 'Visser', 'Cato' => 'Vissersvrouw', 'Dirk' => 'Kapitein', 'Eva' => 'Lerares', 'Floor' => 'Naaister',
         'Guus' => 'Smid', 'Hanna' => 'Dokter', 'Ivo' => 'Dominee', 'Jip' => 'Krantenjongen', 'Karlijn' => 'Verpleegster', 'Lars' => 'Matroos',
         'Merel' => 'Zangeres', 'Niels' => 'Koster', 'Olga' => 'Herbergier', 'Pim' => 'Loods', 'Roos' => 'Bloemenvrouw', 'Sem' => 'Schippersknecht',
+    ];
+
+    /** Where the inventory is kept, with the spots there. */
+    private const PLACES = [
+        [['name' => 'Schuur bij de molen', 'address' => 'Molenpad 3', 'note' => 'Een aanhanger kan tot aan de deur.', 'contact_name' => 'Wietske', 'contact_phone' => '06 00 00 00 01', 'contact_note' => 'na 18.00 uur'], ['Links achterin', 'Stelling 1', 'Stelling 2']],
+        [['name' => 'Zolder buurthuis'], ['Rek kleding', 'Kist 1', 'Kist 2']],
+    ];
+
+    /** Name, kind, spot and the rest. */
+    private const ITEMS = [
+        ['Houten stoel', ItemKind::Set, 'Links achterin', ['quantity' => 12, 'width_mm' => 420, 'height_mm' => 880, 'depth_mm' => 450, 'keywords' => 'keuken, bruin']],
+        ['Deur met kozijn', ItemKind::Set, 'Links achterin', ['width_mm' => 950, 'height_mm' => 2100, 'depth_mm' => 300, 'transport' => 'Met twee mensen tillen', 'keywords' => 'wand, groen']],
+        ['Olielamp, koper', ItemKind::Prop, 'Stelling 1', ['width_mm' => 140, 'height_mm' => 320, 'depth_mm' => 140, 'keywords' => 'licht, oud']],
+        ['Leren koffer', ItemKind::Prop, 'Stelling 1', ['width_mm' => 620, 'height_mm' => 425, 'depth_mm' => 200, 'keywords' => 'reis, bruin', 'needs_repair' => true, 'state_note' => 'Slot klemt']],
+        ['Draaischijftelefoon', ItemKind::Prop, 'Stelling 2', ['quantity' => 2, 'keywords' => 'zwart, jaren 50']],
+        ['Schijnwerper', ItemKind::Equipment, 'Stelling 2', ['quantity' => 4, 'keywords' => 'lamp']],
+        ['Zeemansjas', ItemKind::Clothing, 'Rek kleding', ['size' => '52', 'keywords' => 'blauw, wol']],
+        ['Avondjurk', ItemKind::Clothing, 'Rek kleding', ['size' => '40', 'keywords' => 'rood, lang', 'lender_name' => 'Toneelgroep De Brug', 'lender_phone' => '06 00 00 00 02', 'return_by' => '2026-12-01']],
+        ['Servies', ItemKind::Prop, 'Kist 1', ['quantity' => 24, 'keywords' => 'borden, kopjes, keuken']],
     ];
 
     /** Kind, text and speaker per scene. The harbour master is still unknown. */
@@ -236,6 +259,7 @@ class DemoProductionSeeder extends Seeder
         $this->ideas($production);
         $this->people($production);
         $this->work($production);
+        $this->inventory($production);
     }
 
     /**
@@ -355,6 +379,37 @@ class DemoProductionSeeder extends Seeder
 
         // Without a message: these people do not exist.
         $last->forceFill(['cleanup_shared_at' => now()])->save();
+    }
+
+    /**
+     * What the group kept from earlier plays, and what this one takes from it.
+     */
+    private function inventory(Production $production): void
+    {
+        $director = $production->members()->orderBy('id')->firstOrFail();
+        $inventory = Inventory::query()->create(['name' => 'Zolder en schuur']);
+        $inventory->managers()->attach($director->user_id);
+        $production->forceFill(['inventory_id' => $inventory->id])->save();
+
+        foreach (self::PLACES as $position => [$place, $names]) {
+            $model = $inventory->places()->create([...$place, 'position' => $position]);
+
+            foreach ($names as $index => $name) {
+                $model->spots()->create(['name' => $name, 'position' => $index]);
+            }
+        }
+
+        $spots = $inventory->spots()->pluck('storage_spots.id', 'storage_spots.name');
+
+        foreach (self::ITEMS as [$name, $kind, $spot, $data]) {
+            $inventory->items()->create([...$data, 'name' => $name, 'kind' => $kind, 'storage_spot_id' => $spots[$spot]]);
+        }
+
+        $item = fn (string $name) => $inventory->items()->where('name', $name)->sole();
+        $take = app(TakeFromInventory::class);
+        $take->handle($production, $item('Olielamp, koper'), 1, $production->props()->where('name', 'Olielamp')->sole());
+        $take->handle($production, $item('Houten stoel'), 8);
+        InventoryTransport::tickCollected($take->handle($production, $item('Schijnwerper'), 2), $director->user()->firstOrFail(), true);
     }
 
     /**

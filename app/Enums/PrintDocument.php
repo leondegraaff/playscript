@@ -20,6 +20,9 @@ enum PrintDocument: string
     case Makeup = 'makeup';
     /** Only for the director until it is shared. */
     case Cleanup = 'cleanup';
+    /** Only for whoever may collect something. */
+    case InventoryCollect = 'inventory-collect';
+    case InventoryReturn = 'inventory-return';
     /** Only for whoever writes. */
     case ScenePlan = 'scene-plan';
 }

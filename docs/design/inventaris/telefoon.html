@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schets: inventaris op de telefoon</title>
+<link rel="stylesheet" href="../fase-5/schets.css"><link rel="stylesheet" href="../aanmelden-rolverdeling/mensen.css"><link rel="stylesheet" href="inventaris.css"><script src="../fase-5/schets.js"></script><script src="../aanmelden-rolverdeling/mensen.js"></script><script src="spullen.js"></script></head><body>
+<main>
+<header><div><h1>Inventaris op de telefoon</h1></div></header>
+<nav class="tabs" aria-label="Inventaris"></nav>
+<div class="phones"></div>
+</main>
+<script>
+inventoryPage('');
+const d = byId('deur'), s = place('schuur');
+const screens = [
+  ['Zoeken', `<h1>Inventaris</h1><input class="in" type="search" placeholder="Zoek op naam of woord" aria-label="Zoeken"><div class="plist">${['koffer', 'stoel', 'lantaarn', 'telefoon', 'jas', 'deur'].map(byId).map((i) => `<div class="card">${photo(i.id)}<span><b>${i.name}</b><br><span class="muted small">${place(i.place).name}, ${shelf(i)}</span><br>${usePill(i)}</span></div>`).join('')}</div>`],
+  ['Eén item', `${photo('deur', d.name)}<h2>${d.name}</h2><dl class="facts"><div class="wide"><dt>Breed × hoog × diep</dt><dd>${d.size}</dd></div><div><dt>Plek</dt><dd>${s.name}, rechts</dd></div><div><dt>Vervoer</dt><dd>${d.carry}</dd></div></dl>${contactCard(s)}<button class="btn main">Gebruik in ${NOW}</button><button class="btn">Bewerken</button>`],
+  ['Item toevoegen', `<h1>Nieuw item</h1><div class="shoot">${photo('theepot', 'het nieuwe item')}<button class="btn">${icon('camera')}Nog een foto</button></div><label class="f">Naam<input class="in" value="Theepot"></label><label class="f">Soort<select class="in"><option>Rekwisieten</option></select></label><fieldset><legend>Afmetingen in cm</legend><div class="sizes"><label>Breed<input class="in" inputmode="numeric" value="26"></label><label>Hoog<input class="in" inputmode="numeric" value="18"></label><label>Diep<input class="in" inputmode="numeric" value="16"></label></div></fieldset><label class="f">Plek<select class="in"><option>Berging, stelling 2</option></select></label><button class="btn main">Opslaan</button>`],
+  ['Ophalen', `<h1>Ophalen</h1><p><b>${s.name}</b><br><span class="muted">${s.address}<br>${s.note}</span></p>${contactCard(s)}<ul class="rows">${['bank', 'spot'].map(byId).map((i, n) => `<li><label class="line tick"><input type="checkbox" ${n ? '' : 'checked'}>${photo(i.id)}<span><b>${i.name}</b><br><span class="muted small">${i.shelf} · ${i.size}</span></span><span>${i.used[1]}×</span></label></li>`).join('')}</ul>`],
+];
+$('.phones').innerHTML = screens.map(([t, html]) => `<figure><figcaption class="muted">${t}</figcaption><div class="phone"><div class="body">${html}</div></div></figure>`).join('');
+</script></body></html>

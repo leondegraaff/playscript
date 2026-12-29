@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -27,6 +28,8 @@ use Illuminate\Support\Str;
  * @property int $tight_change_seconds a change of costume in less time is too tight
  * @property int $reading_wpm
  * @property int $direction_seconds
+ * @property int|null $inventory_id
+ * @property-read Inventory|null $inventory
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -67,6 +70,22 @@ class Production extends Model
     public function looks(): HasMany
     {
         return $this->hasMany(Look::class);
+    }
+
+    /**
+     * @return BelongsTo<Inventory, $this>
+     */
+    public function inventory(): BelongsTo
+    {
+        return $this->belongsTo(Inventory::class);
+    }
+
+    /**
+     * @return HasMany<InventoryUse, $this>
+     */
+    public function inventoryUses(): HasMany
+    {
+        return $this->hasMany(InventoryUse::class)->orderBy('id');
     }
 
     /**

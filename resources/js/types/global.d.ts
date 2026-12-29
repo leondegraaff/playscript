@@ -11,6 +11,7 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             donationUrl: string;
+            manualUrl: string;
             /** What the tool itself is, for whoever it is shared with. */
             website: string;
             auth: { user: User | null };

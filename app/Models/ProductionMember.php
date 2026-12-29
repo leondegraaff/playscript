@@ -376,6 +376,12 @@ class ProductionMember extends Model
         return $this->canManageWork(Department::Wardrobe) || $photo->uploaded_by === $this->id;
     }
 
+    /** What the group has, for as long as the production runs. */
+    public function canUseInventory(Production $production): bool
+    {
+        return $production->inventory_id !== null && $production->closed_at === null && $this->canOverseePlanning();
+    }
+
     /**
      * Work without a department belongs to the whole production.
      */

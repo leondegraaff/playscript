@@ -147,6 +147,8 @@ export type CurrentProduction = ProductionSummary & {
     member: {
         display_name: string;
     } & Does;
+    /** The one it uses, for whoever may look around in it. */
+    inventory_id: number | null;
     /** The day the production was closed. */
     closed_on: string | null;
     /** Cancellations this member still has to handle. */
@@ -165,6 +167,8 @@ export type CurrentProduction = ProductionSummary & {
         own_looks: boolean;
         close: boolean;
         plan: boolean;
+        /** Choosing from the inventory, collecting and bringing back. */
+        use_inventory: boolean;
         arrange_work: boolean;
         oversee_planning: boolean;
         /** The kinds of marks this member may place. */

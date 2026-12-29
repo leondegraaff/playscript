@@ -5,6 +5,7 @@ import { useState } from 'react';
 import ConfirmDialog from '@/components/confirm-dialog';
 import Field from '@/components/field';
 import FormDialog from '@/components/form-dialog';
+import FromInventory from '@/components/from-inventory';
 import { PhotoButton } from '@/components/photo';
 import { Button } from '@/components/ui/button';
 import { Input, Textarea } from '@/components/ui/input';
@@ -154,7 +155,17 @@ export default function LookCard({
                         lookItem: opened.id,
                     })}
                     onClose={() => setItemId(null)}
-                />
+                >
+                    <FromInventory
+                        subject={{
+                            type: 'look_item',
+                            id: opened.id,
+                            name: opened.name,
+                        }}
+                        pieces={opened.inventory}
+                        canEdit={opened.can_edit}
+                    />
+                </WorkDetail>
             )}
         </section>
     );

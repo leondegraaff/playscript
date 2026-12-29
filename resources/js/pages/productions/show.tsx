@@ -142,6 +142,7 @@ export default function Dashboard({
     comments,
     departments,
     members,
+    inventoryOut,
 }: {
     /** The lists of today, with the own jobs that are still open. */
     cleanup: { id: number; start_time: string; jobs: string[] }[];
@@ -161,6 +162,8 @@ export default function Dashboard({
         attention: number;
     };
     members: { total: number; invited: number; applied: number } | null;
+    /** Collected from the inventory, and not back. */
+    inventoryOut: number;
 }) {
     const production = usePage().props.currentProduction;
 
@@ -336,7 +339,17 @@ export default function Dashboard({
                 ) : (
                     <ConfirmDialog
                         title={t('production.close')}
-                        description={t('production.close_confirm')}
+                        description={[
+                            inventoryOut > 0 &&
+                                (inventoryOut === 1
+                                    ? t('inventory.close_one')
+                                    : t('inventory.close_many', {
+                                          count: inventoryOut,
+                                      })),
+                            t('production.close_confirm'),
+                        ]
+                            .filter(Boolean)
+                            .join(' ')}
                         confirmLabel={t('production.close')}
                         confirmVariant="default"
                         onConfirm={() =>

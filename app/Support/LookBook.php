@@ -71,6 +71,8 @@ class LookBook
      */
     public function toArray(Look $look): array
     {
+        $inventory = InventoryView::forWork($this->production, $this->viewer, $look->items);
+
         return [
             ...$look->only('id', 'description', 'makeup_note', 'makeup_minutes'),
             'name' => $look->name(),
@@ -87,6 +89,7 @@ class LookBook
                 ...$item->toWork($this->viewer),
                 'name' => $item->name,
                 'acquire' => $item->acquire?->value,
+                'inventory' => $inventory[$item->id] ?? [],
             ]),
         ];
     }

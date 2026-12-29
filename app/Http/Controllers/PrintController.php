@@ -17,6 +17,8 @@ use App\Support\CostumeChangeCalculator;
 use App\Support\CuePlaces;
 use App\Support\CueSheet;
 use App\Support\FullScript;
+use App\Support\InventoryTransport;
+use App\Support\InventoryView;
 use App\Support\LookBook;
 use App\Support\MakeupPlanner;
 use App\Support\MakeupTimes;
@@ -95,6 +97,7 @@ class PrintController extends Controller
             PrintDocument::CostumeChanges => $this->costumeChanges($request, $production),
             PrintDocument::Makeup => $this->makeup($request, $production, isset($options['event']) ? (int) $options['event'] : null),
             PrintDocument::Cleanup => $this->cleanup($request, $production, isset($options['event']) ? (int) $options['event'] : null),
+            PrintDocument::InventoryCollect, PrintDocument::InventoryReturn => $this->transport($request, $production, $document === PrintDocument::InventoryReturn),
             PrintDocument::ScenePlan => $this->scenePlan($request, $production),
             PrintDocument::Lookbook, PrintDocument::Wardrobe => $this->looks($request, $production, isset($options['player']) ? (int) $options['player'] : null),
         };
@@ -122,6 +125,26 @@ class PrintController extends Controller
             'event' => $event,
             'jobs' => $event->cleanupJobs()->with('members')->get(),
             'backUrl' => $member->canPlan() ? route('productions.cleanup.index', [$production, 'event' => $event->id]) : route('productions.cleanup.show', [$production, $event]),
+        ];
+    }
+
+    /**
+     * What still has to be fetched or brought back, one place on a page.
+     *
+     * @return array<string, mixed>
+     */
+    private function transport(Request $request, Production $production, bool $isReturn): array
+    {
+        abort_unless($request->user()->can('useInventory', $production), 404);
+        $stops = $isReturn ? InventoryTransport::return($production) : InventoryTransport::collect($production);
+
+        return [
+            'stops' => array_values(array_filter(array_map(fn (array $stop) => [
+                ...$stop,
+                'lines' => array_values(array_filter($stop['lines'], fn (array $line) => ! $line['is_done'])),
+            ], $stops), fn (array $stop) => $stop['lines'] !== [])),
+            'photos' => InventoryTransport::photos($production),
+            'backUrl' => route('productions.inventory.transport', $production),
         ];
     }
 
@@ -223,6 +246,7 @@ class PrintController extends Controller
         return [
             'scenes' => array_values(array_filter($scenes, fn (array $row) => $sceneId === null || $row['scene']->id === $sceneId)),
             'total' => $models->count(),
+            'photos' => InventoryView::photoPaths($production, 'prop'),
         ];
     }
 
@@ -252,12 +276,13 @@ class PrintController extends Controller
     private function changeovers(Production $production, ?int $sceneId): array
     {
         $all = collect(ChangeoverCalculator::of($production)->changeovers());
+        $photos = InventoryView::photoPaths($production, 'set_element');
 
         return [
             'changeovers' => $all->filter(fn (array $changeover) => $sceneId === null || $changeover['from']->id === $sceneId),
             'total' => $all->count(),
             'start' => $this->start($production),
-            'photo' => fn (Scene|SetElement $of) => Photos::dataUri($of instanceof Scene ? $of->set_photo_path : $of->photo_path),
+            'photo' => fn (Scene|SetElement $of) => Photos::dataUri($of instanceof Scene ? $of->set_photo_path : $of->photo_path ?? $photos[$of->id] ?? null),
             'elements' => $production->setElements()->with('owner')->get()->keyBy('id'),
         ];
     }

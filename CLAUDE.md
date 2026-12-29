@@ -26,6 +26,7 @@ De naam staat op één plek (`config/app.php`, `APP_NAME`). Schrijf hem nergens 
 | `docs/groot-scherm-specificatie.md` | Uitbreiding op fase 5: ideeën en scèneplan op een groot scherm. Met datamodel en bouwstappen. |
 | `docs/aanmelden-en-rolverdeling-specificatie.md` | Aanmelden met een groepslink, meer functies per persoon en de rolverdeling. Met datamodel en zes bouwstappen. De handleiding staat in de wiki. |
 | `docs/vaste-taken-specificatie.md` | Groepen en periodes voor taken, taken overnemen of plakken, en de opruimlijst per avond. Met datamodel en zes bouwstappen. De handleiding staat in de wiki. |
+| `docs/inventaris-specificatie.md` | De inventaris: spullen, plekken met contactpersoon, kiezen vanuit een afdeling, ophalen en terugbrengen. Met datamodel en zes bouwstappen. De handleiding staat in de wiki. |
 | `docs/design/README.md` | Welke ontwerpen er zijn en hoe je ze leest. |
 | `docs/design/tokens.css` | Kleuren, contouren, radii en lettertypes voor licht en donker. |
 | `voorbeelden/README.md` | Vier documenten van een echte productie en waarvoor je ze gebruikt. Alleen lokaal aanwezig, en de inhoud komt nergens in de repository terug. |
@@ -105,6 +106,9 @@ Bij tegenspraak gaat de specificatie voor het datamodel, en het datamodel voor h
 47. **Een deadline schuift alleen als de regie dat zegt.** Ook als de première verandert.
 48. **Overnemen kopieert het werk, niet de mensen.** Geen eigenaar, geen helper en geen naam op een klus gaat vanzelf mee.
 49. **Een opruimlijst is onzichtbaar tot hij is gedeeld.** Ook niet via een print, melding of teller.
+50. **De inventaris is van de groep.** Een productie gebruikt spullen en bezit ze niet. Wat iets is en waar het hoort, staat op het item. Hoe ver het is, staat op het rekwisiet, het decorstuk of het onderdeel van een look.
+51. **In gebruik wordt berekend.** Het volgt uit wat producties hebben gekozen en nog niet hebben teruggebracht, in `InventoryAvailability`. Er is geen veld 'vrij'.
+52. **Wie je moet bellen is niet voor iedereen.** Adres, eigenaar en contactpersoon gaan alleen naar wie iets mag ophalen.
 
 ## Taal en namen
 
@@ -193,6 +197,15 @@ Code, tabellen, kolommen en commits zijn Engels. Interfacetekst en documentatie 
 | de lijst delen, helpen | `cleanup_shared_at`, `is_helper` |
 | plakken uit Excel | paste (`lib/task-paste.ts`) |
 | takenbord | task board |
+| inventaris | `Inventory` |
+| item, spullen | `InventoryItem` |
+| beheerder van de inventaris | `managers`, tabel `inventory_managers` |
+| plek, vak | `StoragePlace`, `StorageSpot` |
+| in gebruik | `InventoryUse`, `InventoryAvailability` |
+| ophalen, terug | `collected_at`, `returned_at` |
+| geleend van | `lender_name` |
+| uit de inventaris halen | `removed_at` |
+| opnemen in de inventaris | adopt, `AddToInventory` |
 | klaarleggen, tijdens, opruimen | `preset`, `during`, `strike` |
 | leestempo, gemeten duur | reading pace, measured duration |
 | idee, kaartje | `Idea` |

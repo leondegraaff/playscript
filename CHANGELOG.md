@@ -2,6 +2,18 @@
 
 Maak voor elke update een [back-up](https://github.com/leondegraaff/playscript/wiki/Bijwerken-en-backup#back-up). De database wordt bij het starten vanzelf bijgewerkt.
 
+## 1.4.0
+
+**Nieuw**
+
+- Een inventaris van de groep: welke spullen er zijn, met foto's en afmetingen, waar ze liggen en wie je moet bellen om erbij te kunnen.
+- Kies spullen vanuit Rekwisieten, Decor en Kostuum. Je ziet of iets vrij is en welke productie het anders heeft.
+- Een lijst om op te halen en terug te brengen, op de telefoon en op papier.
+- Stickers met een QR-code voor stellingen en dozen.
+- Een knop naar de handleiding in het menu.
+
+Hoe het werkt, staat in [De inventaris](https://github.com/leondegraaff/playscript/wiki/Inventaris). De database krijgt nieuwe tabellen.
+
 ## 1.3.1
 
 - De knop Doneer gaat naar de donatiepagina op playscript.nl.

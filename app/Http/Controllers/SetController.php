@@ -12,6 +12,7 @@ use App\Models\Scene;
 use App\Models\SetElement;
 use App\Models\SetState;
 use App\Support\ChangeoverCalculator;
+use App\Support\InventoryView;
 use App\Support\Photos;
 use App\Support\SceneClock;
 use App\Support\WorkFields;
@@ -45,12 +46,16 @@ class SetController extends Controller
             ->get(['annotations.subject_id', 'blocks.scene_id'])
             ->groupBy('subject_id');
 
+        $elements = $production->setElements()->with('states')->get();
+        $items = InventoryView::forWork($production, $member, $elements);
+
         return Inertia::render('productions/departments/set', [
-            'elements' => $production->setElements()->with('states')->get()->map(fn (SetElement $element) => [
+            'elements' => $elements->map(fn (SetElement $element) => [
                 ...$element->toWork($member),
                 'name' => $element->name,
                 'acquire' => $element->acquire?->value,
                 'photo' => Photos::tag($element->photo_path),
+                'inventory' => $items[$element->id] ?? [],
                 'scenes' => $scenes->whereIn('id', [...$element->states->pluck('scene_id'), ...$marked->get($element->id)?->pluck('scene_id') ?? []])->map($scene)->values(),
                 'is_marked' => $marked->has($element->id),
             ]),

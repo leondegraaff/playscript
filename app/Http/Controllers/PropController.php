@@ -11,6 +11,7 @@ use App\Models\Production;
 use App\Models\Prop;
 use App\Models\Scene;
 use App\Support\IdeaUses;
+use App\Support\InventoryView;
 use App\Support\Photos;
 use App\Support\SceneSummary;
 use App\Support\ShowDays;
@@ -43,6 +44,8 @@ class PropController extends Controller
             }
         }
 
+        $items = InventoryView::forWork($production, $member, $subjects->props);
+
         return Inertia::render('productions/departments/props', [
             'props' => $subjects->props->values()->map(fn (Prop $prop) => [
                 ...$prop->toWork($member),
@@ -50,6 +53,7 @@ class PropController extends Controller
                 'acquire' => $prop->acquire?->value,
                 'photo' => Photos::tag($prop->photo_path),
                 'uses' => $uses[$prop->id] ?? [],
+                'inventory' => $items[$prop->id] ?? [],
             ]),
             'marks' => $this->marks($production, $subjects),
             'has_days' => ShowDays::of($production)->isNotEmpty(),

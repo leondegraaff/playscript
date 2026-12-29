@@ -9,11 +9,11 @@ import { cn } from '@/lib/utils';
 const LONGEST_SIDE = 1600;
 
 /** A photo from a phone is larger than any page needs. */
-async function shrink(file: File): Promise<Blob> {
+async function shrink(file: File, longestSide: number): Promise<Blob> {
     const image = await createImageBitmap(file);
     const scale = Math.min(
         1,
-        LONGEST_SIDE / Math.max(image.width, image.height),
+        longestSide / Math.max(image.width, image.height),
     );
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(image.width * scale);
@@ -31,8 +31,21 @@ async function shrink(file: File): Promise<Blob> {
     );
 }
 
-export const smallPhoto = async (file: File): Promise<File> =>
-    new File([await shrink(file)], 'photo.jpg', { type: 'image/jpeg' });
+export const smallPhoto = async (
+    file: File,
+    longestSide = LONGEST_SIDE,
+): Promise<File> =>
+    new File([await shrink(file, longestSide)], 'photo.jpg', {
+        type: 'image/jpeg',
+    });
+
+const THUMB_SIDE = 320;
+
+/** For a list with many: the photo, and a very small one. */
+export const photoWithThumb = async (file: File) => ({
+    photo: await smallPhoto(file),
+    thumb: await smallPhoto(file, THUMB_SIDE),
+});
 
 /** Sends a chosen photo, made smaller first. */
 function usePhotoUpload(url: string) {
@@ -65,15 +78,19 @@ function usePhotoUpload(url: string) {
 /** The hidden field that opens the photos of the device. */
 export function PhotoInput({
     isBusy,
+    hasCamera = false,
     onChoose,
 }: {
     isBusy: boolean;
+    /** Opens the camera instead. */
+    hasCamera?: boolean;
     onChoose: (file: File) => void;
 }) {
     return (
         <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
+            capture={hasCamera ? 'environment' : undefined}
             className="sr-only"
             disabled={isBusy}
             onChange={({ target }) => {

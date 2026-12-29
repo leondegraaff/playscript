@@ -6,6 +6,7 @@ use App\Support\CastingFit;
 use App\Support\CastingPlan;
 use App\Support\ChangeoverCalculator;
 use App\Support\CleanupList;
+use App\Support\InventoryTransport;
 use App\Support\LocalClock;
 use App\Support\ShowDays;
 use Database\Seeders\DatabaseSeeder;
@@ -48,4 +49,14 @@ test('the demo has the work of every year and a shared list for the cleaning up'
         ->and(CleanupList::isShared($last))->toBeTrue()
         ->and(collect(CleanupList::forMember($last, $player))->where('is_mine', true)->pluck('title')->all())->toBe(['Doeken en vloerkleed']);
     Notification::assertNothingSent();
+});
+
+test('the demo has an inventory with something of everything in it', function () {
+    $this->seed(DatabaseSeeder::class);
+    $production = Production::query()->sole();
+
+    expect($production->inventory?->items()->count())->toBe(9)
+        ->and($production->inventory->places()->count())->toBe(2)
+        ->and($production->inventoryUses()->count())->toBe(3)
+        ->and(InventoryTransport::outstanding($production))->toBe(1);
 });

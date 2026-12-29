@@ -2,11 +2,16 @@ import { Form, Head } from '@inertiajs/react';
 import Field from '@/components/field';
 import PageHeader from '@/components/page-header';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Input, Select } from '@/components/ui/input';
 import { t } from '@/lib/i18n';
 import { store } from '@/routes/productions';
 
-export default function CreateProduction() {
+export default function CreateProduction({
+    inventories,
+}: {
+    /** That this user knows; with only one there is nothing to choose. */
+    inventories: { id: number; name: string }[];
+}) {
     return (
         <>
             <Head title={t('productions.new')} />
@@ -39,6 +44,24 @@ export default function CreateProduction() {
                         >
                             <Input id="year" name="year" inputMode="numeric" />
                         </Field>
+                        {inventories.length > 1 && (
+                            <Field
+                                name="inventory_id"
+                                label={t('inventory.title')}
+                                error={errors.inventory_id}
+                            >
+                                <Select id="inventory_id" name="inventory_id">
+                                    <option value="">
+                                        {t('inventory.none')}
+                                    </option>
+                                    {inventories.map(({ id, name }) => (
+                                        <option key={id} value={id}>
+                                            {name}
+                                        </option>
+                                    ))}
+                                </Select>
+                            </Field>
+                        )}
                         <Button
                             disabled={processing}
                             className="justify-self-start"

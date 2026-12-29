@@ -30,6 +30,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'donationUrl' => config('app.donation_url'),
+            'manualUrl' => config('app.manual_url'),
             'website' => config('app.website'),
             'auth' => fn () => ['user' => $this->user($this->viewer($request))],
             'productions' => fn () => $this->productions($this->viewer($request)),
@@ -69,6 +70,17 @@ class HandleInertiaRequests extends Middleware
             'appearance' => $user->appearance->value,
             'can_create_productions' => $user->can_create_productions,
         ];
+    }
+
+    /**
+     * Which one the menu leads to. Whoever may not see it, is not told.
+     */
+    private function inventory(ProductionMember $member): ?int
+    {
+        $production = $member->production;
+        $isSeen = $member->canUseInventory($production) || ($member->user !== null && $production->inventory?->isManagedBy($member->user));
+
+        return $isSeen ? $production->inventory_id : null;
     }
 
     /**
@@ -122,6 +134,7 @@ class HandleInertiaRequests extends Middleware
                 'display_name' => $member->display_name,
                 ...$member->rolesToArray(),
             ],
+            'inventory_id' => $this->inventory($member),
             'closed_on' => $member->production->closed_at?->timezone((string) config('app.local_timezone'))->toDateString(),
             'open_cancellations' => $member->canOverseePlanning()
                 ? EventAttendee::query()->cancelledFor($member)->whereNull('cancellation_handled_at')->count()
@@ -138,6 +151,7 @@ class HandleInertiaRequests extends Middleware
                 'manage_music' => $member->canManageMusic(),
                 'close' => $member->canReviewRecordings(),
                 'plan' => $member->canPlan(),
+                'use_inventory' => $member->canUseInventory($member->production),
                 'arrange_work' => $member->canPlan() && $member->production->closed_at === null,
                 'oversee_planning' => $member->canOverseePlanning(),
                 'annotate' => array_column($member->annotationTypes(), 'value'),

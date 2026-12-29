@@ -11,3 +11,4 @@ export type * from './audio';
 export type * from './offline';
 export type * from './work';
 export type * from './display';
+export type * from './inventory';

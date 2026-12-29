@@ -62,7 +62,9 @@ export default function WorkFields({
                     label={t('work.status')}
                     error={errors.status}
                 >
+                    {/* Taking something from the inventory changes it. */}
                     <Select
+                        key={work?.status}
                         id="status"
                         name="status"
                         defaultValue={work?.status ?? statuses[kind][0]}

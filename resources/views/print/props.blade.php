@@ -22,7 +22,7 @@
                 @foreach ($props as ['name' => $name, 'prop' => $prop, 'used_by' => $usedBy])
                     @php($status = $prop->status ?? PropStatus::ToFind)
                     <article @class(['box', 'card', 'open' => $status === PropStatus::ToFind])>
-                        @if ($photo = Photos::dataUri($prop?->photo_path))
+                        @if ($photo = Photos::dataUri($prop->photo_path ?? $photos[$prop?->id] ?? null))
                             <img class="photo" src="{{ $photo }}" alt="{{ $name }}">
                         @else
                             <div class="photo">{{ __('print.photo') }}</div>

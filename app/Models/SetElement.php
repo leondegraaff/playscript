@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\ComesFromScript;
+use App\Concerns\FromInventory;
 use App\Concerns\IsWork;
 use App\Contracts\Workable;
 use App\Enums\Acquire;
@@ -37,6 +38,7 @@ use Illuminate\Support\Carbon;
 class SetElement extends Model implements Workable
 {
     use ComesFromScript;
+    use FromInventory;
     use IsWork;
 
     /**

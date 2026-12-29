@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\FromInventory;
 use App\Concerns\IsWork;
 use App\Contracts\Workable;
 use App\Enums\Acquire;
@@ -32,6 +33,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[UsePolicy(WorkPolicy::class)]
 class LookItem extends Model implements Workable
 {
+    use FromInventory;
     use IsWork;
 
     /**

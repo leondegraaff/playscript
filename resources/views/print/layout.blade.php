@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{{ $title }} · {{ $production->name }}</title>
+        <title>{{ $title }} · {{ $owner ?? $production->name }}</title>
         <style>
             {!! $styles !!}
             @yield('page')

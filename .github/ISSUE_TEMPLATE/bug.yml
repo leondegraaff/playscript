@@ -39,7 +39,7 @@ body:
     attributes:
       label: Versie / Version
       description: Weet je die niet, vul dan in wanneer je voor het laatst hebt bijgewerkt. / If you don't know it, tell us when you last updated.
-      placeholder: 1.3.1
+      placeholder: 1.4.0
     validations:
       required: true
   - type: input
