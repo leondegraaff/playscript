@@ -1,0 +1,55 @@
+name: Er gaat iets mis / Something is wrong
+description: Een fout, of je loopt vast bij installeren of gebruiken / A bug, or you are stuck installing or using PlayScript
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Schrijf in het Nederlands of Engels. Een issue is openbaar: laat scripttekst, namen, e-mailadressen, wachtwoorden en sleutels weg, ook in schermafbeeldingen.
+
+        Write in Dutch or English. An issue is public: leave out script text, names, email addresses, passwords and keys, also in screenshots.
+  - type: textarea
+    id: what
+    attributes:
+      label: Wat gebeurt er? / What happens?
+      description: En wat had je verwacht? / And what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Hoe kunnen we het nadoen? / How can we reproduce it?
+      placeholder: |
+        1.
+        2.
+        3.
+  - type: dropdown
+    id: install
+    attributes:
+      label: Hoe draait PlayScript? / How do you run PlayScript?
+      options:
+        - Unraid
+        - Docker Compose
+        - Zonder Docker / Without Docker
+        - Weet ik niet / I don't know
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versie / Version
+      description: Weet je die niet, vul dan in wanneer je voor het laatst hebt bijgewerkt. / If you don't know it, tell us when you last updated.
+      placeholder: 1.3.1
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Apparaat en browser / Device and browser
+      placeholder: iPhone, Safari
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logboek / Log
+      description: "Unraid: klik op het icoon en kies Logs. Docker Compose: `docker compose logs app`. Haal namen, adressen en sleutels eruit. / Unraid: click the icon and choose Logs. Remove names, addresses and keys."
+      render: text

@@ -114,7 +114,7 @@ docker compose exec app php artisan app:create-admin
 
 Daarna staat PlayScript op <http://localhost:8080>.
 
-Dit is genoeg om het te proberen. Voor een server waar je productie op werkt, volg je de **[installatiehandleiding](docs/installeren.md)**. Daarin staan ook https, e-mail, pushmeldingen, back-ups en bijwerken.
+Dit is genoeg om het te proberen. Voor een server waar je productie op werkt, volg je de **[installatiehandleiding](docs/installeren.md)**. Daarin staan ook https, e-mail, pushmeldingen, back-ups en bijwerken. Wat er per versie nieuw is, lees je in [Versies](CHANGELOG.md).
 
 **Unraid:** zoek in het tabblad Apps naar PlayScript. Alles zit in één container. Zie [Op Unraid](docs/installeren.md#op-unraid).
 
@@ -127,6 +127,8 @@ In het menu van PlayScript staat daarom ook een knop 'Doneer'. De licentie staat
 ## Zelf meebouwen
 
 PlayScript is gemaakt met Laravel, React, TypeScript en Tiptap. Hoe je het lokaal draait en test, staat in [Ontwikkelen](docs/ontwikkelen.md). Daar vind je ook de specificaties en datamodellen.
+
+Een fout gevonden of een idee? [Maak een issue](https://github.com/leondegraaff/playscript/issues/new/choose). Hoe je meehelpt, staat in [Meehelpen](CONTRIBUTING.md). Een beveiligingslek meld je [privé](SECURITY.md).
 
 ## Licentie
 

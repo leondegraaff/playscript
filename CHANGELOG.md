@@ -1,0 +1,53 @@
+# Versies
+
+Maak voor elke update een [back-up](docs/installeren.md#back-up). De database wordt bij het starten vanzelf bijgewerkt.
+
+## 1.3.1
+
+- De knop Doneer gaat naar de donatiepagina op playscript.nl.
+
+De database verandert niet.
+
+## 1.3.0
+
+**Nieuw**
+
+- Taken staan in eigen groepen en periodes, op een bord of in een lijst. Bij een taak kun je uitleg zetten.
+- Neem taken over uit een vorige productie, of plak ze uit Excel. Je ziet wie een taak de vorige keer deed.
+- Verschuift de première, dan kiest de regie welke deadlines meeschuiven.
+- Een opruimlijst per avond, die je deelt met de groep. Iedereen ziet zijn klus op de telefoon. Afdrukken kan ook.
+
+**Verbeterd**
+
+- E-mails komen van PlayScript en hebben het logo.
+
+Hoe het werkt, staat in [Vaste taken en de opruimlijst](docs/vaste-taken.md). De database krijgt nieuwe tabellen.
+
+## 1.2.0
+
+**Nieuw**
+
+- Een vraag in de tekst is een gesprek. Iedereen kan antwoorden, en je sluit de vraag als het antwoord er is.
+- Een deelknop in het menu.
+
+**Verbeterd**
+
+- Reacties zijn grijs in de tekst, zodat ze niet lijken op een markering voor muziek.
+- PlayScript herkent https achter een proxy of Cloudflare-tunnel aan het adres in `APP_URL`.
+
+De database verandert.
+
+## 1.1.0
+
+**Nieuw**
+
+- Een groepslink waarmee iedereen zich aanmeldt en kiest wat die wil doen. De regie laat mensen toe.
+- Eén persoon kan meer functies hebben, ook functies die je zelf toevoegt.
+- De rolverdeling: per rol de scènes en clausen, en per speler op hoeveel repetities en voorstellingen die kan.
+- Helpers bij een taak.
+
+Hoe het werkt, staat in [Aanmelden en rollen](docs/aanmelden-en-rollen.md). De database krijgt nieuwe tabellen.
+
+## 1.0.0
+
+De eerste versie, met het ideeënbord, het script, de planning, oefenen met audio en een werkplek per afdeling. Te installeren met Docker Compose en op Unraid.

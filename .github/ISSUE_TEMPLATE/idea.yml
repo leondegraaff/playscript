@@ -1,0 +1,31 @@
+name: Idee / Idea
+description: Iets wat PlayScript nog niet kan / Something PlayScript cannot do yet
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Schrijf in het Nederlands of Engels. Een issue is openbaar: laat scripttekst en namen weg.
+
+        Write in Dutch or English. An issue is public: leave out script text and names.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Wat wil je kunnen doen? / What do you want to be able to do?
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: Hoe doen jullie dat nu? / How do you do that now?
+  - type: dropdown
+    id: role
+    attributes:
+      label: Voor wie is het? / Who is it for?
+      multiple: true
+      options:
+        - Schrijvers / Writers
+        - Regie / Directors
+        - Spelers / Cast
+        - Techniek, decor, kleding of rekwisieten / Tech, set, costumes or props
+        - Beheer / Administration
