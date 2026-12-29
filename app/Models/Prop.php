@@ -44,11 +44,11 @@ use Illuminate\Support\Carbon;
 class Prop extends Model implements Workable
 {
     use ComesFromScript;
-
     use FromInventory;
 
     /** @use HasFactory<PropFactory> */
     use HasFactory;
+
     use IsWork;
     use UsedByIdeas;
 
