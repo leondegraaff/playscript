@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RecognizeHttps;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(RecognizeHttps::class);
+
         // A space at the end of a text belongs to the script.
         $isScript = fn (Request $request) => $request->is('productions/*/scenes/*/sync', 'productions/*/scenes/*/import');
         $middleware->trimStrings(except: [$isScript]);

@@ -205,7 +205,7 @@ Opnames worden niet vanzelf verwijderd als een productie is afgelopen. Houd dus 
 | De pagina opent niet | Kijk met `docker compose ps` of `app` op `healthy` staat, en met `docker compose logs app` naar de laatste meldingen. |
 | `port is already allocated` bij het starten | Een ander programma gebruikt poort 8080. Kies in `.env` een andere, bijvoorbeeld `APP_PORT=8090`, en pas `APP_URL` en de proxy aan. |
 | Links in e-mails wijzen naar `localhost` | Zet het juiste adres in `APP_URL` en start opnieuw met `docker compose up -d`. |
-| De pagina heeft geen opmaak, of links beginnen met `http` in plaats van `https` | Controleer of `TRUSTED_PROXIES` is ingevuld en of de proxy `X-Forwarded-Proto` meestuurt. |
+| De pagina heeft geen opmaak, links beginnen met `http` in plaats van `https`, of je krijgt na het inloggen een venster met kale tekst | Zet het https-adres dat je opent in `APP_URL` (op Unraid **Address**). Controleer daarna of de proxy het adres (`Host`) ongewijzigd doorgeeft. |
 | `Access denied` in de log van `app` | `DB_PASSWORD` is gewijzigd na de eerste start. Zet het oude wachtwoord terug. |
 | E-mails komen niet aan | Kijk in `docker compose logs queue`. Staan de e-mails daar zelf in, dan is `MAIL_MAILER=smtp` nog niet ingesteld. |
 | De microfoon werkt niet | Open PlayScript via https en geef de browser toestemming voor de microfoon. |
@@ -226,7 +226,7 @@ Deze zet je in `.env`. Start daarna opnieuw met `docker compose up -d`.
 | `APP_NAME` | `PlayScript` | De naam in de interface |
 | `APP_TIMEZONE` | `Europe/Amsterdam` | De tijdzone van de afspraken |
 | `DB_PASSWORD` | `playscript` | Het wachtwoord van de database. Kies het vóór de eerste start. |
-| `TRUSTED_PROXIES` | leeg | Het adres van de proxy die https verzorgt, of `*` als de poort alleen via die proxy bereikbaar is |
+| `TRUSTED_PROXIES` | leeg | Het adres van de proxy die https verzorgt, of `*` als de poort alleen via die proxy bereikbaar is. Zonder deze instelling tellen alle bezoekers als één adres bij de limiet op het aantal pogingen |
 | `MAIL_MAILER` | `log` | `smtp` om e-mail te versturen |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` | | De gegevens van je mailserver |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | leeg | De sleutels voor pushmeldingen |
@@ -252,6 +252,13 @@ Met de hele groep gebruik je PlayScript via https. Anders werken de microfoon, o
 - Zet het https-adres bij **Address**.
 - Zet het adres van de proxy bij **Trusted Proxies**.
 - Sta in de proxy uploads van 60 MB toe.
+
+Gebruik je een Cloudflare-tunnel, laat die dan naar `http://` met het IP-adres en de poort van PlayScript wijzen, en vul het volgende in:
+
+- **Address:** het adres van de tunnel, bijvoorbeeld `https://script.voorbeeld.nl`.
+- **Trusted Proxies:** `172.16.0.0/12` als cloudflared als container op dezelfde server draait. Dat is het interne netwerk van Docker. Draait cloudflared op een ander apparaat, neem dan het IP-adres daarvan.
+
+Zet in Cloudflare bij **SSL/TLS**, **Edge Certificates** ook **Always Use HTTPS** aan. Dit geldt voor het hele domein.
 
 E-mail stel je in met **Mail Type** `smtp` en de velden eronder. Voor pushmeldingen typ je `php artisan push:keys` in de console en zet je de twee sleutels bij **Push Public Key** en **Push Private Key**. Deze velden staan onder **Show more settings** of in de **Advanced View**.
 
