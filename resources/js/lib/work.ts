@@ -1,5 +1,5 @@
 import type { TranslationKey } from '@/lib/i18n';
-import { t } from '@/lib/i18n';
+import { decimal, region, t } from '@/lib/i18n';
 import type { Acquire, Work, WorkCard, WorkGroup, WorkKind } from '@/types';
 
 export const statuses: Record<WorkKind, readonly string[]> = {
@@ -24,7 +24,7 @@ export const ways: Acquire[] = ['bring', 'borrow', 'buy', 'make'];
 export const statusLabel = (kind: WorkKind, status: string) =>
     t(`work_status.${kind}.${status}` as TranslationKey);
 
-const money = new Intl.NumberFormat('nl-NL', {
+const money = new Intl.NumberFormat(region, {
     style: 'currency',
     currency: 'EUR',
 });
@@ -32,24 +32,26 @@ const money = new Intl.NumberFormat('nl-NL', {
 /** '€ 24,95' */
 export const euro = (cents: number) => money.format(cents / 100);
 
-/** '24,95' as in a field. */
+/** '24,95' or '24.95', as in a field. */
 export const amount = (cents: number | null | undefined) =>
     cents === null || cents === undefined
         ? ''
-        : (cents / 100).toFixed(2).replace('.', ',');
+        : decimal((cents / 100).toFixed(2));
 
 /**
- * What was typed in cents: '24,95', '24.95' or '1.024,95'. Null when it is
- * not an amount.
+ * What was typed in cents: '24,95', '24.95' or, with the thousands as in the
+ * language of the reader, '1.024,95'. Null when it is not an amount.
  */
 export function cents(text: string): number | null {
-    const typed = text.replace(/[€\s]/g, '');
-    const [, whole, part = ''] =
-        /^(\d{1,3}(?:\.\d{3})+|\d+)(?:[.,](\d{1,2}))?$/.exec(typed) ?? [];
+    const thousands = decimal('.') === '.' ? ',' : '.';
+    const typed = text
+        .replace(/[€£\s]/g, '')
+        .replace(new RegExp(`\\${thousands}(?=\\d{3}(\\D|$))`, 'g'), '');
+    const [, whole, part = ''] = /^(\d+)(?:[.,](\d{1,2}))?$/.exec(typed) ?? [];
 
     return whole === undefined
         ? null
-        : Number(whole.replaceAll('.', '')) * 100 + Number(part.padEnd(2, '0'));
+        : Number(whole) * 100 + Number(part.padEnd(2, '0'));
 }
 
 /** What is still in the script counts, and how much of that is done. */
@@ -104,9 +106,7 @@ export function matches(item: Work, filter: WorkFilter): boolean {
 }
 
 export const contains = (name: string, search: string) =>
-    name
-        .toLocaleLowerCase('nl')
-        .includes(search.trim().toLocaleLowerCase('nl'));
+    name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase());
 
 /** The kind that the server calls 'set_element'. */
 export const kindOf = (type: WorkCard['type']): WorkKind =>

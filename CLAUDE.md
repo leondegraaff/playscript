@@ -27,6 +27,7 @@ De naam staat op één plek (`config/app.php`, `APP_NAME`). Schrijf hem nergens 
 | `docs/aanmelden-en-rolverdeling-specificatie.md` | Aanmelden met een groepslink, meer functies per persoon en de rolverdeling. Met datamodel en zes bouwstappen. De handleiding staat in de wiki. |
 | `docs/vaste-taken-specificatie.md` | Groepen en periodes voor taken, taken overnemen of plakken, en de opruimlijst per avond. Met datamodel en zes bouwstappen. De handleiding staat in de wiki. |
 | `docs/inventaris-specificatie.md` | De inventaris: spullen, plekken met contactpersoon, kiezen vanuit een afdeling, ophalen en terugbrengen. Met datamodel en zes bouwstappen. De handleiding staat in de wiki. |
+| `docs/talen-specificatie.md` | De talen van de interface en van het script, een taal toevoegen en de woordenlijst met theatertermen. |
 | `docs/design/README.md` | Welke ontwerpen er zijn en hoe je ze leest. |
 | `docs/design/tokens.css` | Kleuren, contouren, radii en lettertypes voor licht en donker. |
 | `voorbeelden/README.md` | Vier documenten van een echte productie en waarvoor je ze gebruikt. Alleen lokaal aanwezig, en de inhoud komt nergens in de repository terug. |
@@ -64,7 +65,7 @@ Bij tegenspraak gaat de specificatie voor het datamodel, en het datamodel voor h
 5. **Elke automatische herkenning is met één keer Ongedaan maken terug te draaien.**
 6. **Afgeleid blijft afgeleid.** Wissels, rekwisietenlijsten en 'wie staat op toneel' worden berekend uit het script en nergens als eigen waarheid opgeslagen. Een index voor snelheid mag, als hij uit de bron te herbouwen is.
 7. **Rechten gelden per productie** en worden op de server afgedwongen met policies. De frontend verbergt alleen.
-8. **Alle interfacetekst staat in vertaalbestanden** (`lang/nl`). De interface is Nederlands; Engels moet later kunnen.
+8. **Alle interfacetekst staat in vertaalbestanden** (`lang/<taal>`), in elke taal. Een nieuwe tekst komt er in dezelfde commit in alle talen bij. Schermen en mails volgen de taal van de lezer, prints en stem die van het script. Gebruik de woordenlijst in `docs/talen-specificatie.md`.
 9. **Licht en donker komen uit dezelfde tokens.** Een component dat alleen in licht klopt, is niet af.
 10. **De map `voorbeelden/` wordt niet gecommit** en niet als seed gebruikt. Het script is van de schrijvers.
 11. **De tool stelt voor, de regie beslist.** Geen automatisch inplannen, geen automatisch verplaatsen bij een afmelding.
@@ -232,6 +233,7 @@ Code, tabellen, kolommen en commits zijn Engels. Interfacetekst en documentatie 
 | helper | helper |
 | koppelen, afstandsbediening | pairing, remote |
 | uitlichten | focus |
+| taal (van een persoon, van het script) | `Language`, `users.language`, `productions.language` |
 
 ## Commando's
 

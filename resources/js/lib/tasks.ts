@@ -1,4 +1,4 @@
-import { t } from '@/lib/i18n';
+import { region, t } from '@/lib/i18n';
 import type { TaskPeriod, WorkCard } from '@/types';
 
 /** Of a department, of a group, or of the whole production. */
@@ -70,7 +70,7 @@ export function premiereLabel(date: string, premiere: string): string {
           );
 }
 
-const day = new Intl.DateTimeFormat('nl-NL', {
+const day = new Intl.DateTimeFormat(region, {
     day: 'numeric',
     month: 'short',
     timeZone: 'UTC',

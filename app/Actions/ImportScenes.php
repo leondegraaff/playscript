@@ -46,7 +46,7 @@ class ImportScenes
                 if ($scene === null) {
                     $scene = $production->scenes()->create([
                         'number' => $pasted['number'],
-                        'title' => $pasted['title'] ?? __('messages.scene_untitled'),
+                        'title' => $pasted['title'] ?? __('messages.scene_untitled', [], $production->language->value),
                         'status' => SceneStatus::Written,
                     ]);
                     $after = RunningOrder::insert($production, $scene, $after?->id);

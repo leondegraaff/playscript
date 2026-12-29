@@ -4,7 +4,7 @@ import Pill from '@/components/pill';
 import { Button } from '@/components/ui/button';
 import { t } from '@/lib/i18n';
 import { pieces } from '@/lib/inventory';
-import { dayLabel } from '@/lib/planning';
+import { dayInText } from '@/lib/planning';
 import { returned } from '@/routes/inventories/loans';
 import type { InventoryLoan, InventoryRow } from '@/types';
 
@@ -63,9 +63,7 @@ export default function InventoryLoans({
                                         }
                                     >
                                         {t('inventory.return_before', {
-                                            day: dayLabel(
-                                                loan.return_by,
-                                            ).toLowerCase(),
+                                            day: dayInText(loan.return_by),
                                         })}
                                     </Pill>
                                 )}

@@ -33,6 +33,7 @@ use App\Http\Controllers\JoinLinkController;
 use App\Http\Controllers\LabelController;
 use App\Http\Controllers\LabelFormatController;
 use App\Http\Controllers\LabelScanController;
+use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\LookController;
 use App\Http\Controllers\MakeupController;
 use App\Http\Controllers\ManifestController;
@@ -55,6 +56,7 @@ use App\Http\Controllers\PrintController;
 use App\Http\Controllers\ProductionClosureController;
 use App\Http\Controllers\ProductionController;
 use App\Http\Controllers\ProductionInventoryController;
+use App\Http\Controllers\ProductionLanguageController;
 use App\Http\Controllers\ProductionMemberController;
 use App\Http\Controllers\PropCheckController;
 use App\Http\Controllers\PropController;
@@ -112,6 +114,7 @@ Route::prefix('scherm')->name('display.')->middleware('cache.headers:no_store')-
     Route::get('ideas/{idea}/photo', [DisplayScreenController::class, 'photo'])->whereNumber('idea')->name('photo');
 });
 
+Route::patch('language', [LanguageController::class, 'update'])->middleware('throttle:30,1')->name('language.update');
 Route::get('manifest.webmanifest', ManifestController::class)->name('manifest');
 Route::get('calendar/{token}.ics', [CalendarController::class, 'show'])->middleware('throttle:60,1')->name('calendar');
 
@@ -183,6 +186,7 @@ Route::middleware('auth')->group(function () {
             Route::middleware('can:close,production')->group(function () {
                 Route::post('closure', [ProductionClosureController::class, 'store'])->name('closure.store');
                 Route::delete('closure', [ProductionClosureController::class, 'destroy'])->name('closure.destroy');
+                Route::patch('language', [ProductionLanguageController::class, 'update'])->name('language.update');
             });
 
             Route::get('script', [ProductionController::class, 'script'])->name('script');
@@ -514,3 +518,6 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/settings.php';
+
+// Inside the web middleware, so that the page is in the language of the reader.
+Route::any('{address}', fn () => abort(404))->where('address', '.*')->fallback();

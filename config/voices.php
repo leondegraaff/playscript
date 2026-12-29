@@ -4,11 +4,14 @@
  * The voices of the server, see docs/fase-3-proef-stem.md. Two models make
  * eight voices, by speaking higher or lower and slower or faster. Characters
  * without a chosen voice get them in this order, so neighbours differ most.
- * Their names are in lang/nl/ui.json.
+ * Their names are in the ui.json of each language.
  */
 return [
     // Without an address the browser does all the speaking.
     'url' => env('TTS_ENABLED', true) ? env('TTS_URL') : null,
+
+    // The models speak these. A script in another language is for the browser.
+    'languages' => ['nl'],
 
     'characters' => [
         'man' => ['model' => 'pim', 'pitch' => 1.0, 'length' => 1.0],

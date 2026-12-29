@@ -399,7 +399,7 @@ function Cards({
                     <li
                         key={row.member_id}
                         className={cn(
-                            'flex min-h-14 items-center gap-3 rounded-lg border py-2 pr-2 pl-4',
+                            'flex min-h-14 items-center gap-2 rounded-lg border py-2 pr-2 pl-3 sm:gap-3 sm:pl-4',
                             isOwn
                                 ? 'border-slate bg-slate text-on-slate'
                                 : 'bg-surface',
@@ -422,8 +422,8 @@ function Cards({
                                     ` · ${t('makeup.long_minutes', { count: row.duration_minutes })}`}
                             </span>
                         </span>
-                        {row.is_tight && <Margin row={row} />}
-                        <span className="shrink-0 pr-1 text-small">
+                        <span className="flex shrink-0 flex-col items-end gap-1 pr-1 text-small">
+                            {row.is_tight && <Margin row={row} />}
                             {t('makeup.chair_number', { number: row.chair })}
                         </span>
                         {onChange ? (

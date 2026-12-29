@@ -1,3 +1,5 @@
+import type { Language } from '@/lib/i18n';
+import { regions } from '@/lib/i18n';
 import { cueStart } from '@/lib/practice';
 
 /** What has to sound. */
@@ -32,16 +34,24 @@ export const voiceIndex = (speaker: number, voices: number) => ({
 });
 
 /**
- * The Dutch voices of the device itself. Others send the script to the maker
+ * The voices of the device itself in the language of the script. Others send the script to the maker
  * of the browser, so those only sound where there is nothing else.
  */
-export function dutchVoices<
+export function deviceVoices<
     T extends Pick<SpeechSynthesisVoice, 'lang' | 'localService'>,
->(voices: T[]): T[] {
-    const dutch = voices.filter(({ lang }) => /^nl([-_]|$)/i.test(lang));
-    const own = dutch.filter(({ localService }) => localService);
+>(voices: T[], language: Language): T[] {
+    const known = voices.filter(
+        ({ lang }) => lang.toLowerCase().split(/[-_]/)[0] === language,
+    );
+    // Of a language that is spoken in more countries, the one of the tool.
+    const near = known.filter(
+        ({ lang }) => lang.replace('_', '-') === regions[language],
+    );
+    const own = (near.length > 0 ? [near, known] : [known])
+        .map((group) => group.filter(({ localService }) => localService))
+        .find((group) => group.length > 0);
 
-    return own.length > 0 ? own : dutch;
+    return own ?? (near.length > 0 ? near : known);
 }
 
 /** How long the text takes, for when nothing can say it. */
@@ -65,7 +75,10 @@ export class VoicePlayer {
     /** Chrome forgets a voice that nobody holds on to. */
     private utterance: SpeechSynthesisUtterance | null = null;
 
-    constructor(speakers: string[]) {
+    constructor(
+        speakers: string[],
+        private readonly language: Language,
+    ) {
         this.speakers = [...new Set(speakers)];
         // Without this the voice gets lower when it goes slower.
         this.audio.preservesPitch = true;
@@ -259,13 +272,13 @@ export class VoicePlayer {
             return;
         }
 
-        const voices = dutchVoices(speech.getVoices());
+        const voices = deviceVoices(speech.getVoices(), this.language);
         const index = voiceIndex(
             speaker === null ? 0 : this.speakers.indexOf(speaker),
             voices.length,
         );
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'nl-NL';
+        utterance.lang = regions[this.language];
         utterance.voice = voices[index.voice] ?? null;
         utterance.pitch = speaker === null ? 0.6 : index.pitch;
         utterance.rate = tempo;

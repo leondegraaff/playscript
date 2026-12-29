@@ -14,7 +14,7 @@ export type RecognizedSpeaker = {
 
 /** Words that often come before a colon in a script without speaking. */
 const NOT_SPEAKERS =
-    /^(aanwezig|bijvoorbeeld|decor|deel|dus|einde|geluid|kortom|let op|licht|locatie|muziek|nb|noot|ps|rekwisieten|sc[eè]ne|tijd|vraag)( \d+\w?)?$/;
+    /^(aanwezig|accessoires|achtung|act|acte|acto|akt|also|anwesend|atención|attention|attenzione|atto|beispiel|beispielsweise|beleuchtung|bijvoorbeeld|blackout|buio|bühnenbild|curtain|decor|deel|domanda|donc|dus|décor|einde|ejemplo|end|ende|escena|escenografía|esempio|exemple|fin|final|fine|for example|frage|geluid|heure|hinweis|hora|iluminación|in short|kortom|kurz|let op|licht|lieu|lighting|lights|locatie|location|luce|luces|luci|lugar|lumière|luogo|luz|music|musica|musik|musique|muziek|música|nb|noir|noot|nota|note|oggetti di scena|ora|ort|oscuro|par exemple|part|parte|partie|per esempio|por ejemplo|pregunta|present|presentes|presenti|props|présents|ps|question|rekwisieten|remarque|requisiten|rideau|sc[eè]ne|scena|scenografia|scène|set|sipario|so|son|sonido|sound|suono|szene|teil|telón|tempo|temps|tiempo|tijd|time|ton|utilería|vorhang|vraag|zeit|éclairage)( \d+\w?)?$/;
 
 /** The form in which names are compared, as in SpeakerNames::key(). */
 export function speakerKey(name: string): string {

@@ -50,6 +50,7 @@ import UnknownSpeaker from './unknown-speaker';
 import type { ChoiceRequest, UnknownName } from './unknown-speakers';
 import { mergeNames } from './unknown-speakers';
 import UnknownSpeakersDialog from './unknown-speakers-dialog';
+import { useScriptLanguage } from '@/hooks/use-script-language';
 import { t } from '@/lib/i18n';
 import { store as storeProp } from '@/routes/productions/props';
 import { importMethod, sync } from '@/routes/productions/scenes';
@@ -153,6 +154,7 @@ export function useSceneEditor({
     const openQuestion = useRef(onQuestion);
     const paste = useRef<(slice: Slice) => boolean>(() => false);
 
+    const language = useScriptLanguage();
     const editor = useEditor({
         editable: canEdit,
         injectCSS: false,
@@ -161,7 +163,7 @@ export function useSceneEditor({
         editorProps: {
             attributes: {
                 class: 'script-text',
-                lang: 'nl',
+                lang: language,
                 'aria-label': t('editor.text'),
                 ...(canEdit
                     ? { role: 'textbox', 'aria-multiline': 'true' }

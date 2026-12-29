@@ -1,7 +1,9 @@
+import { region } from '@/lib/i18n';
+
 /** Days since 1970, whatever the timezone. */
 const dayNumber = (date: string) => Date.parse(`${date}T00:00:00Z`) / 86400000;
 
-const monthName = new Intl.DateTimeFormat('nl-NL', {
+const monthName = new Intl.DateTimeFormat(region, {
     month: 'long',
     timeZone: 'UTC',
 });

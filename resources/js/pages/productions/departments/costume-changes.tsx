@@ -12,7 +12,7 @@ import { Input, Select } from '@/components/ui/input';
 import { Fact, Facts } from '@/components/work-detail';
 import WorkTable from '@/components/work-table';
 import { duration, seconds } from '@/lib/duration';
-import { t } from '@/lib/i18n';
+import { region, t } from '@/lib/i18n';
 import { dayLabel } from '@/lib/planning';
 import * as changeRoutes from '@/routes/productions/costume-changes';
 import { show as print } from '@/routes/productions/print';
@@ -28,7 +28,7 @@ const orders = {
     tight: (a: CostumeChange, b: CostumeChange) =>
         a.seconds - b.seconds || a.start - b.start,
     player: (a: CostumeChange, b: CostumeChange) =>
-        a.player.localeCompare(b.player, 'nl') || a.start - b.start,
+        a.player.localeCompare(b.player, region) || a.start - b.start,
     scene: (a: CostumeChange, b: CostumeChange) => a.start - b.start,
 };
 

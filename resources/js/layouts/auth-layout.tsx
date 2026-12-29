@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Brand from '@/components/brand';
+import LanguageSelect from '@/components/language-select';
 
 export default function AuthLayout({
     title = '',
@@ -17,6 +18,7 @@ export default function AuthLayout({
                 </h1>
                 {children}
             </div>
+            <LanguageSelect className="w-auto" />
         </main>
     );
 }

@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Enums\Appearance;
+use App\Enums\Language;
 use App\Enums\NotificationChannel;
 use App\Enums\NotificationType;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -28,13 +30,14 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $two_factor_confirmed_at
  * @property string|null $remember_token
  * @property Appearance $appearance
+ * @property Language $language of the pages and the mail
  * @property bool $can_create_productions
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements PasskeyUser
+class User extends Authenticatable implements HasLocalePreference, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
@@ -49,8 +52,15 @@ class User extends Authenticatable implements PasskeyUser
 
     protected static function booted(): void
     {
+        // What they read while they signed up.
+        static::creating(fn (User $user) => $user->language ??= Language::current());
         // The name that a next production kept goes too.
         static::deleting(fn (User $user) => Task::query()->where('previous_user_id', $user->id)->update(['previous_owner' => null, 'previous_user_id' => null]));
+    }
+
+    public function preferredLocale(): string
+    {
+        return $this->language->value;
     }
 
     /**
@@ -114,6 +124,7 @@ class User extends Authenticatable implements PasskeyUser
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'appearance' => Appearance::class,
+            'language' => Language::class,
             'can_create_productions' => 'boolean',
         ];
     }

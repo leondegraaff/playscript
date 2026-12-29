@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\Language;
 use App\Models\Event;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
@@ -14,19 +15,19 @@ class EventText
     /** 'dinsdag 10 november' */
     public static function day(string $date): string
     {
-        return self::date($date, 'dddd D MMMM');
+        return self::date($date, Language::current()->dayFormat());
     }
 
     /** '10 november' */
     public static function dayOnly(string $date): string
     {
-        return self::date($date, 'D MMMM');
+        return self::date($date, trim(Str::after(Language::current()->dayFormat(), 'dddd'), ', '));
     }
 
     /** 'di 10 nov' */
     public static function shortDay(string $date): string
     {
-        return str_replace('.', '', self::date($date, 'dd D MMM'));
+        return str_replace('.', '', self::date($date, 'ddd')).' '.self::date($date, Language::current() === Language::German ? 'D.' : 'D').' '.str_replace('.', '', self::date($date, 'MMM'));
     }
 
     /** 'Dinsdag 10 november, 19:30' */

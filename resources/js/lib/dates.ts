@@ -1,12 +1,12 @@
-import { t } from '@/lib/i18n';
+import { region, t } from '@/lib/i18n';
 
-const time = new Intl.DateTimeFormat('nl-NL', { timeStyle: 'short' });
-const day = new Intl.DateTimeFormat('nl-NL', {
+const time = new Intl.DateTimeFormat(region, { timeStyle: 'short' });
+const day = new Intl.DateTimeFormat(region, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
 });
-const shortDay = new Intl.DateTimeFormat('nl-NL', {
+const shortDay = new Intl.DateTimeFormat(region, {
     day: 'numeric',
     month: 'short',
 });
@@ -22,7 +22,7 @@ export function formatMoment(value: string, now = new Date()): string {
 
 export const formatDay = (value: string) => day.format(new Date(value));
 
-const weekday = new Intl.DateTimeFormat('nl-NL', { weekday: 'long' });
+const weekday = new Intl.DateTimeFormat(region, { weekday: 'long' });
 
 /** 'vandaag', 'zondag' within a week, and the date before that. */
 export function formatRecentDay(value: string, now = new Date()): string {

@@ -9,7 +9,8 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
- * The text that the director puts in the group chat. A draft never gets in.
+ * The text that the director puts in the group chat, so in the language of the
+ * production. A draft never gets in.
  */
 class ScheduleMessage
 {
@@ -19,6 +20,11 @@ class ScheduleMessage
             return null;
         }
 
+        return $event->production->language->write(fn () => self::ofEvent($event));
+    }
+
+    private static function ofEvent(Event $event): string
+    {
         $kind = (string) __("planning.kind.{$event->kind->value}");
 
         return implode("\n", array_filter([
@@ -35,6 +41,14 @@ class ScheduleMessage
      * @param  Collection<int, Event>  $events
      */
     public static function schedule(Production $production, Collection $events): ?string
+    {
+        return $production->language->write(fn () => self::ofSchedule($production, $events));
+    }
+
+    /**
+     * @param  Collection<int, Event>  $events
+     */
+    private static function ofSchedule(Production $production, Collection $events): ?string
     {
         $lines = $events
             ->filter(fn (Event $event) => $event->status === EventStatus::Published && $event->date >= LocalClock::today())

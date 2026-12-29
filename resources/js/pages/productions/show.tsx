@@ -2,10 +2,12 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import ClosedNotice from '@/components/closed-notice';
 import ConfirmDialog from '@/components/confirm-dialog';
+import { LanguageOptions } from '@/components/language-select';
 import PageHeader from '@/components/page-header';
 import ProgressBar from '@/components/progress-bar';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
+import { Select } from '@/components/ui/input';
 import { t } from '@/lib/i18n';
 import { roleLabel } from '@/lib/members';
 import { sceneStatuses } from '@/lib/scenes';
@@ -13,6 +15,7 @@ import { script } from '@/routes/productions';
 import { show as showCleanup } from '@/routes/productions/cleanup';
 import { open as openScript } from '@/routes/productions/script';
 import { destroy, store } from '@/routes/productions/closure';
+import { update as updateLanguage } from '@/routes/productions/language';
 import { index as departmentsIndex } from '@/routes/productions/departments';
 import { index as applicationsIndex } from '@/routes/productions/applications';
 import { index as membersIndex } from '@/routes/productions/members';
@@ -228,9 +231,10 @@ export default function Dashboard({
                                     : []),
                                 ...sceneStatuses
                                     .filter((status) => scenes[status])
-                                    .map(
-                                        (status) =>
-                                            `${scenes[status]} ${t(`scene_status.${status}`).toLowerCase()}`,
+                                    .map((status) =>
+                                        t(`scene_count.${status}`, {
+                                            count: scenes[status] ?? 0,
+                                        }),
                                     ),
                             ].join(' · ')}
                         </p>
@@ -323,6 +327,24 @@ export default function Dashboard({
                 )}
             </div>
 
+            {can.close && (
+                <label className="flex flex-wrap items-center gap-3">
+                    {t('production.language')}
+                    <Select
+                        className="w-auto"
+                        value={production.language}
+                        onChange={({ target }) =>
+                            router.patch(
+                                updateLanguage(slug),
+                                { language: target.value },
+                                { preserveScroll: true },
+                            )
+                        }
+                    >
+                        <LanguageOptions />
+                    </Select>
+                </label>
+            )}
             {can.close &&
                 (closed ? (
                     <Button

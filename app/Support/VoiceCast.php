@@ -20,7 +20,7 @@ class VoiceCast
      */
     public static function of(Production $production): array
     {
-        if (! TtsGenerator::isOn()) {
+        if (! TtsGenerator::speaks($production)) {
             return [];
         }
 

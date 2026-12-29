@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useScriptLanguage } from '@/hooks/use-script-language';
 import type { Step } from '@/lib/practice';
 import {
     cueShare,
@@ -60,6 +61,7 @@ export function usePractice({
     }));
     /** Recordings that were gone when they had to sound. */
     const [missing, setMissing] = useState<string[]>([]);
+    const language = useScriptLanguage();
     const [voice, setVoice] = useState<VoicePlayer | null>(null);
     const isPast = isPastLines(cards, steps, state.at);
     // Whoever comes back during the music at the end was counted before.
@@ -75,11 +77,11 @@ export function usePractice({
     });
 
     useEffect(() => {
-        const player = new VoicePlayer(speakersOf(cards));
+        const player = new VoicePlayer(speakersOf(cards), language);
         setVoice(player);
 
         return () => player.dispose();
-    }, [cards]);
+    }, [cards, language]);
 
     const move = (
         to: number,

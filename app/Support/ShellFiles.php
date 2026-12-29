@@ -32,7 +32,7 @@ class ShellFiles
         $manifest = json_decode((string) file_get_contents($path), true);
         $files = [];
         $seen = [];
-        $open = self::ENTRIES;
+        $open = [...self::ENTRIES, 'resources/js/lang/'.app()->getLocale().'.ts'];
 
         while (($key = array_pop($open)) !== null) {
             $chunk = $manifest[$key] ?? null;

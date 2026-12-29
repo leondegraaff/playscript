@@ -6,6 +6,7 @@ use App\Enums\Department;
 use App\Enums\EventKind;
 use App\Enums\EventStatus;
 use App\Enums\GroupType;
+use App\Enums\Language;
 use App\Models\Casting;
 use App\Models\Event;
 use App\Models\EventAttendee;
@@ -87,7 +88,7 @@ class CallSheet
             'pages' => array_map(fn (array $columns, int $index) => [
                 'columns' => $columns,
                 'next' => isset($pages[$index + 1])
-                    ? $this->shorts(array_values(array_filter($sections, fn (array $section) => in_array($section, array_merge(...array_merge(...array_slice($pages, $index + 1))), true)))).': '.Str::lower(__('print.page')).' '.($index + 2)
+                    ? $this->shorts(array_values(array_filter($sections, fn (array $section) => in_array($section, array_merge(...array_merge(...array_slice($pages, $index + 1))), true)))).': '.Language::inText(__('print.page')).' '.($index + 2)
                     : null,
             ], $pages, array_keys($pages)),
         ];
@@ -142,7 +143,7 @@ class CallSheet
         $names = array_values(array_unique(array_column($sections, 'short')));
 
         return self::join(array_map(fn (string $name, int $index) => $index === 0 ? $name
-            : (str_starts_with($name, $prefix) && str_starts_with($names[$index - 1], $prefix) ? trim(Str::after($name, $prefix)) : Str::lcfirst($name)), $names, array_keys($names)));
+            : (str_starts_with($name, $prefix) && str_starts_with($names[$index - 1], $prefix) ? trim(Str::after($name, $prefix)) : Language::inText($name)), $names, array_keys($names)));
     }
 
     /** 'Voorstelling 1 van 2' */
@@ -277,7 +278,7 @@ class CallSheet
     private function whatIs(ProductionMember $member, ?int $generationId = null): string
     {
         if ($member->castings->isEmpty()) {
-            return Str::lower(implode(', ', array_map(fn (Department $department) => __("print.department.{$department->value}"), $member->departments())));
+            return implode(', ', array_map(fn (Department $department) => Language::inText(__("print.department.{$department->value}")), $member->departments()));
         }
 
         return $member->castings
@@ -311,10 +312,10 @@ class CallSheet
         if ($generations->isNotEmpty()) {
             $letters = self::join(array_values($generations->map(fn (Group $group) => (string) $this->generations->get((int) $group->id)?->letter)->sort()->all()));
             $name = (string) __('planning.group.generation', ['letter' => $letters]);
-            array_unshift($names, $isLong ? __('planning.group.cast').' '.Str::lcfirst($name) : $name);
+            array_unshift($names, $isLong ? __('planning.group.cast').' '.Language::inText($name) : $name);
         }
 
-        return self::join(array_map(fn (string $name, int $index) => $index === 0 ? $name : Str::lcfirst($name), $names, array_keys($names)));
+        return self::join(array_map(fn (string $name, int $index) => $index === 0 ? $name : Language::inText($name), $names, array_keys($names)));
     }
 
     /**
@@ -338,7 +339,7 @@ class CallSheet
 
             foreach ($cast->needs($pick) as ['member_id' => $id, 'name' => $name, 'roles' => $played]) {
                 if ($id === null) {
-                    $names[] = self::join($played).': '.Str::lower(__('print.nobody'));
+                    $names[] = self::join($played).': '.Language::inText(__('print.nobody'));
                 } elseif ($present->has($id)) {
                     $names[] = $name;
                     $roles[$id] = array_values(array_unique([...$roles[$id] ?? [], ...$played]));
@@ -354,7 +355,7 @@ class CallSheet
                 'who' => implode(', ', $names),
                 'what' => implode('. ', array_filter([
                     $previous !== null && $cast->shareSet($previous, $row->scene_id) ? (string) __('print.call.same_set') : null,
-                    $props === [] ? null : (string) __('print.call.props', ['props' => self::join(array_map(fn (string $prop) => Str::lcfirst($prop), $props))]),
+                    $props === [] ? null : (string) __('print.call.props', ['props' => self::join(array_map(fn (string $prop) => Language::inText($prop), $props))]),
                 ])),
             ];
             $previous = $row->scene_id;
@@ -430,7 +431,7 @@ class CallSheet
 
     private static function isSame(string $title, string $key): bool
     {
-        return Str::lower(trim($title)) === Str::lower(__($key));
+        return Language::isText($title, $key);
     }
 
     /**

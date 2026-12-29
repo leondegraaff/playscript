@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Block;
+use App\Models\Production;
 use App\Models\Scene;
 use App\Models\TtsClip;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +27,12 @@ readonly class TtsGenerator
         return filled(config('voices.url'));
     }
 
+    /** Only a script in a language that it has a model of. */
+    public static function speaks(Production $production): bool
+    {
+        return self::isOn() && in_array($production->language->value, config('voices.languages'), true);
+    }
+
     /**
      * What still has to be said in this scene, or was changed since.
      *
@@ -35,7 +42,7 @@ readonly class TtsGenerator
     {
         $voices = VoiceCast::of($scene->production);
 
-        if (! self::isOn()) {
+        if (! self::speaks($scene->production)) {
             return [];
         }
 
@@ -83,9 +90,9 @@ readonly class TtsGenerator
     /**
      * How a voice sounds, to choose by. Made once.
      */
-    public function sample(string $voice): string
+    public function sample(Production $production, string $voice): string
     {
-        $text = __('messages.voice_sample');
+        $text = (string) __('messages.voice_sample', [], $production->language->value);
         $path = 'voices/'.md5((string) json_encode([$text, Speech::sound($voice)])).'.m4a';
 
         if (! Storage::exists($path)) {

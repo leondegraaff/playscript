@@ -16,7 +16,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { t } from '@/lib/i18n';
-import { addDays, longDayLabel, today } from '@/lib/planning';
+import { addDays, longDayInText, today } from '@/lib/planning';
 import { destroy, renew, update } from '@/routes/productions/join-link';
 import type { Job, JoinLink } from '@/types';
 
@@ -62,7 +62,7 @@ export default function JoinLinkCard({
                             link.is_open
                                 ? 'join_link.until'
                                 : 'join_link.expired',
-                            { date: longDayLabel(link.until).toLowerCase() },
+                            { date: longDayInText(link.until) },
                         )}
                     </p>
                 )}

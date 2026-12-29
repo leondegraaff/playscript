@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Language;
 use App\Enums\MemberRole;
 use App\Enums\SceneStatus;
 use Database\Factories\ProductionFactory;
@@ -23,6 +24,7 @@ use Illuminate\Support\Str;
  * @property string|null $title
  * @property int|null $year
  * @property string $slug
+ * @property Language $language of the script, and so of the papers and the voices
  * @property Carbon|null $closed_at
  * @property string|null $premiere_on the day that the deadlines were counted from; the premiere itself is App\Support\Premiere
  * @property int $tight_change_seconds a change of costume in less time is too tight
@@ -33,7 +35,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'title', 'year', 'tight_change_seconds', 'reading_wpm', 'direction_seconds'])]
+#[Fillable(['name', 'title', 'year', 'language', 'tight_change_seconds', 'reading_wpm', 'direction_seconds'])]
 class Production extends Model
 {
     /** @use HasFactory<ProductionFactory> */
@@ -49,13 +51,14 @@ class Production extends Model
      */
     protected function casts(): array
     {
-        return ['closed_at' => 'datetime'];
+        return ['closed_at' => 'datetime', 'language' => Language::class];
     }
 
     protected static function booted(): void
     {
         static::creating(function (Production $production): void {
             $production->slug = self::uniqueSlug($production->name);
+            $production->language ??= Language::current();
         });
     }
 

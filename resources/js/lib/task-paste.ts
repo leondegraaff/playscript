@@ -37,7 +37,7 @@ export type Column = {
 export type Sheet = { columns: Column[]; rows: string[][] };
 
 const clean = (text: string) => text.replace(/\s+/g, ' ').trim();
-export const keyOf = (text: string) => clean(text).toLocaleLowerCase('nl');
+export const keyOf = (text: string) => clean(text).toLocaleLowerCase();
 
 /** Cells with a tab or a line break in them stand between quotes. */
 export function parseCells(text: string): string[][] {
@@ -77,15 +77,33 @@ export function parseCells(text: string): string[][] {
 }
 
 const words: [ColumnKind, RegExp][] = [
-    ['title', /^(taak|taken|wat|klus|actie|to ?do|omschrijving|onderwerp)$/],
-    ['group', /^(groep|afdeling|categorie|onderdeel|commissie|team)$/],
-    ['period', /^(periode|fase)$/],
-    ['due_date', /^(deadline|datum|klaar op|voor wanneer|wanneer|uiterlijk)$/],
-    ['owner', /^(wie|door wie|naam|eigenaar|verantwoordelijke?)$/],
-    ['instructions', /^(uitleg|toelichting|hoe|instructies?|werkwijze)$/],
+    [
+        'title',
+        /^(taak|taken|wat|klus|actie|to ?do|omschrijving|onderwerp|tasks?|what|jobs?|actions?|description|subject|aufgaben?|beschreibung|t[âa]ches?|quoi|tareas?|qu[ée]|descripci[óo]n|compit[oi]|attivit[àa]|cosa|descrizione)$/,
+    ],
+    [
+        'group',
+        /^(groep|afdeling|categorie|onderdeel|commissie|team|group|department|category|committee|gruppe|abteilung|kategorie|bereich|groupe|d[ée]partement|p[ôo]le|cat[ée]gorie|[ée]quipe|grupo|departamento|equipo|categor[íi]a|gruppo|reparto|squadra)$/,
+    ],
+    [
+        'period',
+        /^(periode|fase|period|phase|zeitraum|p[ée]riode|periodo|per[íi]odo|fase)$/,
+    ],
+    [
+        'due_date',
+        /^(deadline|datum|klaar op|voor wanneer|wanneer|uiterlijk|date|due( date| by)?|ready by|by when|when|datum|f[äa]llig( am)?|frist|wann|bis wann|fertig bis|[ée]ch[ée]ance|date limite|quand|pour quand|fecha( l[íi]mite)?|plazo|cu[áa]ndo|data|scadenza|quando|entro)$/,
+    ],
+    [
+        'owner',
+        /^(wie|door wie|naam|eigenaar|verantwoordelijke?|who|by whom|name|owner|responsible|assigned to|wer|zust[äa]ndig|verantwortliche?r?|qui|nom|responsable|qui[ée]n|nombre|chi|nome|responsabile)$/,
+    ],
+    [
+        'instructions',
+        /^(uitleg|toelichting|hoe|instructies?|werkwijze|explanation|how|how to|instructions?|details|anleitung|erkl[äa]rung|wie|consignes?|explications?|comment|instrucciones|explicaci[óo]n|c[óo]mo|istruzioni|spiegazione|come)$/,
+    ],
     [
         'previous_note',
-        /^(notities?|opmerking(en)?)\b|\b(notities?|opmerking(en)?)$/,
+        /^(notities?|opmerking(en)?|notes?|remarks?|comments?|notiz(en)?|bemerkung(en)?|anmerkung(en)?|remarques?|notas?|observaci[óo]n(es)?|osservazion[ei])\b|\b(notities?|opmerking(en)?|notes?|remarks?|comments?|notiz(en)?|bemerkung(en)?|anmerkung(en)?|remarques?|notas?|observaci[óo]n(es)?|osservazion[ei])$/,
     ],
 ];
 
@@ -148,12 +166,23 @@ export const choose = (
               : column,
     );
 
-const months = 'jan feb mrt apr mei jun jul aug sep okt nov dec'.split(' ');
+/** How a month begins, in each of the languages. */
+const months = [
+    /^(jan|jän|ene|gen)/,
+    /^(feb|fév|fev)/,
+    /^(mrt|maa|mar|mär|mae)/,
+    /^(apr|avr|abr)/,
+    /^(mei|may|mai|mag)/,
+    /^(jun|juin|giu)/,
+    /^(jul|juil|lug)/,
+    /^(aug|aoû|aou|ago)/,
+    /^(sep|set)/,
+    /^(okt|oct|ott)/,
+    /^nov/,
+    /^(dec|dez|déc|dic)/,
+];
 const monthOf = (name: string) =>
-    1 +
-    months.indexOf(
-        name.startsWith('maa') ? 'mrt' : name.slice(0, 3).toLowerCase(),
-    );
+    1 + months.findIndex((month) => month.test(name));
 
 /**
  * '12-3-2027', '12/3', 'za 12 maart' or '2027-03-12', the day first. Without a
@@ -164,7 +193,7 @@ export function readDate(text: string, season: string): string | null {
     const typed = clean(text).toLowerCase();
     const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(typed);
     const [, d, m, y] =
-        /^(?:[a-z]{2,9}\.? )?(\d{1,2})(?:[-/.] ?| )(\d{1,2}|[a-z]{3,9})\.?(?:[-/. ] ?(\d{4}|\d{2}))?$/.exec(
+        /^(?:\p{L}{2,10}\.?,? )?(\d{1,2})(?:er|º|°)?(?:[-/.] ?| )(?:de )?(\d{1,2}|\p{L}{3,10})\.?(?:[-/. ] ?(?:de )?(\d{4}|\d{2}))?$/u.exec(
             typed,
         ) ?? [];
     const day = Number(iso?.[3] ?? d);

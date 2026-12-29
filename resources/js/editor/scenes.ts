@@ -40,7 +40,10 @@ export function sceneHeading(
         .normalize('NFC')
         .replace(/\u200b/g, '')
         .trim();
-    const match = /^sc[eè]ne\s+(\d+[a-z]?)(?![\p{L}\d])\s*(.*)$/iu.exec(line);
+    const match =
+        /^(?:sc[eè]ne|szene|escena|scena)\s+(\d+[a-z]?)(?![\p{L}\d])\s*(.*)$/iu.exec(
+            line,
+        );
 
     if (!match) {
         return null;

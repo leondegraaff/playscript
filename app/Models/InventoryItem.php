@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ItemKind;
+use App\Enums\Language;
 use App\Support\LocalClock;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -206,6 +207,6 @@ class InventoryItem extends Model
     /** '12,5' */
     public static function centimetres(?int $millimetres): string
     {
-        return $millimetres === null ? '?' : str_replace('.', ',', (string) ($millimetres / 10));
+        return $millimetres === null ? '?' : Language::current()->number($millimetres / 10);
     }
 }

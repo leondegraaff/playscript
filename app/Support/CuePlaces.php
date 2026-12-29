@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Enums\BlockType;
 use App\Enums\CueKind;
+use App\Enums\Language;
 use App\Models\Annotation;
 use App\Models\Cue;
 use App\Models\MusicItem;
@@ -93,7 +94,7 @@ class CuePlaces
         }
 
         $place = $this->sourceOf($cue)['place'] ?? null;
-        $isEnd = Str::lower($cue->moment ?? '') === Str::lower((string) __('messages.cue_moment.end'));
+        $isEnd = Language::isText($cue->moment ?? '', 'messages.cue_moment.end');
 
         return $place ?? [$this->scenes[$cue->scene_id] ?? PHP_INT_MAX, $isEnd ? self::END : self::START, 0, 0];
     }

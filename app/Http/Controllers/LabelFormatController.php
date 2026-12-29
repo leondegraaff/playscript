@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\LabelStyle;
+use App\Enums\Language;
 use App\Models\Inventory;
 use App\Models\LabelFormat;
 use Illuminate\Http\RedirectResponse;
@@ -77,7 +78,7 @@ class LabelFormatController extends Controller
                 $used = $layout[$margin] + $layout[$count] * $layout[$size] + ($layout[$count] - 1) * $layout[$gap];
 
                 if ($used > $layout[$page] + self::SLACK) {
-                    throw ValidationException::withMessages([$count => __('messages.label_too_large', ['size' => str_replace('.', ',', (string) round($used, 1))])]);
+                    throw ValidationException::withMessages([$count => __('messages.label_too_large', ['size' => Language::current()->number(round($used, 1))])]);
                 }
             }
         }

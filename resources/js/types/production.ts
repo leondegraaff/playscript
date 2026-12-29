@@ -1,3 +1,4 @@
+import type { Language } from '@/lib/i18n';
 export type Role = 'admin' | 'director' | 'writer' | 'actor';
 
 export type Department = 'tech' | 'set' | 'props' | 'band' | 'wardrobe';
@@ -144,6 +145,8 @@ export type ProductionSummary = {
 };
 
 export type CurrentProduction = ProductionSummary & {
+    /** Of the script. Not on pages that a device kept from before. */
+    language?: Language;
     member: {
         display_name: string;
     } & Does;

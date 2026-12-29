@@ -72,7 +72,7 @@ export default function Toolbar({
         <div
             role="toolbar"
             aria-label={t('editor.toolbar')}
-            className="flex items-center gap-1.5 overflow-x-auto border-b bg-surface px-4 py-2"
+            className="flex items-center gap-1.5 overflow-x-auto border-b bg-surface px-4 py-2 md:flex-wrap"
         >
             {(canEdit || kinds.length > 0) && (
                 <>

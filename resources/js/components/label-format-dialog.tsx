@@ -5,7 +5,7 @@ import FormDialog from '@/components/form-dialog';
 import GroupFilter from '@/components/group-filter';
 import LabelSheet from '@/components/label-sheet';
 import { Input, Select } from '@/components/ui/input';
-import { t } from '@/lib/i18n';
+import { decimal, t } from '@/lib/i18n';
 import type { LabelFormat, LabelMeasures } from '@/types';
 
 const sizes = ['width', 'height'] as const;
@@ -40,7 +40,6 @@ const usual: Record<Measure, number> = {
     shift_y: 0,
 };
 
-const written = (value: number) => String(value).replace('.', ',');
 const read = (value: string) => Number(value.replace(',', '.')) || 0;
 
 /** The measures on the package, with the sheet beside it. */
@@ -59,7 +58,7 @@ export default function LabelFormatDialog({
             Object.fromEntries(
                 [...sizes, ...sheet].map((key) => [
                     key,
-                    written(
+                    decimal(
                         format && !(format.is_roll && key.startsWith('page'))
                             ? format[key]
                             : usual[key],

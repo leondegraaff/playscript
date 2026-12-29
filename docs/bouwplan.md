@@ -14,7 +14,7 @@ Taken
 - Producties aanmaken en wisselen. Leden uitnodigen met een link, rol en afdeling toekennen.
 - Policies per rol volgens de tabel 'Rollen en rechten' in de specificatie.
 - De schil: zijbalk met navigatie op desktop, tabbalk op mobiel. Alleen items die in fase 1 bestaan.
-- Vertaalbestanden in `lang/nl`.
+- Vertaalbestanden in `lang/nl`. Sinds de talen ook in `lang/en`, zie `talen-specificatie.md`.
 
 Klaar als
 

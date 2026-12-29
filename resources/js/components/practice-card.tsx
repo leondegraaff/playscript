@@ -1,7 +1,7 @@
 import { Music } from 'lucide-react';
 import type { ReactNode, Ref } from 'react';
 import { Button } from '@/components/ui/button';
-import { t } from '@/lib/i18n';
+import { inText, t } from '@/lib/i18n';
 import { sourceLabel } from '@/lib/practice';
 import { clock } from '@/lib/recording';
 import { cn } from '@/lib/utils';
@@ -167,9 +167,7 @@ export default function PracticeCard({
                 note={
                     isSounding && hasSources
                         ? t('practice.sounding', {
-                              source:
-                                  source.charAt(0).toLowerCase() +
-                                  source.slice(1),
+                              source: inText(source),
                           })
                         : hasSources && source
                 }

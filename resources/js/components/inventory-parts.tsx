@@ -2,7 +2,7 @@ import { ImageOff, Phone } from 'lucide-react';
 import Pill from '@/components/pill';
 import { t } from '@/lib/i18n';
 import { brokenLabel, usageLabel } from '@/lib/inventory';
-import { dayLabel } from '@/lib/planning';
+import { dayInText } from '@/lib/planning';
 import { cn } from '@/lib/utils';
 import type { InventoryRow, StoragePlace } from '@/types';
 
@@ -51,7 +51,7 @@ export function ItemPills({ item }: { item: InventoryRow }) {
             {item.return_by && (
                 <Pill tone={item.is_overdue ? 'negative' : 'outline'}>
                     {t('inventory.return_before', {
-                        day: dayLabel(item.return_by).toLowerCase(),
+                        day: dayInText(item.return_by),
                     })}
                 </Pill>
             )}

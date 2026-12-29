@@ -35,10 +35,10 @@ class VoiceController extends Controller
 
     public function sample(Production $production, string $voice, TtsGenerator $generator): BinaryFileResponse
     {
-        abort_unless(TtsGenerator::isOn() && isset(VoiceCast::all()[$voice]), 404);
+        abort_unless(TtsGenerator::speaks($production) && isset(VoiceCast::all()[$voice]), 404);
 
         try {
-            return SoundFile::response($generator->sample($voice));
+            return SoundFile::response($generator->sample($production, $voice));
         } catch (ConnectionException|RequestException $error) {
             report($error);
             abort(503);

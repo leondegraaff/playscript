@@ -1,4 +1,4 @@
-import { t } from '@/lib/i18n';
+import { inText, t } from '@/lib/i18n';
 import type {
     MissingPlayer,
     ScenePick,
@@ -87,9 +87,9 @@ function missingLabel({ name, roles, answer }: MissingPlayer): string {
                   answer.from && t('answer.from', { time: answer.from }),
                   answer.until && t('answer.until', { time: answer.until }),
               ]
-                  .filter(Boolean)
-                  .join(', ')
-                  .toLowerCase(),
+                  .filter((text) => typeof text === 'string')
+                  .map(inText)
+                  .join(', '),
           })
         : name;
 }

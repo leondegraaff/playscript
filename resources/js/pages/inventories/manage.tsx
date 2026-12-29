@@ -7,7 +7,7 @@ import LabelFormatDialog from '@/components/label-format-dialog';
 import Panel from '@/components/panel';
 import { Button } from '@/components/ui/button';
 import { Input, Select } from '@/components/ui/input';
-import { t } from '@/lib/i18n';
+import { decimal, t } from '@/lib/i18n';
 import { formatName } from '@/lib/labels';
 import { update } from '@/routes/inventories';
 import * as managerRoutes from '@/routes/inventories/managers';
@@ -209,9 +209,9 @@ export default function ManageInventory({
                                         {!format.is_readable && (
                                             <span className="block text-small text-negative-fg">
                                                 {t('label.code_small', {
-                                                    size: String(
+                                                    size: decimal(
                                                         format.code_size,
-                                                    ).replace('.', ','),
+                                                    ),
                                                 })}
                                             </span>
                                         )}

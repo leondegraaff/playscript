@@ -14,7 +14,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { t } from '@/lib/i18n';
-import { longDayLabel } from '@/lib/planning';
+import { longDayInText } from '@/lib/planning';
 import { destroy as destroyMilestone } from '@/routes/productions/planning/milestones';
 import { destroy, move } from '@/routes/productions/planning/periods';
 import type { Milestone, TimelinePeriod } from '@/types';
@@ -64,8 +64,8 @@ export default function Timeline({
             subtitle={
                 first && last
                     ? t('timeline.from_until', {
-                          from: longDayLabel(first).toLowerCase(),
-                          until: longDayLabel(last).toLowerCase(),
+                          from: longDayInText(first),
+                          until: longDayInText(last),
                       })
                     : undefined
             }

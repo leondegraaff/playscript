@@ -18,9 +18,9 @@ class CalendarController extends Controller
 {
     public function show(string $token): Response
     {
-        $member = ProductionMember::query()->with('production')->where('calendar_token', $token)->firstOrFail();
+        $member = ProductionMember::query()->with('production', 'user')->where('calendar_token', $token)->firstOrFail();
 
-        return response(CalendarFeed::of($member), headers: [
+        return response(($member->user->language ?? $member->production->language)->write(fn () => CalendarFeed::of($member)), headers: [
             'Content-Type' => 'text/calendar; charset=utf-8',
             'Content-Disposition' => 'inline; filename="rooster.ics"',
             'Cache-Control' => 'private, no-cache',

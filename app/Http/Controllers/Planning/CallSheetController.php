@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Planning;
 
 use App\Enums\EventKind;
+use App\Enums\Language;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Production;
@@ -44,7 +45,7 @@ class CallSheetController extends Controller
             'version' => Paper::version($production),
             'printed' => EventText::dayOnly(LocalClock::today()),
             'link' => route('productions.planning.events.show', $place),
-            'title' => __('print.call.title').' '.Str::lower(__("planning.kind.{$event->kind->value}")),
+            'title' => __('print.call.title').' '.Language::inText(__("planning.kind.{$event->kind->value}")),
             'styles' => Paper::styles(),
             'backUrl' => route('productions.planning.events.show', $place),
             'pdfUrl' => $isPdf ? null : route('productions.planning.events.call-sheet.pdf', $place),

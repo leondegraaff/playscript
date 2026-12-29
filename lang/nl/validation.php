@@ -214,6 +214,7 @@ return [
         'email' => 'e-mailadres',
         'kind' => 'soort',
         'label' => 'periode',
+        'language' => 'taal',
         'letter' => 'letter',
         'name' => 'naam',
         'number' => 'nummer',

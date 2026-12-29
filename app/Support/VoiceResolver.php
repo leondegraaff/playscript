@@ -35,7 +35,7 @@ readonly class VoiceResolver
             ->toBase()
             ->keyBy(fn (Recording $recording) => "{$recording->block_id}-{$recording->production_member_id}");
         $this->voices = VoiceCast::of($scene->production);
-        $this->clips = ! TtsGenerator::isOn() ? collect() : TtsClip::query()
+        $this->clips = ! TtsGenerator::speaks($scene->production) ? collect() : TtsClip::query()
             ->whereIn('block_id', Block::query()->where('scene_id', $scene->id)->select('id'))
             ->get()
             ->toBase()

@@ -76,6 +76,7 @@ readonly class OfflineBundle
         return md5((string) json_encode([
             self::FORMAT,
             $this->production->slug,
+            $this->production->language,
             $this->scene->only('number', 'title'),
             $this->revision(),
             $this->roles,

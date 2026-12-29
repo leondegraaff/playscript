@@ -8,7 +8,7 @@ import PlanningPage from '@/components/planning-page';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { t } from '@/lib/i18n';
-import { dayLabel, longDayLabel } from '@/lib/planning';
+import { dayLabel, longDayInText } from '@/lib/planning';
 import { cn } from '@/lib/utils';
 import { answer as answerRoute, confirm } from '@/routes/productions/planning';
 import * as absenceRoutes from '@/routes/productions/planning/absences';
@@ -159,9 +159,7 @@ export default function MyAvailability({
                                 {round.is_confirmed
                                     ? t('availability.confirmed')
                                     : t('availability.confirm_before', {
-                                          date: longDayLabel(
-                                              round.deadline,
-                                          ).toLowerCase(),
+                                          date: longDayInText(round.deadline),
                                       })}
                             </p>
                             {round.is_for_casting && (

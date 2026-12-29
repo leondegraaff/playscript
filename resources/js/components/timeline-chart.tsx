@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Pill from '@/components/pill';
 import { t } from '@/lib/i18n';
-import { dayLabel, longDayLabel } from '@/lib/planning';
+import { dayInText, longDayLabel } from '@/lib/planning';
 import { axisOf, labelPlace, stack } from '@/lib/timeline';
 import { cn } from '@/lib/utils';
 import type { Milestone, TimelinePeriod } from '@/types';
@@ -42,7 +42,7 @@ export default function TimelineChart({
         a.date.localeCompare(b.date),
     );
     const texts = moments.map(
-        ({ name, date }) => `${name} · ${dayLabel(date).toLowerCase()}`,
+        ({ name, date }) => `${name} · ${dayInText(date)}`,
     );
     // About one percent of the width to a letter.
     const places = stack(

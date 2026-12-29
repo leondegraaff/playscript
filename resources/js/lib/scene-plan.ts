@@ -1,4 +1,4 @@
-import { t } from '@/lib/i18n';
+import { region, t } from '@/lib/i18n';
 import { move } from '@/lib/scenes';
 import type { PlanCharacter, PlanMusic, PlanScene } from '@/types';
 
@@ -66,7 +66,7 @@ export function differences({ planned, in_text }: PlanScene): {
 
 /** 'Hanna, Bram en Vera', in the order of the cast. */
 export const namesOf = (ids: number[], characters: PlanCharacter[]): string =>
-    new Intl.ListFormat('nl').format(
+    new Intl.ListFormat(region).format(
         characters.filter(({ id }) => ids.includes(id)).map(({ name }) => name),
     );
 

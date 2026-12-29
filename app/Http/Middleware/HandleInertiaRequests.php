@@ -22,6 +22,14 @@ class HandleInertiaRequests extends Middleware
     protected $rootView = 'app';
 
     /**
+     * The texts are loaded once, so another language is another page.
+     */
+    public function version(Request $request): string
+    {
+        return parent::version($request).'-'.app()->getLocale();
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function share(Request $request): array
@@ -29,6 +37,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'locale' => app()->getLocale(),
             'donationUrl' => config('app.donation_url'),
             'manualUrl' => config('app.manual_url'),
             'website' => config('app.website'),
@@ -130,6 +139,7 @@ class HandleInertiaRequests extends Middleware
             'slug' => $member->production->slug,
             'name' => $member->production->name,
             'title' => $member->production->title,
+            'language' => $member->production->language->value,
             'member' => [
                 'display_name' => $member->display_name,
                 ...$member->rolesToArray(),

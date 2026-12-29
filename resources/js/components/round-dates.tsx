@@ -11,7 +11,7 @@ import Tick from '@/components/tick';
 import { Button } from '@/components/ui/button';
 import { Input, Select } from '@/components/ui/input';
 import { t } from '@/lib/i18n';
-import { addDays, dayLabel, eventKinds, longDayLabel } from '@/lib/planning';
+import { addDays, dayLabel, eventKinds, longDayInText } from '@/lib/planning';
 import type { Round } from '@/pages/productions/planning/availability';
 import * as roundRoutes from '@/routes/productions/planning/rounds';
 import * as dateRoutes from '@/routes/productions/planning/rounds/dates';
@@ -125,9 +125,7 @@ export default function RoundDates({
                         {round.is_closed
                             ? t('round.closed')
                             : t('availability.confirm_before', {
-                                  date: longDayLabel(
-                                      round.deadline,
-                                  ).toLowerCase(),
+                                  date: longDayInText(round.deadline),
                               })}
                     </p>
                 </div>

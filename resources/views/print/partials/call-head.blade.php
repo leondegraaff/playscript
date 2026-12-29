@@ -7,7 +7,7 @@
         @foreach (array_filter([
             $event->isPublished() ? null : __('print.call.draft'),
             $count ?? null,
-            $version === null ? null : __('print.call.script', ['version' => \Illuminate\Support\Str::lcfirst($version)]),
+            $version === null ? null : __('print.call.script', ['version' => \App\Enums\Language::inText($version)]),
             __('print.call.printed', ['date' => $printed]),
         ]) as $line)
             {{ $line }}<br>

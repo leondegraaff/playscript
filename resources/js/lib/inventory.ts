@@ -1,5 +1,5 @@
 import { t } from '@/lib/i18n';
-import { dayLabel } from '@/lib/planning';
+import { dayInText } from '@/lib/planning';
 import type {
     InventoryLoan,
     InventoryRow,
@@ -94,7 +94,7 @@ export const usageLine = ({
         name,
         subject,
         pieces(quantity),
-        until && t('inventory.until', { day: dayLabel(until).toLowerCase() }),
+        until && t('inventory.until', { day: dayInText(until) }),
     ]
         .filter(Boolean)
         .join(', ');

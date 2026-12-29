@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Fact, Facts } from '@/components/work-detail';
 import { t } from '@/lib/i18n';
 import { loanLabel, usageLine, usageLines } from '@/lib/inventory';
-import { dayLabel } from '@/lib/planning';
+import { dayInText } from '@/lib/planning';
 import { index as labels } from '@/routes/inventories/labels';
 import * as loanRoutes from '@/routes/inventories/loans';
 import { destroy, edit, remove } from '@/routes/inventories/items';
@@ -142,7 +142,7 @@ export default function InventoryItem({
                             }
                         >
                             {t('inventory.return_before', {
-                                day: dayLabel(item.return_by).toLowerCase(),
+                                day: dayInText(item.return_by),
                             })}
                         </p>
                     )}

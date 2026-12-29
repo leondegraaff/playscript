@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl" @if ($pdfUrl && $appearance !== \App\Enums\Appearance::System) data-theme="{{ $appearance->value }}" @endif>
+<html lang="{{ app()->getLocale() }}" @if ($pdfUrl && $appearance !== \App\Enums\Appearance::System) data-theme="{{ $appearance->value }}" @endif>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">

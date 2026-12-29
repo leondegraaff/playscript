@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Select } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { speakersOf } from '@/hooks/use-practice';
+import { useScriptLanguage } from '@/hooks/use-script-language';
 import { t } from '@/lib/i18n';
 import { tempoLabel, tempos, voicesIn } from '@/lib/practice';
 import { cn } from '@/lib/utils';
@@ -152,6 +153,7 @@ function Voices({
     tempo: number;
     urlOf: (card: PracticeCard) => string | null;
 }) {
+    const language = useScriptLanguage();
     const [playing, setPlaying] = useState<string | null>(null);
     const player = useRef<VoicePlayer | null>(null);
     const stop = useRef<AbortController | null>(null);
@@ -174,7 +176,7 @@ function Voices({
         }
 
         const { signal } = (stop.current = new AbortController());
-        player.current ??= new VoicePlayer(speakersOf(cards));
+        player.current ??= new VoicePlayer(speakersOf(cards), language);
         player.current.unlock();
         setPlaying(speaker);
         void player.current

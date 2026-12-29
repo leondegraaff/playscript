@@ -56,7 +56,7 @@ class ProductionMemberController extends Controller
         $email = $request->validated('email');
 
         if ($email !== null) {
-            Notification::route('mail', $email)->notify(new ProductionInvitation($member));
+            Notification::route('mail', $email)->notify((new ProductionInvitation($member))->locale($production->language->value));
         }
 
         Inertia::flash('toast', [

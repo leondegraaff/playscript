@@ -1,4 +1,4 @@
-import { t } from '@/lib/i18n';
+import { region, t } from '@/lib/i18n';
 import type { PracticeCard, PracticeMode, PracticeSettings } from '@/types';
 
 export const practiceModes: PracticeMode[] = [
@@ -191,8 +191,7 @@ export function voicesIn(cards: PracticeCard[]): SpeakerVoice[] {
     });
 }
 
-export const tempoLabel = (tempo: number) =>
-    `${tempo.toLocaleString('nl-NL')}×`;
+export const tempoLabel = (tempo: number) => `${tempo.toLocaleString(region)}×`;
 
 /** What stays on this device: where someone was, and what they knew. */
 export type Bookmark = {

@@ -1,4 +1,4 @@
-import { t } from '@/lib/i18n';
+import { region, t } from '@/lib/i18n';
 import { roleLabel } from '@/lib/members';
 import type { Answer, EventKind, EventRow, PlanningMember } from '@/types';
 
@@ -15,12 +15,12 @@ export const eventKinds: EventKind[] = [
 export const hasCallSheet = (kind: EventKind) =>
     kind !== 'build_day' && kind !== 'fitting';
 
-const short = new Intl.DateTimeFormat('nl-NL', {
+const short = new Intl.DateTimeFormat(region, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
 });
-const long = new Intl.DateTimeFormat('nl-NL', {
+const long = new Intl.DateTimeFormat(region, {
     weekday: 'short',
     day: 'numeric',
     month: 'long',
@@ -35,11 +35,17 @@ function parse(date: string): Date {
     return new Date(year, month - 1, day);
 }
 
+/** 'di 10 nov' */
+export const dayInText = (date: string) => short.format(parse(date));
+
 /** 'Di 10 nov' */
-export const dayLabel = (date: string) => capital(short.format(parse(date)));
+export const dayLabel = (date: string) => capital(dayInText(date));
+
+/** 'di 10 november' */
+export const longDayInText = (date: string) => long.format(parse(date));
 
 /** 'Di 10 november' */
-export const longDayLabel = (date: string) => capital(long.format(parse(date)));
+export const longDayLabel = (date: string) => capital(longDayInText(date));
 
 /** Today on the clock of whoever looks. */
 export function today(now = new Date()): string {

@@ -42,7 +42,7 @@ class CharacterController extends Controller
                 ]),
             'generations' => $production->generations()->get(['id', 'letter', 'label']),
             // To choose from; none without the server or the right.
-            'voices' => TtsGenerator::isOn() && $request->user()->can('chooseVoices', $production) ? array_keys(VoiceCast::all()) : [],
+            'voices' => TtsGenerator::speaks($production) && $request->user()->can('chooseVoices', $production) ? array_keys(VoiceCast::all()) : [],
             'members' => $production->members()->orderBy('display_name')->get(['id', 'display_name']),
         ]);
     }

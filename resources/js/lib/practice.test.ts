@@ -10,7 +10,7 @@ import {
     stepsOf,
     voicesIn,
 } from '@/lib/practice';
-import { dutchVoices, voiceIndex } from '@/lib/voice';
+import { deviceVoices, voiceIndex } from '@/lib/voice';
 import type { PracticeCard } from '@/types';
 
 const line = (
@@ -169,8 +169,8 @@ describe('practice', () => {
         const own = { lang: 'nl-NL', localService: true };
         const online = { lang: 'nl_BE', localService: false };
         const english = { lang: 'en-GB', localService: true };
-        expect(dutchVoices([online, english, own])).toEqual([own]);
-        expect(dutchVoices([online, english])).toEqual([online]);
+        expect(deviceVoices([online, english, own], 'nl')).toEqual([own]);
+        expect(deviceVoices([online, english], 'nl')).toEqual([online]);
     });
 
     it('forgets a bookmark that no longer fits', () => {

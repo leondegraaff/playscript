@@ -1,5 +1,6 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 import Field from '@/components/field';
+import { LanguageOptions } from '@/components/language-select';
 import PageHeader from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Input, Select } from '@/components/ui/input';
@@ -12,6 +13,8 @@ export default function CreateProduction({
     /** That this user knows; with only one there is nothing to choose. */
     inventories: { id: number; name: string }[];
 }) {
+    const { locale } = usePage().props;
+
     return (
         <>
             <Head title={t('productions.new')} />
@@ -43,6 +46,19 @@ export default function CreateProduction({
                             error={errors.year}
                         >
                             <Input id="year" name="year" inputMode="numeric" />
+                        </Field>
+                        <Field
+                            name="language"
+                            label={t('production.language')}
+                            error={errors.language}
+                        >
+                            <Select
+                                id="language"
+                                name="language"
+                                defaultValue={locale}
+                            >
+                                <LanguageOptions />
+                            </Select>
                         </Field>
                         {inventories.length > 1 && (
                             <Field

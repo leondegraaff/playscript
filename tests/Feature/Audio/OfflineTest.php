@@ -148,7 +148,7 @@ test('settings can be sent later', function () {
 test('the files of the tool exist, with the page of a scene and its fonts', function () {
     $files = ShellFiles::all();
     expect($files)->not->toBeEmpty()
-        ->and(implode(' ', $files))->toContain('/build/assets/scene-', '/build/assets/offline-', '.css', '.woff2');
+        ->and(implode(' ', $files))->toContain('/build/assets/scene-', '/build/assets/offline-', '/build/assets/nl-', '.css', '.woff2');
 
     foreach ($files as $file) {
         expect(is_file(public_path($file)))->toBeTrue();

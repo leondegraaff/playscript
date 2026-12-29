@@ -12,6 +12,12 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/css/print.css',
                 'resources/js/app.tsx',
+                'resources/js/lang/nl.ts',
+                'resources/js/lang/en.ts',
+                'resources/js/lang/de.ts',
+                'resources/js/lang/fr.ts',
+                'resources/js/lang/es.ts',
+                'resources/js/lang/it.ts',
             ],
             refresh: true,
         }),
@@ -35,6 +41,7 @@ export default defineConfig({
     },
     test: {
         include: ['resources/js/**/*.test.ts'],
+        setupFiles: ['resources/js/lang/nl.ts'],
     },
     lint: {
         ignorePatterns: [

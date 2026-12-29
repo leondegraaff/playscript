@@ -35,7 +35,7 @@
                     style="left: {{ $left }}mm; top: {{ $top }}mm{{ $label === null ? '' : "; --name: {$layout->nameSize($label['name'])}mm" }}"
                 >
                     @if ($label === null)
-                        <p class="try">{{ str_replace('.', ',', $layout->width) }} × {{ str_replace('.', ',', $layout->height) }} mm</p>
+                        <p class="try">{{ \App\Enums\Language::current()->number($layout->width) }} × {{ \App\Enums\Language::current()->number($layout->height) }} mm</p>
                     @else
                         @if ($layout->style === LabelStyle::Tag)
                             <span class="hole"></span>
