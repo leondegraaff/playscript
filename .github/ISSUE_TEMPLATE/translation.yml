@@ -1,0 +1,33 @@
+name: Vertaling / Translation
+description: Een woord dat in jouw taal anders heet / A word that is different in your language
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Schrijf in je eigen taal. / Write in your own language. / Schreib in deiner Sprache. / Écris dans ta langue. / Escribe en tu idioma. / Scrivi nella tua lingua.
+  - type: dropdown
+    id: language
+    attributes:
+      label: Taal / Language
+      options:
+        - English
+        - Deutsch
+        - Français
+        - Español
+        - Italiano
+        - Nederlands
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: Wat staat er nu, en op welk scherm? / What does it say now, and on which screen?
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: Wat moet het zijn? / What should it be?
+    validations:
+      required: true

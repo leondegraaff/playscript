@@ -18,7 +18,9 @@
 
 PlayScript is een webapplicatie voor de hele productie van een toneelstuk of musical. Je verzamelt er ideeën en schrijft er het script, en daaruit komen de versies voor spelers, techniek, decor en rekwisieten. Verandert het script, dan veranderen de lijsten mee. Je plant er ook de repetities, spelers oefenen er hun tekst en elke afdeling houdt er haar werk bij.
 
-Je zet het op je eigen server. Scripts, foto's en opnames blijven van jullie. De interface is er in het Nederlands, en als beta in het Engels, Duits, Frans, Spaans en Italiaans.
+Je zet het op je eigen server. Scripts, foto's en opnames blijven van jullie.
+
+PlayScript is er in zes talen: Nederlands en, als beta, [English](https://github.com/leondegraaff/playscript/wiki/Talen#english) · [Deutsch](https://github.com/leondegraaff/playscript/wiki/Talen#deutsch) · [Français](https://github.com/leondegraaff/playscript/wiki/Talen#français) · [Español](https://github.com/leondegraaff/playscript/wiki/Talen#español) · [Italiano](https://github.com/leondegraaff/playscript/wiki/Talen#italiano). Dat geldt voor de knoppen, menu's en mails; je script wordt niet vertaald. Nog niet alles werkt in elke taal, zoals de computerstem van de server.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/script-donker.png">

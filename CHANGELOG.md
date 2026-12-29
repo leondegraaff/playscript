@@ -6,7 +6,7 @@ Maak voor elke update een [back-up](https://github.com/leondegraaff/playscript/w
 
 **Nieuw**
 
-- PlayScript is er ook in het Engels, Duits, Frans, Spaans en Italiaans. Die vertalingen zijn nog beta: een verbetering geef je door via een [issue](https://github.com/leondegraaff/playscript/issues). Ieder kiest de eigen taal bij Instellingen, Weergave, of onder het inlogvenster. Mails en meldingen gaan mee.
+- PlayScript is er ook in het Engels, Duits, Frans, Spaans en Italiaans. Die vertalingen zijn nog beta: een verbetering geef je door via een [issue](https://github.com/leondegraaff/playscript/issues). Ieder kiest de eigen taal bij Instellingen, Weergave, of onder het inlogvenster. Mails en meldingen gaan mee. Het script zelf wordt niet vertaald.
 - Per productie kies je de taal van het script, onderaan het dashboard. Prints, de oproeplijst en de voorleesstem volgen die taal. In een andere taal dan Nederlands leest de browser voor, want de stem van de server spreekt alleen Nederlands.
 
 **Verbeterd**
