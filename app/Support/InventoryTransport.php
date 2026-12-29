@@ -2,11 +2,15 @@
 
 namespace App\Support;
 
+use App\Models\InventoryItem;
+use App\Models\InventoryLoan;
 use App\Models\InventoryUse;
 use App\Models\Production;
 use App\Models\StoragePlace;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * What a production collects and brings back, by place and there by spot.
@@ -44,11 +48,56 @@ class InventoryTransport
             ->update(['collected_at' => $isDone ? now() : null, 'collected_by' => $isDone ? $by->id : null]);
     }
 
-    public static function tickReturned(InventoryUse $use, User $by, bool $isDone): void
+    /**
+     * What comes with something that is back: how many of it, how many of
+     * those are broken, and why.
+     *
+     * @return array<string, list<string>>
+     */
+    public static function rules(InventoryUse|InventoryLoan $out, Request $request): array
     {
-        InventoryUse::query()->whereKey($use->id)->whereNotNull('collected_at')
-            ->when($isDone, fn ($query) => $query->whereNull('returned_at'))
-            ->update(['returned_at' => $isDone ? now() : null, 'returned_by' => $isDone ? $by->id : null]);
+        return [
+            'quantity' => ['integer', "between:1,{$out->quantity}"],
+            'broken_quantity' => ['integer', 'between:0,'.max(1, min($out->quantity, $request->integer('quantity', $out->quantity)))],
+            'state_note' => ['nullable', 'string', 'max:255'],
+        ];
+    }
+
+    /**
+     * It lies where it belongs. A second click does not break another one, and
+     * what stays away gets a row of its own.
+     *
+     * @param  array<string, mixed>  $data  what passed the rules
+     */
+    public static function bringBack(InventoryUse|InventoryLoan $out, User $by, array $data): void
+    {
+        DB::transaction(function () use ($out, $by, $data): void {
+            $item = InventoryItem::query()->whereKey($out->inventory_item_id)->lockForUpdate()->sole();
+            $out->refresh();
+
+            if ($out->returned_at !== null || ($out instanceof InventoryUse && $out->collected_at === null)) {
+                return;
+            }
+
+            $quantity = min($out->quantity, (int) ($data['quantity'] ?? $out->quantity));
+
+            if ($quantity < $out->quantity) {
+                $out->replicate()->fill(['quantity' => $out->quantity - $quantity])->save();
+            }
+
+            $out->update(['quantity' => $quantity, 'returned_at' => now(), 'returned_by' => $by->id]);
+            $broken = min($quantity, (int) ($data['broken_quantity'] ?? 0));
+
+            if ($broken > 0) {
+                $item->markBroken($broken, $data['state_note'] ?? null);
+            }
+        });
+    }
+
+    /** After a wrong tick. */
+    public static function takeBack(InventoryUse $use): void
+    {
+        InventoryUse::query()->whereKey($use->id)->update(['returned_at' => null, 'returned_by' => null]);
     }
 
     /** What is still away when the production closes. */

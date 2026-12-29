@@ -25,10 +25,14 @@ use App\Http\Controllers\ImportController;
 use App\Http\Controllers\InventoryAdoptionController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\InventoryItemController;
+use App\Http\Controllers\InventoryLoanController;
 use App\Http\Controllers\InventoryUseController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\JoinController;
 use App\Http\Controllers\JoinLinkController;
+use App\Http\Controllers\LabelController;
+use App\Http\Controllers\LabelFormatController;
+use App\Http\Controllers\LabelScanController;
 use App\Http\Controllers\LookController;
 use App\Http\Controllers\MakeupController;
 use App\Http\Controllers\ManifestController;
@@ -90,6 +94,16 @@ Route::middleware('throttle:30,1')->group(function () {
 Route::get('meedoen/{token}', [JoinController::class, 'show'])->middleware('throttle:120,1')->name('join.show');
 Route::post('meedoen/{token}', [JoinController::class, 'store'])->middleware('throttle:join')->name('join.store');
 
+// On the label of an item. Everybody may open it; see the controller for what they get.
+Route::prefix('l/{code}')->name('labels.')->where(['code' => '[A-Za-z0-9]{8}'])->middleware('cache.headers:no_store')->group(function () {
+    Route::get('/', [LabelScanController::class, 'show'])->middleware('throttle:120,1')->name('show');
+    Route::middleware('auth')->group(function () {
+        Route::post('take', [LabelScanController::class, 'take'])->name('take');
+        Route::put('back', [LabelScanController::class, 'back'])->name('back');
+        Route::post('undo', [LabelScanController::class, 'undo'])->name('undo');
+    });
+});
+
 // The address of a large screen. It has a key of its own instead of a user.
 Route::prefix('scherm')->name('display.')->middleware('cache.headers:no_store')->group(function () {
     Route::get('/', [DisplayScreenController::class, 'show'])->name('show');
@@ -135,9 +149,13 @@ Route::middleware('auth')->group(function () {
             Route::get('photos/{photo}/small', [InventoryItemController::class, 'smallPhoto'])->name('photos.small');
             Route::put('photos/{photo}/first', [InventoryItemController::class, 'firstPhoto'])->name('photos.first');
             Route::delete('photos/{photo}', [InventoryItemController::class, 'destroyPhoto'])->name('photos.destroy');
+            Route::post('items/{item}/loans', [InventoryLoanController::class, 'store'])->name('loans.store');
+            Route::patch('loans/{loan}', [InventoryLoanController::class, 'update'])->name('loans.update');
+            Route::put('loans/{loan}/returned', [InventoryLoanController::class, 'returned'])->name('loans.returned');
             Route::get('places', [StoragePlaceController::class, 'index'])->name('places.index');
-            Route::get('places/{place}/stickers', [StoragePlaceController::class, 'stickers'])->name('stickers');
-            Route::get('places/{place}/stickers/pdf', [StoragePlaceController::class, 'stickers'])->name('stickers.pdf');
+            Route::get('labels', [LabelController::class, 'index'])->name('labels.index');
+            Route::get('labels/print', [LabelController::class, 'print'])->name('labels.print');
+            Route::get('labels/pdf', [LabelController::class, 'print'])->name('labels.pdf');
 
             Route::middleware('can:manage,inventory')->group(function () {
                 Route::get('edit', [InventoryController::class, 'edit'])->name('edit');
@@ -149,6 +167,9 @@ Route::middleware('auth')->group(function () {
                 Route::post('places', [StoragePlaceController::class, 'store'])->name('places.store');
                 Route::patch('places/{place}', [StoragePlaceController::class, 'update'])->name('places.update');
                 Route::delete('places/{place}', [StoragePlaceController::class, 'destroy'])->name('places.destroy');
+                Route::post('label-formats', [LabelFormatController::class, 'store'])->name('label-formats.store');
+                Route::patch('label-formats/{labelFormat}', [LabelFormatController::class, 'update'])->name('label-formats.update');
+                Route::delete('label-formats/{labelFormat}', [LabelFormatController::class, 'destroy'])->name('label-formats.destroy');
                 Route::put('uses/{use}/returned', [InventoryUseController::class, 'returnedTo'])->name('uses.returned');
             });
         });

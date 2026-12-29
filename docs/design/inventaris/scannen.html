@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schets: een label scannen</title>
+<link rel="stylesheet" href="../fase-5/schets.css"><link rel="stylesheet" href="../aanmelden-rolverdeling/mensen.css"><link rel="stylesheet" href="inventaris.css"><link rel="stylesheet" href="labels.css"><script src="../fase-5/schets.js"></script><script src="../aanmelden-rolverdeling/mensen.js"></script><script src="spullen.js"></script><script src="labels.js"></script></head><body>
+<main>
+<header><div><h1>Een label scannen</h1></div></header>
+<nav class="tabs" aria-label="Inventaris"></nav>
+<div class="phones"></div>
+</main>
+<script>
+inventoryPage('Scannen');
+const jas = byId('jas'), spot = byId('spot');
+const top3 = (i, pill, line) => `${photo(i.id, i.name)}<div><h2>${i.name}</h2><p class="muted">${line}</p></div><div class="words">${pill}</div>`;
+const home = (i) => `<p><b>${place(i.place).name}</b><br><span class="muted">${i.shelf}</span></p>`;
+const count = (n, max) => `<label class="f">Hoeveel<input class="in" type="number" min="1" max="${max}" value="${n}"></label>`;
+const seg = (lent) => `<div class="for" role="group" aria-label="Voor wie"><button class="chip" aria-pressed="${!lent}">Productie</button><button class="chip" aria-pressed="${lent}">Uitlenen</button></div>`;
+const ok = '<svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>';
+const screens = [
+  ['1. Je scant de jas', `${top3(jas, '<span class="pill quiet">Vrij</span>', 'Maat 52')}${home(jas)}<button class="btn main big">Ik neem dit mee</button><button class="btn">Bekijk alles</button>`],
+  ['2. Mee voor een productie', `<h2>Theaterspot</h2><p class="muted">5 van 6 vrij</p>${seg(false)}<label class="f">Productie<select class="in"><option>${NOW}</option><option>${OTHER}</option></select></label>${count(2, 5)}<button class="btn main big">Neem 2 mee</button>`],
+  ['2. Of uitgeleend', `<h2>Uniformjas</h2><p class="muted">Maat 52</p>${seg(true)}<label class="f">Aan wie<input class="in" value="Marieke"></label><label class="f">Telefoonnummer<input class="in" type="tel" value="06 00 00 00 03"></label><label class="f">Terug voor<input class="in" type="date" value="2027-03-14"></label><button class="btn main big">Leen uit</button>`],
+  ['3. Je scant hem weer', `${top3(jas, '<span class="pill no">Uitgeleend aan Marieke</span><span class="pill">Tot zo 14 mrt</span>', 'Maat 52')}<button class="btn main big">Ligt terug</button><button class="btn">Kapot terug</button>`],
+  ['4. Waar hij hoort', `<div class="done">${ok}<h2>Uniformjas is terug</h2></div><div class="card" style="padding:16px;display:grid;gap:4px"><span class="muted">Hang hem in</span><b style="font-size:20px">Rek A</b><span>Kledingzolder</span></div><button class="btn">Vergissing</button>`],
+  ['Zonder account', `<div class="done"><span class="muted">Dit is van</span><h2>${group.name}</h2></div><a class="btn main big" href="#">Bel ${group.phone}</a><a class="btn" href="#">${group.mail}</a><a class="btn" href="#">Inloggen</a>`],
+];
+$('.phones').innerHTML = screens.map(([t, html]) => `<figure><figcaption class="muted">${t}</figcaption><div class="phone"><div class="body">${html}</div></div></figure>`).join('');
+</script></body></html>

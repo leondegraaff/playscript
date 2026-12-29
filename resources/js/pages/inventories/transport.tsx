@@ -215,6 +215,8 @@ function TransportLine({
             {returnUrl && (
                 <InventoryReturn
                     name={line.name}
+                    quantity={line.quantity}
+                    isBroken
                     url={returnUrl}
                     trigger={
                         <Button

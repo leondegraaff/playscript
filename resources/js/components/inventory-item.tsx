@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import ConfirmDialog from '@/components/confirm-dialog';
 import { Call, ItemPills, PlaceContact } from '@/components/inventory-parts';
+import InventoryLend from '@/components/inventory-loan';
 import InventoryReturn from '@/components/inventory-return';
 import InventoryTake from '@/components/inventory-take';
 import { photoWithThumb } from '@/components/photo';
@@ -12,8 +13,10 @@ import Pill from '@/components/pill';
 import { Button } from '@/components/ui/button';
 import { Fact, Facts } from '@/components/work-detail';
 import { t } from '@/lib/i18n';
-import { usageLine, usageLines } from '@/lib/inventory';
+import { loanLabel, usageLine, usageLines } from '@/lib/inventory';
 import { dayLabel } from '@/lib/planning';
+import { index as labels } from '@/routes/inventories/labels';
+import * as loanRoutes from '@/routes/inventories/loans';
 import { destroy, edit, remove } from '@/routes/inventories/items';
 import * as photoRoutes from '@/routes/inventories/photos';
 import { returned } from '@/routes/inventories/uses';
@@ -50,6 +53,7 @@ export default function InventoryItem({
         {
             ...item.usage,
             others: others.filter(({ name }) => !isListed(name)),
+            lent: [],
         },
         isListed(here?.name) ? undefined : here?.name,
     );
@@ -177,6 +181,7 @@ export default function InventoryItem({
                                     ? inventory.is_manager && (
                                           <InventoryReturn
                                               name={item.name}
+                                              quantity={use.quantity}
                                               url={returned.url({
                                                   inventory: inventory.id,
                                                   use: use.id,
@@ -210,6 +215,66 @@ export default function InventoryItem({
                     </ul>
                 </div>
             )}
+            {item.loans.length > 0 && (
+                <div className="flex flex-col gap-1">
+                    <h3 className="font-semibold">{t('inventory.lent')}</h3>
+                    <ul>
+                        {item.loans.map((loan) => (
+                            <li
+                                key={loan.id}
+                                className="flex flex-wrap items-center justify-between gap-2 border-t border-soft py-1 first:border-t-0"
+                            >
+                                <div className="flex min-w-0 flex-col">
+                                    <span
+                                        className={
+                                            loan.is_late
+                                                ? 'break-words text-negative-fg'
+                                                : 'break-words'
+                                        }
+                                    >
+                                        {loanLabel(loan)}
+                                    </span>
+                                    {loan.borrower_phone && (
+                                        <Call number={loan.borrower_phone} />
+                                    )}
+                                </div>
+                                <span className="flex gap-2">
+                                    <InventoryLend
+                                        name={item.name}
+                                        max={item.quantity}
+                                        loan={loan}
+                                        form={loanRoutes.update.form({
+                                            inventory: inventory.id,
+                                            loan: loan.id,
+                                        })}
+                                        trigger={
+                                            <Button
+                                                variant="ghost"
+                                                aria-label={`${t('common.edit')}: ${loan.borrower_name}`}
+                                            >
+                                                {t('common.edit')}
+                                            </Button>
+                                        }
+                                    />
+                                    <InventoryReturn
+                                        name={item.name}
+                                        quantity={loan.quantity}
+                                        url={loanRoutes.returned.url({
+                                            inventory: inventory.id,
+                                            loan: loan.id,
+                                        })}
+                                        trigger={
+                                            <Button variant="outline">
+                                                {t('inventory.is_back')}
+                                            </Button>
+                                        }
+                                    />
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
             {item.history.length > 0 && (
                 <div>
                     <h3 className="font-semibold">{t('inventory.history')}</h3>
@@ -225,6 +290,29 @@ export default function InventoryItem({
             <div className="flex flex-wrap gap-2">
                 {here && !item.is_removed && (
                     <InventoryTake item={item} production={here} />
+                )}
+                {!item.is_removed && (
+                    <>
+                        <InventoryLend
+                            name={item.name}
+                            max={item.quantity}
+                            form={loanRoutes.store.form(place)}
+                            trigger={
+                                <Button variant="outline">
+                                    {t('inventory.lend')}
+                                </Button>
+                            }
+                        />
+                        <Button variant="outline" asChild>
+                            <Link
+                                href={labels(inventory.id, {
+                                    query: { items: item.id },
+                                })}
+                            >
+                                {t('label.print')}
+                            </Link>
+                        </Button>
+                    </>
                 )}
                 {item.can_remove && (
                     <Button

@@ -60,9 +60,9 @@ class DemoProductionSeeder extends Seeder
         ['Houten stoel', ItemKind::Set, 'Links achterin', ['quantity' => 12, 'width_mm' => 420, 'height_mm' => 880, 'depth_mm' => 450, 'keywords' => 'keuken, bruin']],
         ['Deur met kozijn', ItemKind::Set, 'Links achterin', ['width_mm' => 950, 'height_mm' => 2100, 'depth_mm' => 300, 'transport' => 'Met twee mensen tillen', 'keywords' => 'wand, groen']],
         ['Olielamp, koper', ItemKind::Prop, 'Stelling 1', ['width_mm' => 140, 'height_mm' => 320, 'depth_mm' => 140, 'keywords' => 'licht, oud']],
-        ['Leren koffer', ItemKind::Prop, 'Stelling 1', ['width_mm' => 620, 'height_mm' => 425, 'depth_mm' => 200, 'keywords' => 'reis, bruin', 'needs_repair' => true, 'state_note' => 'Slot klemt']],
+        ['Leren koffer', ItemKind::Prop, 'Stelling 1', ['width_mm' => 620, 'height_mm' => 425, 'depth_mm' => 200, 'keywords' => 'reis, bruin', 'broken_quantity' => 1, 'state_note' => 'Slot klemt']],
         ['Draaischijftelefoon', ItemKind::Prop, 'Stelling 2', ['quantity' => 2, 'keywords' => 'zwart, jaren 50']],
-        ['Schijnwerper', ItemKind::Equipment, 'Stelling 2', ['quantity' => 4, 'keywords' => 'lamp']],
+        ['Schijnwerper', ItemKind::Equipment, 'Stelling 2', ['quantity' => 6, 'keywords' => 'lamp', 'broken_quantity' => 1, 'state_note' => 'Geeft geen licht']],
         ['Zeemansjas', ItemKind::Clothing, 'Rek kleding', ['size' => '52', 'keywords' => 'blauw, wol']],
         ['Avondjurk', ItemKind::Clothing, 'Rek kleding', ['size' => '40', 'keywords' => 'rood, lang', 'lender_name' => 'Toneelgroep De Brug', 'lender_phone' => '06 00 00 00 02', 'return_by' => '2026-12-01']],
         ['Servies', ItemKind::Prop, 'Kist 1', ['quantity' => 24, 'keywords' => 'borden, kopjes, keuken']],
@@ -387,7 +387,7 @@ class DemoProductionSeeder extends Seeder
     private function inventory(Production $production): void
     {
         $director = $production->members()->orderBy('id')->firstOrFail();
-        $inventory = Inventory::query()->create(['name' => 'Zolder en schuur']);
+        $inventory = Inventory::query()->create(['name' => 'Zolder en schuur', 'owner_name' => 'Toneelgroep De Vuurtoren', 'owner_phone' => '06 00 00 00 00']);
         $inventory->managers()->attach($director->user_id);
         $production->forceFill(['inventory_id' => $inventory->id])->save();
 
@@ -407,6 +407,7 @@ class DemoProductionSeeder extends Seeder
 
         $item = fn (string $name) => $inventory->items()->where('name', $name)->sole();
         $take = app(TakeFromInventory::class);
+        $item('Servies')->loans()->create(['quantity' => 6, 'borrower_name' => 'Marieke', 'borrower_phone' => '06 00 00 00 03', 'return_by' => LocalClock::now()->addWeeks(2)->toDateString()]);
         $take->handle($production, $item('Olielamp, koper'), 1, $production->props()->where('name', 'Olielamp')->sole());
         $take->handle($production, $item('Houten stoel'), 8);
         InventoryTransport::tickCollected($take->handle($production, $item('Schijnwerper'), 2), $director->user()->firstOrFail(), true);

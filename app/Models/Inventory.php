@@ -18,9 +18,12 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
  *
  * @property int $id
  * @property string $name
+ * @property string|null $owner_name on the labels, for everybody who finds one
+ * @property string|null $owner_phone
+ * @property string|null $owner_email
  * @property-read Collection<int, User> $managers
  */
-#[Fillable(['name'])]
+#[Fillable(['name', 'owner_name', 'owner_phone', 'owner_email'])]
 class Inventory extends Model
 {
     /**
@@ -69,6 +72,34 @@ class Inventory extends Model
     public function uses(): HasManyThrough
     {
         return $this->hasManyThrough(InventoryUse::class, InventoryItem::class);
+    }
+
+    /**
+     * @return HasManyThrough<InventoryLoan, InventoryItem, $this>
+     */
+    public function loans(): HasManyThrough
+    {
+        return $this->hasManyThrough(InventoryLoan::class, InventoryItem::class);
+    }
+
+    /**
+     * Sizes of labels that the group has at home.
+     *
+     * @return HasMany<LabelFormat, $this>
+     */
+    public function labelFormats(): HasMany
+    {
+        return $this->hasMany(LabelFormat::class)->orderBy('name')->orderBy('id');
+    }
+
+    /**
+     * What is on a label. This is all that a stranger gets to read.
+     *
+     * @return array{name: string|null, phone: string|null, email: string|null}
+     */
+    public function owner(): array
+    {
+        return ['name' => $this->owner_name, 'phone' => $this->owner_phone, 'email' => $this->owner_email];
     }
 
     /**

@@ -13,7 +13,8 @@ import { Input, Textarea } from '@/components/ui/input';
 import { t } from '@/lib/i18n';
 import { pieces } from '@/lib/inventory';
 import { cn } from '@/lib/utils';
-import { show, stickers } from '@/routes/inventories';
+import { show } from '@/routes/inventories';
+import { index as labels } from '@/routes/inventories/labels';
 import * as placeRoutes from '@/routes/inventories/places';
 import type { InventoryHead, InventoryRow, StoragePlace } from '@/types';
 
@@ -122,14 +123,13 @@ export default function Places({
                             <div className="flex flex-wrap gap-2">
                                 {place.spots.length > 0 && (
                                     <Button variant="outline" asChild>
-                                        <a
-                                            href={stickers.url({
-                                                inventory: inventory.id,
-                                                place: place.id,
+                                        <Link
+                                            href={labels(inventory.id, {
+                                                query: { place: place.id },
                                             })}
                                         >
-                                            {t('inventory.stickers')}
-                                        </a>
+                                            {t('label.print')}
+                                        </Link>
                                     </Button>
                                 )}
                                 {inventory.is_manager && (

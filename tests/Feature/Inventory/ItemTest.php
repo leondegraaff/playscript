@@ -56,6 +56,7 @@ test('what cannot be is refused', function (array $data, string $field) {
 })->with([
     [['width' => 'breed'], 'width'],
     [['quantity' => 0], 'quantity'],
+    [['quantity' => 6, 'broken_quantity' => 7], 'broken_quantity'],
     [['return_by' => '2027-05-01'], 'lender_name'],
     [['storage_place_id' => 999], 'storage_place_id'],
     [['kind' => 'dier'], 'kind'],
@@ -82,7 +83,7 @@ test('searching finds words in any order, without capitals or accents', function
 
 test('the filters', function () {
     Carbon::setTestNow('2027-05-02 12:00:00');
-    ($this->add)(['name' => 'Lamp', 'needs_repair' => true]);
+    ($this->add)(['name' => 'Lamp', 'broken_quantity' => 1]);
     ($this->add)(['name' => 'Jas', 'kind' => 'clothing', 'size' => '52', 'lender_name' => 'Ria', 'return_by' => '2027-05-01']);
     expect(($this->names)(['only' => 'repair']))->toBe(['Lamp'])
         ->and(($this->names)(['only' => 'borrowed']))->toBe(['Jas'])

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+    brokenLabel,
     subjectOf,
     usageLabel,
     usageLine,
@@ -7,16 +8,36 @@ import {
     whereLabel,
 } from './inventory';
 
-const usage = (free: number) => ({ here: 0, free, others: [] });
+const usage = (free: number) => ({
+    here: 0,
+    free,
+    others: [],
+    lent: [],
+});
 
 describe('usageLabel', () => {
     it('says what is free', () => {
-        expect(usageLabel({ quantity: 1, usage: usage(1) }).label).toBe('Vrij');
-        expect(usageLabel({ quantity: 1, usage: usage(0) }).label).toBe(
-            'In gebruik',
+        expect(usageLabel({ quantity: 1, usage: usage(1) })?.label).toBe(
+            'Vrij',
         );
-        expect(usageLabel({ quantity: 12, usage: usage(8) }).label).toBe(
+        expect(
+            usageLabel({
+                quantity: 1,
+                usage: { here: 1, free: 0, others: [], lent: [] },
+            })?.label,
+        ).toBe('In gebruik');
+        expect(usageLabel({ quantity: 12, usage: usage(8) })?.label).toBe(
             '8 van 12 vrij',
+        );
+    });
+
+    it('does not call it in use when it is broken', () => {
+        expect(usageLabel({ quantity: 1, usage: usage(0) })).toBeNull();
+        expect(brokenLabel({ quantity: 1, broken_quantity: 1 })).toBe(
+            'Repareren',
+        );
+        expect(brokenLabel({ quantity: 6, broken_quantity: 1 })).toBe(
+            '1 repareren',
         );
     });
 
@@ -38,10 +59,22 @@ describe('usageLines', () => {
                     others: [
                         { name: 'Jeugdstuk', quantity: 6, until: '2027-06-20' },
                     ],
+                    lent: [
+                        {
+                            name: 'Marieke',
+                            quantity: 1,
+                            until: '2027-03-14',
+                            is_late: false,
+                        },
+                    ],
                 },
                 'Voorjaarsstuk',
             ),
-        ).toEqual(['Voorjaarsstuk', 'Jeugdstuk, 6 stuks, tot zo 20 jun']);
+        ).toEqual([
+            'Voorjaarsstuk',
+            'Jeugdstuk, 6 stuks, tot zo 20 jun',
+            'Uitgeleend aan Marieke, tot zo 14 mrt',
+        ]);
     });
 });
 

@@ -2,6 +2,23 @@
 
 Maak voor elke update een [back-up](https://github.com/leondegraaff/playscript/wiki/Bijwerken-en-backup#back-up). De database wordt bij het starten vanzelf bijgewerkt.
 
+## Nog niet uitgebracht
+
+**Nieuw**
+
+- Labels voor de spullen zelf, met een QR-code. Scan een label en geef aan dat je iets meeneemt of dat het weer terug ligt.
+- Uitlenen aan iemand buiten een productie, met telefoonnummer en 'terug voor'. Een filter laat zien wie wat heeft.
+- Op het label staat van wie het is. Wie geen toegang heeft en de code scant, ziet alleen dat.
+- Stel de maten in van je eigen stickervellen en labelprinter. Labels voor plekken gaan op dezelfde vellen.
+
+**Verbeterd**
+
+- Bij spullen met meer stuks geef je op hoeveel er kapot zijn. Die tellen niet mee als vrij. Stond er al 'Repareren' bij een item, dan staat het aantal nu op 1.
+- Is iets kapot terug, dan vul je meteen in om hoeveel stuks het gaat. Komt er maar een deel terug, dan blijft de rest openstaan.
+- 'Zet op plek' staat nu onder 'Kiezen', samen met het afdrukken van labels.
+
+De database verandert.
+
 ## 1.4.0
 
 **Nieuw**

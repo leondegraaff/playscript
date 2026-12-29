@@ -39,7 +39,7 @@ const contactCard = (p) => (p.contact ? `<div class="contact"><p><b>${p.contact.
 
 /** Het kader van de app, met Inventaris als eigen onderdeel. */
 function inventoryPage(active) {
-  page('Inventaris', [['Spullen', 'inventaris.html'], ['Plekken', 'plekken.html']], active);
+  page('Inventaris', [['Spullen', 'inventaris.html'], ['Plekken', 'plekken.html'], ['Labels', 'labels.html'], ['Scannen', 'scannen.html'], ['Uitgeleend', 'uitgeleend.html']], active);
   const nav = document.querySelector('aside nav');
   if (![...nav.children].some((a) => a.textContent === 'Inventaris')) {
     nav.insertAdjacentHTML('beforeend', '<a href="inventaris.html" aria-current="page">Inventaris</a>');

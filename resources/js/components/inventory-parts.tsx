@@ -1,7 +1,7 @@
 import { ImageOff, Phone } from 'lucide-react';
 import Pill from '@/components/pill';
 import { t } from '@/lib/i18n';
-import { usageLabel } from '@/lib/inventory';
+import { brokenLabel, usageLabel } from '@/lib/inventory';
 import { dayLabel } from '@/lib/planning';
 import { cn } from '@/lib/utils';
 import type { InventoryRow, StoragePlace } from '@/types';
@@ -33,17 +33,20 @@ export function Thumb({
 
 /** Free or not, and what is wrong with it. */
 export function ItemPills({ item }: { item: InventoryRow }) {
-    const { tone, label } = usageLabel(item);
+    const usage = usageLabel(item);
 
     return (
         <span className="flex flex-wrap gap-1">
             {item.is_removed ? (
                 <Pill tone="quiet">{t('inventory.removed')}</Pill>
             ) : (
-                <Pill tone={tone}>{label}</Pill>
+                usage && <Pill tone={usage.tone}>{usage.label}</Pill>
             )}
-            {item.needs_repair && (
-                <Pill tone="negative">{t('inventory.repair')}</Pill>
+            {item.broken_quantity > 0 && (
+                <Pill tone="negative">{brokenLabel(item)}</Pill>
+            )}
+            {item.usage.lent.some(({ is_late }) => is_late) && (
+                <Pill tone="negative">{t('inventory.lent_late')}</Pill>
             )}
             {item.return_by && (
                 <Pill tone={item.is_overdue ? 'negative' : 'outline'}>

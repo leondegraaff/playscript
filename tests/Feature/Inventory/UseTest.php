@@ -41,8 +41,8 @@ test('two productions that take more than there is both see it', function () {
     // A draft is nobody's business.
     $this->youth->events()->create(['kind' => EventKind::Performance, 'date' => '2027-06-27', 'start_time' => '20:00', 'end_time' => '22:00', 'status' => 'draft']);
 
-    expect(($this->find)($this->director)->json('items.0.usage'))->toBe(['here' => 8, 'free' => -2, 'others' => [['name' => 'Jeugdstuk', 'quantity' => 6, 'until' => '2027-06-20']]])
-        ->and(($this->find)($this->other)->json('items.0.usage'))->toBe(['here' => 6, 'free' => -2, 'others' => [['name' => 'Voorjaarsstuk', 'quantity' => 8, 'until' => null]]]);
+    expect(($this->find)($this->director)->json('items.0.usage'))->toBe(['here' => 8, 'free' => -2, 'others' => [['name' => 'Jeugdstuk', 'quantity' => 6, 'until' => '2027-06-20']], 'lent' => []])
+        ->and(($this->find)($this->other)->json('items.0.usage'))->toBe(['here' => 6, 'free' => -2, 'others' => [['name' => 'Voorjaarsstuk', 'quantity' => 8, 'until' => null]], 'lent' => []]);
     $this->actingAs($this->director->user)->get(route('productions.show', $this->spring));
     expect($this->get(route('inventories.show', [$this->inventory, 'only' => 'free']))->inertiaProps('items'))->toBe([]);
     ($this->take)($this->director, 13)->assertSessionHasErrors('quantity');
@@ -129,14 +129,38 @@ test('everything is once on the list and free when it is back', function () {
     $tick('returned', true);
     expect($use->refresh()->returned_at)->toBeNull();
     $tick('collected', true);
-    $tick('returned', true, ['needs_repair' => true, 'state_note' => 'Poot los']);
+    $tick('returned', true, ['broken_quantity' => 5])->assertSessionHasErrors('broken_quantity');
+    $tick('returned', true, ['broken_quantity' => 2, 'state_note' => 'Poot los']);
+    // The second click changes nothing.
+    $tick('returned', true, ['broken_quantity' => 2, 'state_note' => 'Poot los']);
     expect($use->refresh()->returned_at)->not->toBeNull()
-        ->and($this->chairs->refresh())->needs_repair->toBeTrue()->state_note->toBe('Poot los')
-        ->and(($this->find)($this->director)->json('items.0.usage.free'))->toBe(11);
+        ->and($this->chairs->refresh())->broken_quantity->toBe(2)->state_note->toBe('Poot los')
+        ->and(($this->find)($this->director)->json('items.0.usage.free'))->toBe(9);
     $tick('collected', false);
     expect($use->refresh()->collected_at)->not->toBeNull();
     $tick('returned', false);
-    expect(($this->find)($this->director)->json('items.0.usage.free'))->toBe(7);
+    expect(($this->find)($this->director)->json('items.0.usage.free'))->toBe(5);
+});
+
+test('what is broken is not free until it is repaired', function () {
+    $free = fn () => ($this->find)($this->director)->json('items.0.usage.free');
+    $left = fn () => $this->actingAs($this->director->user)->get(route('inventories.show', [$this->inventory, 'only' => 'free']))->inertiaProps('items');
+    $this->chairs->update(['quantity' => 6, 'broken_quantity' => 1, 'state_note' => 'Wiebelt']);
+    expect($free())->toBe(5);
+    ($this->take)($this->director, 5);
+    expect($free())->toBe(0)->and($left())->toBe([]);
+    // Allowed, and everybody sees that there is one too few.
+    ($this->take)($this->director, 6)->assertSessionHasNoErrors();
+    expect($free())->toBe(-1);
+
+    // Broken again comes on top, and never more than there are.
+    $this->chairs->markBroken(2, 'Poot los');
+    expect($this->chairs->refresh())->broken_quantity->toBe(3)->state_note->toBe('Wiebelt; Poot los');
+    $this->chairs->markBroken(9, null);
+    expect($this->chairs->refresh()->broken_quantity)->toBe(6);
+
+    $this->chairs->update(['broken_quantity' => 0]);
+    expect($this->chairs->refresh()->state_note)->toBeNull()->and($free())->toBe(0);
 });
 
 test('after closing, only what was collected is still away', function () {
@@ -146,7 +170,7 @@ test('after closing, only what was collected is still away', function () {
     InventoryTransport::tickCollected($away, $this->director->user, true);
     expect($this->get(route('productions.show', $this->spring))->inertiaProps('inventoryOut'))->toBe(1);
     $this->spring->forceFill(['closed_at' => now()])->save();
-    expect(($this->find)($this->other)->json('items.0.usage'))->toBe(['here' => 0, 'free' => 11, 'others' => [['name' => 'Voorjaarsstuk', 'quantity' => 1, 'until' => null]]]);
+    expect(($this->find)($this->other)->json('items.0.usage'))->toBe(['here' => 0, 'free' => 11, 'others' => [['name' => 'Voorjaarsstuk', 'quantity' => 1, 'until' => null]], 'lent' => []]);
 
     $manager = ProductionMember::factory()->for($this->youth)->create();
     $this->inventory->managers()->attach($manager->user_id);
@@ -202,11 +226,11 @@ test('a prop without a photo of its own is printed with the one from the invento
 
 test('a sticker leads to its spot and says nothing else', function () {
     $spot = $this->place->spots()->create(['name' => 'Doos 4']);
-    $this->actingAs($this->director->user)->get(route('inventories.stickers', [$this->inventory, $this->place]))
+    $this->actingAs($this->director->user)->get(route('inventories.labels.print', [$this->inventory, 'format' => 'item', 'labels' => "s{$spot->id}:1"]))
         ->assertOk()->assertSee('Doos 4')->assertDontSee('0612345678');
     $player = ProductionMember::factory()->for($this->spring)->create();
     $this->actingAs($player->user)->get(route('inventories.spots.show', [$this->inventory, $spot]))->assertNotFound();
-    $this->get(route('inventories.stickers', [$this->inventory, $this->place]))->assertNotFound();
+    $this->get(route('inventories.labels.print', [$this->inventory, 'format' => 'item', 'labels' => "s{$spot->id}:1"]))->assertNotFound();
     $elsewhere = Inventory::query()->create(['name' => 'Ander']);
     $elsewhere->managers()->attach($this->director->user_id);
     $this->actingAs($this->director->user)->get(route('inventories.spots.show', [$elsewhere, $spot]))->assertNotFound();

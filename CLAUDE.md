@@ -107,8 +107,9 @@ Bij tegenspraak gaat de specificatie voor het datamodel, en het datamodel voor h
 48. **Overnemen kopieert het werk, niet de mensen.** Geen eigenaar, geen helper en geen naam op een klus gaat vanzelf mee.
 49. **Een opruimlijst is onzichtbaar tot hij is gedeeld.** Ook niet via een print, melding of teller.
 50. **De inventaris is van de groep.** Een productie gebruikt spullen en bezit ze niet. Wat iets is en waar het hoort, staat op het item. Hoe ver het is, staat op het rekwisiet, het decorstuk of het onderdeel van een look.
-51. **In gebruik wordt berekend.** Het volgt uit wat producties hebben gekozen en nog niet hebben teruggebracht, in `InventoryAvailability`. Er is geen veld 'vrij'.
-52. **Wie je moet bellen is niet voor iedereen.** Adres, eigenaar en contactpersoon gaan alleen naar wie iets mag ophalen.
+51. **In gebruik wordt berekend.** Het volgt uit wat producties hebben gekozen en nog niet hebben teruggebracht, uit wat is uitgeleend en uit hoeveel stuks er kapot zijn, in `InventoryAvailability`. Er is geen veld 'vrij'.
+52. **Wie je moet bellen is niet voor iedereen.** Adres, eigenaar, contactpersoon en wie iets leent gaan alleen naar wie iets mag ophalen.
+53. **Een label vertelt een vreemde alleen van wie het is.** Naam, telefoonnummer en e-mailadres van de groep, zoals bij Beheer ingevuld. Niet wat het is, waar het hoort of wie het heeft.
 
 ## Taal en namen
 
@@ -204,6 +205,11 @@ Code, tabellen, kolommen en commits zijn Engels. Interfacetekst en documentatie 
 | in gebruik | `InventoryUse`, `InventoryAvailability` |
 | ophalen, terug | `collected_at`, `returned_at` |
 | geleend van | `lender_name` |
+| repareren, hoeveel kapot | `broken_quantity` |
+| uitlenen | `InventoryLoan`, `borrower_name` |
+| label scannen, meenemen, ligt terug | `LabelScanController`, `take`, `back` |
+| vergissing | `InventoryUndo` |
+| labelmaat, onze labels | `LabelFormat`, `LabelLayout` |
 | uit de inventaris halen | `removed_at` |
 | opnemen in de inventaris | adopt, `AddToInventory` |
 | klaarleggen, tijdens, opruimen | `preset`, `during`, `strike` |

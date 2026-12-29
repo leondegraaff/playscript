@@ -1,0 +1,33 @@
+/* Papier blijft wit met zwart, ook in de donkere modus. */
+.sheets{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.sheets figure{margin:0;display:grid;gap:8px;width:min(400px,100%)}
+.a4{aspect-ratio:210/297;background:#fff;color:#1a1a1a;border:1px solid var(--color-line);display:grid;box-sizing:border-box;font-family:Inter,sans-serif;container-type:inline-size}
+.qr{display:block;background:#fff;width:100%}.qr path{fill:#1a1a1a}
+.a4 p,.a4 h2{margin:0}
+.hang{grid-template:repeat(3,1fr)/repeat(3,1fr);padding:5%;gap:0}
+.hang article{border:1px dashed #999;margin:-.5px;padding:2.5cqw;display:grid;justify-items:center;align-content:start;gap:1.2cqw;text-align:center}
+.hang article::before{content:"";width:4cqw;height:4cqw;border:1.5px solid #1a1a1a;border-radius:50%}
+.hang .qr{width:14cqw}
+.hang h2{font:700 3.1cqw/1.15 Inter,sans-serif}.hang .size{font:700 4cqw/1 Inter,sans-serif}.hang p{font-size:2.1cqw;line-height:1.3;color:#444}
+.stick{grid-template:repeat(6,minmax(0,1fr))/repeat(2,minmax(0,1fr));padding:5%;gap:8px}
+.stick article{border:1px solid #1a1a1a;border-radius:1cqw;padding:1.5cqw;display:grid;grid-template-columns:15cqw 1fr;gap:2cqw;align-items:center}
+.stick h2{font:700 3.2cqw/1.2 Inter,sans-serif}.stick p{font-size:2.2cqw;color:#444}
+.own{grid-template:1fr 1fr/1fr}
+.own article{padding:7cqw;display:grid;grid-template-columns:1fr 27cqw;gap:3cqw 5cqw;align-content:center}
+.own article+article{border-top:1px dashed #999}
+.own .who{grid-column:1/-1;display:grid;gap:1cqw}
+.own .who p{font-size:2.8cqw}.own .who h2{font:800 7cqw/1.05 Inter,sans-serif}
+.own .call{align-self:center;display:grid;gap:1.5cqw}.own .call b{font:700 5cqw/1.1 Inter,sans-serif;display:block}.own .call p{font-size:3cqw}
+.own .what{grid-column:1/-1;border-top:2px solid #1a1a1a;padding-top:2.5cqw;font-size:2.8cqw}
+.controls{display:flex;gap:18px;flex-wrap:wrap;align-items:end;margin-bottom:24px;padding:16px}
+.controls label{margin:0}.controls .in{margin-bottom:0}
+.controls .f{flex:1 1 200px}
+.phones .phone{height:720px}
+.big{min-height:64px;font-size:17px}
+.done{display:grid;gap:8px;justify-items:center;text-align:center;padding:24px 8px}
+.done svg.ok{width:56px;height:56px;fill:none;stroke:var(--color-green-bright);stroke-width:2.5}
+.for{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.for .chip{justify-content:center;border-radius:6px;min-height:44px}
+.lent{display:grid;grid-template-columns:72px minmax(0,1.4fr) minmax(0,1.3fr) minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 16px}
+.lent b{font-weight:600}
+@media(max-width:900px){.lent{grid-template-columns:72px minmax(0,1fr)}.lent>*:nth-child(n+3){grid-column:2}}

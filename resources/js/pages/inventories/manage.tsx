@@ -3,14 +3,18 @@ import { toast } from 'sonner';
 import ConfirmDialog from '@/components/confirm-dialog';
 import Field from '@/components/field';
 import InventoryPage from '@/components/inventory-page';
+import LabelFormatDialog from '@/components/label-format-dialog';
 import Panel from '@/components/panel';
 import { Button } from '@/components/ui/button';
 import { Input, Select } from '@/components/ui/input';
 import { t } from '@/lib/i18n';
+import { formatName } from '@/lib/labels';
 import { update } from '@/routes/inventories';
 import * as managerRoutes from '@/routes/inventories/managers';
 import { destroy } from '@/routes/productions/inventory';
-import type { InventoryHead } from '@/types';
+import * as formatRoutes from '@/routes/inventories/label-formats';
+import { print } from '@/routes/inventories/labels';
+import type { InventoryHead, LabelFormat } from '@/types';
 
 type Person = { id: number; name: string };
 
@@ -26,6 +30,8 @@ export default function ManageInventory({
     managers,
     people,
     productions,
+    owner,
+    formats,
 }: {
     inventory: InventoryHead;
     managers: Person[];
@@ -39,6 +45,8 @@ export default function ManageInventory({
         away: number;
         can_unlink: boolean;
     }[];
+    owner: { name: string | null; phone: string | null; email: string | null };
+    formats: LabelFormat[];
 }) {
     return (
         <InventoryPage inventory={inventory} title={t('inventory.manage')}>
@@ -140,6 +148,140 @@ export default function ManageInventory({
                             )}
                         </Form>
                     )}
+                </Panel>
+                <Panel title={t('label.owner')}>
+                    <Form
+                        {...update.form(inventory.id)}
+                        options={{ preserveScroll: true }}
+                        className="grid gap-4"
+                    >
+                        {({ errors, processing }) => (
+                            <>
+                                {(['name', 'phone', 'email'] as const).map(
+                                    (key) => (
+                                        <Field
+                                            key={key}
+                                            name={`owner_${key}`}
+                                            label={t(`label.owner_${key}`)}
+                                            error={errors[`owner_${key}`]}
+                                        >
+                                            <Input
+                                                id={`owner_${key}`}
+                                                name={`owner_${key}`}
+                                                type={
+                                                    {
+                                                        name: 'text',
+                                                        phone: 'tel',
+                                                        email: 'email',
+                                                    }[key]
+                                                }
+                                                maxLength={
+                                                    key === 'phone' ? 50 : 100
+                                                }
+                                                defaultValue={owner[key] ?? ''}
+                                                autoComplete="off"
+                                            />
+                                        </Field>
+                                    ),
+                                )}
+                                <Button
+                                    variant="outline"
+                                    disabled={processing}
+                                    className="justify-self-start"
+                                >
+                                    {t('common.save')}
+                                </Button>
+                            </>
+                        )}
+                    </Form>
+                </Panel>
+                <Panel title={t('label.formats')}>
+                    <ul className="divide-y-1 divide-soft">
+                        {formats
+                            .filter(({ name }) => name !== null)
+                            .map((format) => (
+                                <li
+                                    key={format.key}
+                                    className="flex flex-wrap items-center justify-between gap-x-3 py-1"
+                                >
+                                    <span className="min-w-0 break-words">
+                                        {formatName(format)}
+                                        {!format.is_readable && (
+                                            <span className="block text-small text-negative-fg">
+                                                {t('label.code_small', {
+                                                    size: String(
+                                                        format.code_size,
+                                                    ).replace('.', ','),
+                                                })}
+                                            </span>
+                                        )}
+                                    </span>
+                                    <span className="flex flex-wrap">
+                                        <Button variant="ghost" asChild>
+                                            <a
+                                                href={print.url(inventory.id, {
+                                                    query: {
+                                                        format: format.key,
+                                                    },
+                                                })}
+                                                aria-label={`${t('label.test')}: ${format.name}`}
+                                            >
+                                                {t('label.test')}
+                                            </a>
+                                        </Button>
+                                        <LabelFormatDialog
+                                            format={format}
+                                            form={formatRoutes.update.form({
+                                                inventory: inventory.id,
+                                                labelFormat: Number(format.key),
+                                            })}
+                                            trigger={
+                                                <Button
+                                                    variant="ghost"
+                                                    aria-label={`${t('common.edit')}: ${format.name}`}
+                                                >
+                                                    {t('common.edit')}
+                                                </Button>
+                                            }
+                                        />
+                                        <ConfirmDialog
+                                            title={t('common.remove_name', {
+                                                name: format.name ?? '',
+                                            })}
+                                            description={t(
+                                                'common.irreversible',
+                                            )}
+                                            onConfirm={() =>
+                                                router.delete(
+                                                    formatRoutes.destroy({
+                                                        inventory: inventory.id,
+                                                        labelFormat: Number(
+                                                            format.key,
+                                                        ),
+                                                    }),
+                                                    visit,
+                                                )
+                                            }
+                                        >
+                                            <Button
+                                                variant="ghost"
+                                                aria-label={`${t('common.remove')}: ${format.name}`}
+                                            >
+                                                {t('common.remove')}
+                                            </Button>
+                                        </ConfirmDialog>
+                                    </span>
+                                </li>
+                            ))}
+                    </ul>
+                    <LabelFormatDialog
+                        form={formatRoutes.store.form(inventory.id)}
+                        trigger={
+                            <Button variant="outline" className="self-start">
+                                {t('label.format_add')}
+                            </Button>
+                        }
+                    />
                 </Panel>
                 <Panel title={t('productions.title')}>
                     <ul className="divide-y-1 divide-soft">

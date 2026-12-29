@@ -945,30 +945,119 @@ dd {
     overflow-wrap: anywhere;
 }
 
-/* To cut out and stick on a box */
-.labels {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-}
-
-.labels .box {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    height: 150px;
+/* Labels: the sizes come with the page, see resources/views/print/labels.blade.php. */
+.leaf {
+    position: relative;
     overflow: hidden;
+    margin: 16px auto;
+    background: var(--print-paper);
+    color: var(--print-ink);
 }
 
-.labels svg {
+.label {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--padding);
+    overflow: hidden;
+    padding: var(--padding);
+    text-align: center;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.label.wide {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    text-align: left;
+}
+
+.label.cut {
+    outline: 0.2mm dashed var(--print-muted);
+    outline-offset: -0.1mm;
+}
+
+.label svg {
     flex: none;
-    width: 120px;
-    height: 120px;
-    background: var(--print-paper);
+    width: var(--code);
+    height: var(--code);
     fill: var(--print-ink);
 }
 
-.labels h2 {
-    font-size: 20px;
-    overflow-wrap: anywhere;
+.label .words {
+    min-width: 0;
+}
+
+.label.wide .words {
+    flex: 1;
+}
+
+.label h2 {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: var(--name);
+    font-weight: 700;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.label p {
+    font-size: var(--small);
+}
+
+.label .words strong {
+    display: block;
+    font-size: calc(1.3 * var(--name));
+}
+
+.label .hole {
+    flex: none;
+    width: 5mm;
+    height: 5mm;
+    border: 0.3mm solid var(--print-ink);
+    border-radius: 50%;
+}
+
+.label.owned {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr) var(--code);
+    align-items: center;
+    text-align: left;
+}
+
+.label .whose,
+.label .what {
+    grid-column: 1 / -1;
+}
+
+.label .whose h2 {
+    font-size: var(--owner);
+}
+
+.label .reach strong {
+    font-size: calc(0.7 * var(--owner));
+}
+
+.label .what {
+    padding-top: var(--padding);
+    border-top: 0.4mm solid var(--print-ink);
+}
+
+.label .try {
+    margin: auto;
+}
+
+@media print {
+    .leaf {
+        margin: 0;
+        break-after: page;
+        break-inside: avoid;
+    }
+
+    .leaf:last-child {
+        break-after: auto;
+    }
 }

@@ -8,11 +8,8 @@ use App\Models\StoragePlace;
 use App\Models\StorageSpot;
 use App\Support\InventoryAvailability;
 use App\Support\InventoryView;
-use App\Support\Paper;
-use App\Support\QrCode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -42,28 +39,6 @@ class StoragePlaceController extends Controller
             'opened' => $opened?->id,
             'items' => $items->map(fn (InventoryItem $item) => [...InventoryView::row($item, $availability), 'spot_id' => $item->storage_spot_id])->values(),
         ]);
-    }
-
-    /**
-     * One sticker for each spot. The code holds nothing but the address.
-     */
-    public function stickers(Request $request, Inventory $inventory, StoragePlace $place): HttpResponse
-    {
-        $isPdf = $request->routeIs('inventories.stickers.pdf');
-        $html = view('print.stickers', [
-            'owner' => $inventory->name,
-            'place' => $place,
-            'stickers' => $place->spots->map(fn (StorageSpot $spot) => [
-                'name' => $spot->name,
-                'code' => QrCode::of(route('inventories.spots.show', [$inventory, $spot])),
-            ]),
-            'title' => __('print.stickers'),
-            'backUrl' => route('inventories.places.index', [$inventory, 'place' => $place->id]),
-            'styles' => Paper::styles(),
-            'pdfUrl' => $isPdf ? null : route('inventories.stickers.pdf', [$inventory, $place]),
-        ])->render();
-
-        return $isPdf ? Paper::download($html, $place->name.' '.__('print.stickers')) : response($html);
     }
 
     public function store(Request $request, Inventory $inventory): RedirectResponse

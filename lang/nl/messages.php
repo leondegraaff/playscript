@@ -68,6 +68,11 @@ return [
     'inventory_item_out' => ':name is nog in gebruik.',
     'inventory_item_used' => ':name is al eens gebruikt en kan niet worden verwijderd.',
     'inventory_photos_full' => 'Een item heeft hooguit :count foto\'s.',
+    'inventory_already_back' => 'Dit ligt al terug.',
+    'inventory_undo_late' => 'Er is intussen iets veranderd. Kijk wat er nu staat.',
+    'inventory_lent_to' => 'Uitgeleend aan :name',
+    'label_too_large' => 'Dit past niet op het vel: samen is het :size mm.',
+    'label_too_many' => 'Druk hooguit :count labels tegelijk af.',
     'inventory_place_full' => 'Er ligt nog iets in :name.',
     'task_department' => 'Kies een afdeling waar je zelf bij hoort.',
 ];

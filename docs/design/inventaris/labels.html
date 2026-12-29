@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schets: labels</title>
+<link rel="stylesheet" href="../fase-5/schets.css"><link rel="stylesheet" href="../aanmelden-rolverdeling/mensen.css"><link rel="stylesheet" href="inventaris.css"><link rel="stylesheet" href="labels.css"><script src="../fase-5/schets.js"></script><script src="../aanmelden-rolverdeling/mensen.js"></script><script src="spullen.js"></script><script src="labels.js"></script></head><body>
+<main>
+<header><div><h1>Labels afdrukken</h1><p class="sub">Drie soorten, elk op A4</p></div><button class="btn main">Afdrukken</button></header>
+<nav class="tabs" aria-label="Inventaris"></nav>
+<section class="card controls" aria-label="Eigendom, bij Beheer">
+<label class="f">Van wie<input class="in" id="who" value=""></label><label class="f">Telefoonnummer<input class="in" id="phone" value=""></label><label class="f">E-mailadres<input class="in" id="mail" value=""></label>
+</section>
+<div class="sheets"></div>
+</main>
+<script>
+inventoryPage('Labels');
+$('#who').value = group.name; $('#phone').value = group.phone; $('#mail').value = group.mail;
+const safe = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+const clothes = [['Uniformjas', '52'], ['Avondjurk', '40'], ['Regencape', 'M'], ['Schipperstrui', 'L'], ['Trouwjurk', '38'], ['Oliejas', 'XL'], ['Bakkersschort', ''], ['Rode mantel', '42'], ['Kinderjas', '140']];
+const things = [...Array(6).fill(['Theaterspot', '30 × 40 × 30 cm']), ['Leren koffer', '62 × 42 × 20 cm'], ['Theepot', '26 × 18 × 16 cm'], ['Stormlantaarn', '16 × 34 × 16 cm'], ['Stormlantaarn', '16 × 34 × 16 cm'], ['Draaischijftelefoon', '24 × 14 × 20 cm'], ['Houten krat', '40 × 30 × 25 cm']];
+const own = (name, line) => { const [who, phone, mail] = ['#who', '#phone', '#mail'].map((q) => safe($(q).value)); return `<article><div class="who"><p>Eigendom van</p><h2>${who}</h2></div><div class="call"><p>Gevonden of vragen?</p>${phone ? `<b>${phone}</b>` : ''}${mail ? `<p>${mail}</p>` : ''}</div>${qr}<p class="what"><strong>${name}</strong> · ${line}</p></article>`; };
+function draw() {
+  const who = safe($('#who').value);
+  $('.sheets').innerHTML = [
+    ['Hanglabel voor kleding, negen op een vel', `<div class="a4 hang">${clothes.map(([n, m]) => `<article>${m ? `<span class="size">${m}</span>` : ''}<h2>${n}</h2>${qr}<p>${who}</p></article>`).join('')}</div>`],
+    ['Sticker voor rekwisieten en techniek, twaalf op een vel', `<div class="a4 stick">${things.map(([n, m]) => `<article>${qr}<div><h2>${n}</h2><p>${m}</p><p>${who}</p></div></article>`).join('')}</div>`],
+    ['Eigendomslabel voor decor, twee op een vel', `<div class="a4 own">${own('Wachtbank', '180 × 85 × 55 cm · met twee mensen tillen')}${own('Podiumdeel', '200 × 100 × 20 cm · met twee mensen tillen')}</div>`],
+  ].map(([t, html]) => `<figure><figcaption class="muted">${t}</figcaption>${html}</figure>`).join('');
+}
+document.querySelectorAll('.controls input').forEach((e) => e.addEventListener('input', draw));
+draw();
+</script></body></html>

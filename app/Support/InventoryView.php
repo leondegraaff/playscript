@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Contracts\Workable;
 use App\Models\Inventory;
 use App\Models\InventoryItem;
+use App\Models\InventoryLoan;
 use App\Models\InventoryPhoto;
 use App\Models\InventoryUse;
 use App\Models\Production;
@@ -43,7 +44,7 @@ class InventoryView
     public static function row(InventoryItem $item, InventoryAvailability $availability): array
     {
         return [
-            ...$item->only('id', 'name', 'quantity', 'needs_repair', 'return_by'),
+            ...$item->only('id', 'name', 'quantity', 'broken_quantity', 'return_by'),
             'kind' => $item->kind->value,
             'measures' => $item->measures(),
             'place' => $item->place?->name,
@@ -63,6 +64,7 @@ class InventoryView
     public static function detail(InventoryItem $item, InventoryAvailability $availability, bool $isManager, ?Production $here): array
     {
         $uses = $item->uses()->with('production')->get();
+        $loans = $item->loans()->get();
         $out = $uses->filter(fn (InventoryUse $use) => $use->returned_at === null
             && ($use->collected_at !== null || $use->production->closed_at === null));
 
@@ -86,11 +88,28 @@ class InventoryView
                     'quantity' => $use->quantity,
                     'is_collected' => $use->collected_at !== null,
                 ])->values(),
-            'history' => $uses->whereNotNull('returned_at')
-                ->map(fn (InventoryUse $use) => $use->production->name)
-                ->unique()->reverse()->values(),
-            'can_delete' => $isManager && $uses->isEmpty(),
-            'can_remove' => $isManager && $out->isEmpty(),
+            'loans' => $loans->whereNull('returned_at')->map(self::loan(...))->values(),
+            'history' => $uses->toBase()->concat($loans)->whereNotNull('returned_at')->sortByDesc('returned_at')
+                ->map(fn (InventoryUse|InventoryLoan $back) => $back instanceof InventoryLoan
+                    ? trans()->string('messages.inventory_lent_to', ['name' => $back->borrower_name])
+                    : $back->production->name)
+                ->unique()->values(),
+            'can_delete' => $isManager && $uses->isEmpty() && $loans->isEmpty(),
+            'can_remove' => $isManager && $out->isEmpty() && $loans->whereNull('returned_at')->isEmpty(),
+        ];
+    }
+
+    /**
+     * Who has it, with the number.
+     *
+     * @return array<string, mixed>
+     */
+    public static function loan(InventoryLoan $loan): array
+    {
+        return [
+            ...$loan->only('id', 'quantity', 'borrower_name', 'borrower_phone'),
+            'return_by' => $loan->day(),
+            'is_late' => $loan->isLate(),
         ];
     }
 

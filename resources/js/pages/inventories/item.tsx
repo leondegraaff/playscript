@@ -27,7 +27,7 @@ type Item = {
     depth: string;
     size: string | null;
     transport: string | null;
-    needs_repair: boolean;
+    broken_quantity: number;
     state_note: string | null;
     lender_name: string | null;
     lender_phone: string | null;
@@ -66,7 +66,7 @@ export default function EditItem({
         transport: item?.transport ?? '',
         storage_place_id: place ? String(place) : '',
         storage_spot_id: spot ? String(spot) : '',
-        needs_repair: item?.needs_repair ?? false,
+        broken_quantity: String(item?.broken_quantity || 1),
         state_note: item?.state_note ?? '',
         lender_name: item?.lender_name ?? '',
         lender_phone: item?.lender_phone ?? '',
@@ -76,6 +76,7 @@ export default function EditItem({
     });
     const [shots, setShots] = useState<Shot[]>([]);
     const [isBusy, setIsBusy] = useState(false);
+    const [isBroken, setIsBroken] = useState(!!item?.broken_quantity);
     const [isBorrowed, setIsBorrowed] = useState(!!item?.lender_name);
     const name = useRef<HTMLInputElement>(null);
     const previews = useRef<string[]>([]);
@@ -112,7 +113,9 @@ export default function EditItem({
                 lender_phone: '',
                 return_by: '',
             }),
-            ...(!values.needs_repair && { state_note: '' }),
+            ...(!isBroken && { broken_quantity: '0', state_note: '' }),
+            ...(isBroken &&
+                Number(values.quantity) === 1 && { broken_quantity: '1' }),
             ...(!item && {
                 photos: shots.map(({ photo }) => photo),
                 thumbs: shots.map(({ thumb }) => thumb),
@@ -137,7 +140,7 @@ export default function EditItem({
                         depth: '',
                         size: '',
                         transport: '',
-                        needs_repair: false,
+                        broken_quantity: '1',
                         state_note: '',
                         lender_name: '',
                         lender_phone: '',
@@ -146,6 +149,7 @@ export default function EditItem({
                         note: '',
                     }));
                     setShots([]);
+                    setIsBroken(false);
                     setIsBorrowed(false);
                     window.scrollTo(0, 0);
                     name.current?.focus();
@@ -159,7 +163,7 @@ export default function EditItem({
         save(button?.getAttribute('value') === 'next');
     };
 
-    type TextField = Exclude<keyof typeof data, 'needs_repair' | 'kind'>;
+    type TextField = Exclude<keyof typeof data, 'kind'>;
     const input = (field: TextField) => ({
         id: field,
         name: field,
@@ -372,22 +376,45 @@ export default function EditItem({
                 </Field>
                 <div>
                     <Tick
-                        name="needs_repair"
+                        name="is_broken"
                         value="1"
                         label={t('inventory.repair')}
-                        checked={data.needs_repair}
+                        checked={isBroken}
                         onCheckedChange={(checked) =>
-                            form.setData('needs_repair', checked === true)
+                            setIsBroken(checked === true)
                         }
                     />
-                    {data.needs_repair && (
-                        <Field
-                            name="state_note"
-                            label={t('inventory.state_note')}
-                            error={errors.state_note}
-                        >
-                            <Input {...input('state_note')} maxLength={255} />
-                        </Field>
+                    {isBroken && (
+                        <div className="grid gap-4">
+                            {Number(data.quantity) > 1 && (
+                                <Field
+                                    name="broken_quantity"
+                                    label={t('inventory.broken_quantity')}
+                                    error={errors.broken_quantity}
+                                >
+                                    <Input
+                                        {...input('broken_quantity')}
+                                        type="number"
+                                        inputMode="numeric"
+                                        min={1}
+                                        max={Number(data.quantity)}
+                                        required
+                                        className="w-28"
+                                    />
+                                </Field>
+                            )}
+
+                            <Field
+                                name="state_note"
+                                label={t('inventory.state_note')}
+                                error={errors.state_note}
+                            >
+                                <Input
+                                    {...input('state_note')}
+                                    maxLength={255}
+                                />
+                            </Field>
+                        </div>
                     )}
                     <Tick
                         name="borrowed"

@@ -27,14 +27,27 @@ class TakeFromInventory
         return DB::transaction(function () use ($production, $item, $quantity, $subject): InventoryUse {
             // Once for each thing: a second click changes the number.
             InventoryItem::query()->whereKey($item->id)->lockForUpdate()->first();
-            $use = InventoryUse::query()->firstOrNew([
+            $chosen = [
                 'inventory_item_id' => $item->id,
                 'production_id' => $production->id,
                 'subject_type' => $subject?->getMorphClass(),
                 'subject_id' => $subject?->getKey(),
                 'returned_at' => null,
-            ]);
-            $use->fill(['quantity' => $quantity])->save();
+            ];
+            // More than one row when only a part was collected.
+            $rows = InventoryUse::query()->where($chosen)->orderBy('id')->get()
+                ->sortBy(fn (InventoryUse $row) => $row->collected_at === null ? 0 : 1)->values();
+            $use = $rows->first() ?? new InventoryUse([...$chosen, 'quantity' => 0]);
+            $rest = $quantity - (int) $rows->slice(1)->sum('quantity');
+
+            if ($rest < 1) {
+                // Fewer than there were collected.
+                $use = $rows->pop() ?? $use;
+                $rows->each(fn (InventoryUse $row) => $row->delete());
+                $rest = $quantity;
+            }
+
+            $use->fill(['quantity' => $rest])->save();
 
             if ($subject instanceof Workable && $subject->statusGroup() === StatusGroup::Todo) {
                 // All three kinds have this status.

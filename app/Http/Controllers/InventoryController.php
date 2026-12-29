@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\ItemKind;
 use App\Models\Inventory;
 use App\Models\InventoryItem;
+use App\Models\InventoryLoan;
 use App\Models\Production;
 use App\Models\ProductionMember;
 use App\Models\StorageSpot;
@@ -12,6 +13,7 @@ use App\Models\User;
 use App\Support\InventoryAvailability;
 use App\Support\InventoryTransport;
 use App\Support\InventoryView;
+use App\Support\LabelLayout;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,7 +39,7 @@ class InventoryController extends Controller
             'kind' => ['nullable', Rule::enum(ItemKind::class)],
             'place' => ['nullable', 'integer'],
             'spot' => ['nullable', 'integer'],
-            'only' => ['nullable', Rule::in(['free', 'used', 'repair', 'borrowed', 'removed'])],
+            'only' => ['nullable', Rule::in(['free', 'used', 'lent', 'repair', 'borrowed', 'removed'])],
             'item' => ['nullable', 'integer'],
             'pages' => ['nullable', 'integer', 'between:1,100'],
         ]);
@@ -50,7 +52,8 @@ class InventoryController extends Controller
             ->when($only === 'removed', fn (Builder $query) => $query->whereNotNull('removed_at'), fn (Builder $query) => $query->whereNull('removed_at'))
             ->when($only === 'free', InventoryAvailability::onlyFree())
             ->when($only === 'used', fn (Builder $query) => $query->whereHas('uses', fn (Builder $uses) => $uses->out()))
-            ->when($only === 'repair', fn (Builder $query) => $query->where('needs_repair', true))
+            ->when($only === 'lent', fn (Builder $query) => $query->whereHas('loans', fn (Builder $loans) => $loans->out()))
+            ->when($only === 'repair', fn (Builder $query) => $query->where('broken_quantity', '>', 0))
             ->when($only === 'borrowed', fn (Builder $query) => $query->whereNotNull('lender_name'))
             ->when($filters['q'] ?? null, fn (Builder $query, string $text) => $query->matching($text))
             ->when($filters['kind'] ?? null, fn (Builder $query, string $kind) => $query->where('kind', $kind))
@@ -77,6 +80,11 @@ class InventoryController extends Controller
                 'only' => $only,
                 'pages' => (int) ($filters['pages'] ?? 1),
             ],
+            // Who has it and whom to call, only when that is what is asked for.
+            'loans' => $only !== 'lent' ? [] : InventoryLoan::query()->out()
+                ->whereIn('inventory_item_id', $shown->pluck('id'))
+                ->orderBy('id')->get()
+                ->map(fn (InventoryLoan $loan) => [...InventoryView::loan($loan), 'item_id' => $loan->inventory_item_id]),
             'opened' => $opened === null ? null : InventoryView::detail($opened, $availability, $isManager, $here),
             'places' => InventoryView::placeOptions($inventory),
         ]);
@@ -111,6 +119,8 @@ class InventoryController extends Controller
             'inventory' => InventoryView::head($inventory, $request->user(), self::here($request, $inventory)),
             'managers' => $inventory->managers()->get()->map(fn (User $user) => $user->only('id', 'name')),
             'people' => $this->people($inventory)->whereNotIn('id', $inventory->managers()->pluck('users.id'))->values(),
+            'owner' => $inventory->owner(),
+            'formats' => LabelLayout::options($inventory),
             'productions' => $inventory->productions()->get()->map(fn (Production $production) => [
                 ...$production->only('slug', 'name'),
                 'is_closed' => $production->closed_at !== null,
@@ -122,7 +132,12 @@ class InventoryController extends Controller
 
     public function update(Request $request, Inventory $inventory): RedirectResponse
     {
-        $inventory->update($request->validate(['name' => ['required', 'string', 'max:100']]));
+        $inventory->update($request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:100'],
+            'owner_name' => ['nullable', 'required_with:owner_phone,owner_email', 'string', 'max:100'],
+            'owner_phone' => ['nullable', 'string', 'max:50'],
+            'owner_email' => ['nullable', 'email', 'max:255'],
+        ]));
 
         return back();
     }

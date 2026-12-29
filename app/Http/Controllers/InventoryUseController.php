@@ -138,16 +138,11 @@ class InventoryUseController extends Controller
 
     private function bringBack(Request $request, InventoryUse $use): RedirectResponse
     {
-        $data = $request->validate([
-            'is_done' => ['required', 'boolean'],
-            'needs_repair' => ['boolean'],
-            'state_note' => ['nullable', 'string', 'max:255'],
-        ]);
-        InventoryTransport::tickReturned($use, $request->user(), (bool) $data['is_done']);
+        $data = $request->validate(['is_done' => ['required', 'boolean'], ...InventoryTransport::rules($use, $request)]);
 
-        if ($data['is_done'] && ($data['needs_repair'] ?? false)) {
-            $use->item->update(['needs_repair' => true, 'state_note' => $data['state_note'] ?? null]);
-        }
+        $data['is_done']
+            ? InventoryTransport::bringBack($use, $request->user(), $data)
+            : InventoryTransport::takeBack($use);
 
         return back();
     }

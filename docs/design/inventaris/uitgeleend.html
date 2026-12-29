@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schets: uitgeleend</title>
+<link rel="stylesheet" href="../fase-5/schets.css"><link rel="stylesheet" href="../aanmelden-rolverdeling/mensen.css"><link rel="stylesheet" href="inventaris.css"><link rel="stylesheet" href="labels.css"><script src="../fase-5/schets.js"></script><script src="../aanmelden-rolverdeling/mensen.js"></script><script src="spullen.js"></script><script src="labels.js"></script></head><body>
+<main>
+<header><div><h1>Inventaris</h1><p class="sub">4 uitgeleend, 1 te laat</p></div></header>
+<nav class="tabs" aria-label="Inventaris"></nav>
+<div class="filters" style="margin-bottom:16px"><input class="in find" type="search" placeholder="Zoek op naam of woord" aria-label="Zoeken"><select class="in" aria-label="Tonen"><option>Uitgeleend</option><option>Vrij en in gebruik</option><option>Alleen vrij</option><option>Repareren</option></select></div>
+<ul class="rows"></ul>
+</main>
+<script>
+inventoryPage('Uitgeleend');
+const lent = [
+  ['koffer', 'Leren koffer', 'Joost', '06 00 00 00 04', '<span class="pill no">Terug voor zo 17 jan</span>'],
+  ['jas', 'Uniformjas', 'Marieke', '06 00 00 00 03', '<span class="pill">Terug voor zo 14 mrt</span>'],
+  ['stoel', 'Houten stoel, 4 stuks', 'Buurtvereniging Oost', '06 00 00 00 05', '<span class="pill">Terug voor za 20 mrt</span>'],
+  ['theepot', 'Theepot', 'Ans', '', '<span class="muted">Geen datum</span>'],
+];
+$('.rows').innerHTML = lent.map(([key, name, who, phone, until]) => `<li class="lent">${photo(key)}<b>${name}</b><span>${who}${phone ? `<br><a href="#">${phone}</a>` : ''}</span><span>${until}</span><button class="btn">Ligt terug</button></li>`).join('');
+</script></body></html>

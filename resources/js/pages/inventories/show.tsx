@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import FormDialog from '@/components/form-dialog';
 import GroupFilter from '@/components/group-filter';
 import InventoryItem from '@/components/inventory-item';
+import InventoryLoans from '@/components/inventory-loans';
 import InventoryPage from '@/components/inventory-page';
 import { ItemPills, Thumb } from '@/components/inventory-parts';
 import PlaceFields from '@/components/place-fields';
@@ -14,14 +15,16 @@ import { itemKinds, pieces, whereLabel } from '@/lib/inventory';
 import { cn } from '@/lib/utils';
 import { show } from '@/routes/inventories';
 import { create, move } from '@/routes/inventories/items';
+import { index as labels } from '@/routes/inventories/labels';
 import type {
     InventoryDetail,
     InventoryHead,
+    InventoryLoan,
     InventoryRow,
     PlaceOption,
 } from '@/types';
 
-type Only = 'free' | 'used' | 'repair' | 'borrowed' | 'removed';
+type Only = 'free' | 'used' | 'lent' | 'repair' | 'borrowed' | 'removed';
 
 type Filters = {
     q: string;
@@ -41,6 +44,7 @@ export default function Inventory({
     has_items: hasItems,
     filters,
     opened,
+    loans,
     places,
 }: {
     inventory: InventoryHead;
@@ -49,10 +53,12 @@ export default function Inventory({
     has_items: boolean;
     filters: Filters;
     opened: InventoryDetail | null;
+    /** Only when the filter asks for what is lent. */
+    loans: (InventoryLoan & { item_id: number })[];
     places: PlaceOption[];
 }) {
     const [search, setSearch] = useState(filters.q);
-    // What is ticked to move; null when nobody is moving things.
+    // What is ticked; null when nobody is choosing.
     const [chosen, setChosen] = useState<number[] | null>(null);
     const typing = useRef<number>(undefined);
     useEffect(() => () => window.clearTimeout(typing.current), []);
@@ -175,6 +181,7 @@ export default function Inventory({
                                     [
                                         'free',
                                         'used',
+                                        'lent',
                                         'repair',
                                         'borrowed',
                                         'removed',
@@ -200,27 +207,48 @@ export default function Inventory({
                                     visit({ kind: kind || null })
                                 }
                             />
-                            {places.length > 0 && (
+                            <Button
+                                variant={chosen === null ? 'ghost' : 'chosen'}
+                                aria-pressed={chosen !== null}
+                                onClick={() =>
+                                    setChosen(chosen === null ? [] : null)
+                                }
+                            >
+                                {t('inventory.select')}
+                            </Button>
+                            {chosen !== null && (
                                 <Button
-                                    variant={
-                                        chosen === null ? 'ghost' : 'chosen'
-                                    }
-                                    aria-pressed={chosen !== null}
+                                    variant="ghost"
                                     onClick={() =>
-                                        setChosen(chosen === null ? [] : null)
+                                        setChosen(items.map(({ id }) => id))
                                     }
                                 >
-                                    {t('inventory.move')}
+                                    {t('inventory.select_all')}
                                 </Button>
                             )}
                             {chosen !== null && chosen.length > 0 && (
-                                <MoveDialog
-                                    inventory={inventory.id}
-                                    items={chosen}
-                                    places={places}
-                                    onDone={() => setChosen(null)}
-                                />
+                                <Button variant="outline" asChild>
+                                    <Link
+                                        href={labels(inventory.id, {
+                                            query: { items: chosen.join(',') },
+                                        })}
+                                    >
+                                        {t('label.print_for', {
+                                            count: chosen.length,
+                                        })}
+                                    </Link>
+                                </Button>
                             )}
+                            {places.length > 0 &&
+                                chosen !== null &&
+                                chosen.length > 0 && (
+                                    <MoveDialog
+                                        inventory={inventory.id}
+                                        items={chosen}
+                                        places={places}
+                                        onDone={() => setChosen(null)}
+                                    />
+                                )}
                         </div>
                         <p role="status" className="text-small text-muted">
                             {total === 1
@@ -228,6 +256,14 @@ export default function Inventory({
                                 : t('inventory.count_many', { count: total })}
                         </p>
                     </div>
+                    {loans.length > 0 && !opened && chosen === null && (
+                        <InventoryLoans
+                            inventory={inventory.id}
+                            items={items}
+                            loans={loans}
+                            onOpen={open}
+                        />
+                    )}
                     <div
                         className={cn(
                             'grid items-start gap-4',
@@ -246,6 +282,10 @@ export default function Inventory({
                                     opened
                                         ? 'lg:grid-cols-1'
                                         : 'lg:grid-cols-3',
+                                    loans.length > 0 &&
+                                        !opened &&
+                                        chosen === null &&
+                                        'hidden',
                                 )}
                             >
                                 {items.map((item) => (
@@ -315,7 +355,7 @@ function ItemCard({
 }: {
     item: InventoryRow;
     isOpen: boolean;
-    /** Null when nothing is being moved. */
+    /** Null when nobody is choosing. */
     isChosen: boolean | null;
     onOpen: () => void;
     onChoose: () => void;

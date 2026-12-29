@@ -29,7 +29,7 @@ use Illuminate\Support\Str;
  * @property string|null $transport
  * @property int|null $storage_place_id
  * @property int|null $storage_spot_id
- * @property bool $needs_repair
+ * @property int $broken_quantity never more than there are
  * @property string|null $state_note
  * @property string|null $lender_name it is borrowed when this is filled in
  * @property string|null $lender_phone
@@ -37,6 +37,7 @@ use Illuminate\Support\Str;
  * @property string|null $keywords
  * @property string|null $note
  * @property string $search_text
+ * @property string $code on its label; says nothing about what it is
  * @property Carbon|null $removed_at
  * @property int|null $created_by
  * @property-read Inventory $inventory
@@ -44,23 +45,27 @@ use Illuminate\Support\Str;
  * @property-read StorageSpot|null $spot
  * @property-read Collection<int, InventoryPhoto> $photos
  * @property-read Collection<int, InventoryUse> $uses
+ * @property-read Collection<int, InventoryLoan> $loans
  */
-#[Fillable(['name', 'kind', 'quantity', 'width_mm', 'height_mm', 'depth_mm', 'size', 'transport', 'storage_place_id', 'storage_spot_id', 'needs_repair', 'state_note', 'lender_name', 'lender_phone', 'return_by', 'keywords', 'note'])]
+#[Fillable(['name', 'kind', 'quantity', 'width_mm', 'height_mm', 'depth_mm', 'size', 'transport', 'storage_place_id', 'storage_spot_id', 'broken_quantity', 'state_note', 'lender_name', 'lender_phone', 'return_by', 'keywords', 'note'])]
 class InventoryItem extends Model
 {
-    protected $attributes = ['kind' => 'prop', 'quantity' => 1, 'needs_repair' => false];
+    protected $attributes = ['kind' => 'prop', 'quantity' => 1, 'broken_quantity' => 0];
 
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
-        return ['kind' => ItemKind::class, 'needs_repair' => 'boolean', 'removed_at' => 'datetime'];
+        return ['kind' => ItemKind::class, 'removed_at' => 'datetime'];
     }
 
     protected static function booted(): void
     {
+        static::creating(fn (InventoryItem $item) => $item->code ??= self::newCode());
         static::saving(function (InventoryItem $item): void {
+            $item->broken_quantity = min($item->broken_quantity, $item->quantity);
+            $item->state_note = $item->broken_quantity === 0 ? null : $item->state_note;
             // A spot says which place it is.
             $spot = $item->storage_spot_id === null ? null : StorageSpot::query()->find($item->storage_spot_id);
             $item->storage_place_id = $spot->storage_place_id ?? $item->storage_place_id;
@@ -73,6 +78,16 @@ class InventoryItem extends Model
         });
         // One by one, so that the files go too.
         static::deleting(fn (InventoryItem $item) => $item->photos->each(fn (InventoryPhoto $photo) => $photo->delete()));
+    }
+
+    /** Without letters and digits that look alike. */
+    public static function newCode(): string
+    {
+        do {
+            $code = implode('', array_map(fn () => '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'[random_int(0, 31)], range(1, 8)));
+        } while (self::query()->where('code', $code)->exists());
+
+        return $code;
     }
 
     /** The same on every database: no capitals, accents or wildcards. */
@@ -143,6 +158,29 @@ class InventoryItem extends Model
     public function uses(): HasMany
     {
         return $this->hasMany(InventoryUse::class)->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<InventoryLoan, $this>
+     */
+    public function loans(): HasMany
+    {
+        return $this->hasMany(InventoryLoan::class)->orderBy('id');
+    }
+
+    /** With a production or with somebody else. */
+    public function isOut(): bool
+    {
+        return $this->uses()->out()->exists() || $this->loans()->out()->exists();
+    }
+
+    /** Comes on top of what was broken already. */
+    public function markBroken(int $count, ?string $note): void
+    {
+        $this->update([
+            'broken_quantity' => $this->broken_quantity + $count,
+            'state_note' => Str::limit(implode('; ', array_unique(array_filter([$this->state_note, $note]))), 250) ?: null,
+        ]);
     }
 
     /** Borrowed, and it should have gone back. */

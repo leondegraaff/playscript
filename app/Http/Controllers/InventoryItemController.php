@@ -67,7 +67,7 @@ class InventoryItemController extends Controller
             'inventory' => InventoryView::head($inventory, $request->user(), InventoryController::here($request, $inventory)),
             'places' => InventoryView::placeOptions($inventory),
             'item' => [
-                ...$item->only('id', 'name', 'quantity', 'size', 'transport', 'needs_repair', 'state_note', 'lender_name', 'lender_phone', 'return_by', 'keywords', 'note'),
+                ...$item->only('id', 'name', 'quantity', 'size', 'transport', 'broken_quantity', 'state_note', 'lender_name', 'lender_phone', 'return_by', 'keywords', 'note'),
                 'kind' => $item->kind->value,
                 ...array_map(fn (?int $side) => $side === null ? '' : InventoryItem::centimetres($side), [
                     'width' => $item->width_mm,
@@ -95,7 +95,7 @@ class InventoryItemController extends Controller
         DB::transaction(function () use ($item, $data): void {
             InventoryItem::query()->whereKey($item->id)->lockForUpdate()->first();
 
-            if ($data['is_removed'] && $item->uses()->out()->exists()) {
+            if ($data['is_removed'] && $item->isOut()) {
                 throw ValidationException::withMessages(['item' => __('messages.inventory_item_out', ['name' => $item->name])]);
             }
 
@@ -110,7 +110,7 @@ class InventoryItemController extends Controller
         DB::transaction(function () use ($item): void {
             InventoryItem::query()->whereKey($item->id)->lockForUpdate()->first();
 
-            if ($item->uses()->exists()) {
+            if ($item->uses()->exists() || $item->loans()->exists()) {
                 throw ValidationException::withMessages(['item' => __('messages.inventory_item_used', ['name' => $item->name])]);
             }
 
@@ -190,7 +190,7 @@ class InventoryItemController extends Controller
             'transport' => ['nullable', 'string', 'max:255'],
             'storage_place_id' => ['nullable', 'integer', Rule::exists('storage_places', 'id')->where('inventory_id', $inventory->id)],
             'storage_spot_id' => ['nullable', 'integer', Rule::exists('storage_spots', 'id')->where('storage_place_id', $request->integer('storage_place_id'))],
-            'needs_repair' => ['boolean'],
+            'broken_quantity' => ['integer', 'min:0', 'lte:quantity'],
             'state_note' => ['nullable', 'string', 'max:255'],
             'lender_name' => ['nullable', 'required_with:lender_phone,return_by', 'string', 'max:100'],
             'lender_phone' => ['nullable', 'string', 'max:50'],

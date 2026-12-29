@@ -23,7 +23,8 @@ De klikbare schetsen staan in `docs/design/inventaris/`.
 | QR-stickers voor een vak of doos | Ja, als laatste stap |
 | Meer dan één groep op een server | Ja |
 | Plakken uit Excel | Nee, later |
-| Uitlenen aan een andere groep | Nee, later |
+| Uitlenen aan iemand buiten een productie | Ja |
+| Labels op items, om te scannen | Ja |
 | Reserveren op datum, met een kalender | Nee. Iets is in gebruik tot het terug is. |
 | Waarde, verzekering of afschrijving | Nee, zie regel 33 in `CLAUDE.md` |
 
@@ -47,7 +48,7 @@ Een inventaris staat boven de producties. Elke productie gebruikt er hooguit é�
 | Maat | Alleen bij kleding, in plaats van de afmetingen |
 | Vervoer | Vrije tekst, zoals 'met twee mensen tillen' |
 | Plek en vak | Uit de lijst met plekken |
-| Staat | Goed of repareren, met een regel uitleg |
+| Staat | Hoeveel stuks er kapot zijn, met een regel uitleg |
 | Van wie | Van de groep, of geleend: van wie, met telefoonnummer en 'terug voor' |
 | Zoekwoorden | Losse woorden, zoals 'keuken' of 'jaren 50' |
 | Notitie | Vrije tekst |
@@ -91,6 +92,8 @@ Hetzelfde geldt voor een decorstuk en een onderdeel van een look.
 
 Iets is in gebruik vanaf het moment dat een productie het kiest tot het terug is of niet meer nodig is. Bij een aantal telt PlayScript mee: 4 van de 12 stoelen.
 
+Wat kapot is, is niet vrij. Van zes spots waarvan er één kapot is, zijn er vijf te gebruiken. Kiest een productie er toch zes, dan staat er dat er één te weinig is. Na de reparatie zet iemand het aantal terug of gaat het vinkje eraf.
+
 Zoekt een andere productie hetzelfde, dan staat erbij waar het in gebruik is. 'Tot' is de laatste vrijgegeven voorstelling van die productie; staat die er nog niet in, dan ontbreekt de datum. Het is toch te kiezen. Zijn er dan te weinig stuks, dan zien beide producties dat in rood bij het item. PlayScript beslist niet wie voorgaat en stuurt er geen bericht over.
 
 Van de andere productie is alleen de naam, het aantal en de datum te zien.
@@ -104,9 +107,9 @@ Valt een rekwisiet uit het script, dan krijgt het de status vervallen, zoals nu.
 Inventaris krijgt een derde tab, 'Ophalen en terug', voor de productie die open staat.
 
 - **Ophalen.** Per plek: adres, notitie, contactpersoon en de spullen op volgorde van vak, met afmetingen, vervoer en aantal. Een vinkje betekent dat het is opgehaald.
-- **Terug.** Alles wat is opgehaald, per plek waar het hoort. Een vinkje betekent dat het er weer ligt, en dan is het vrij. Bij het afvinken kan de staat op 'repareren', met een regel uitleg.
+- **Terug.** Alles wat is opgehaald, per plek waar het hoort. Een vinkje betekent dat het er weer ligt, en dan is het vrij. Met 'Kapot terug' geef je op hoeveel stuks er kapot zijn, met een regel uitleg. Dat aantal komt bij wat al kapot was.
 - **Op papier.** Beide lijsten zijn af te drukken, één plek per pagina, met kleine foto's en vakjes. Het telefoonnummer staat erop.
-- **Afvinken gaat per regel.** Zijn er van twaalf stoelen maar elf terug, dan blijft de regel open tot iemand het aantal van het item aanpast.
+- **Afvinken gaat per regel.** Zijn er van twaalf stoelen maar elf terug, dan geef je dat aantal op bij het item, bij 'Kapot terug' of na het scannen. De laatste blijft dan open staan.
 
 Een productie afsluiten kan ook als er nog iets uitstaat. Het venster noemt het aantal. Wat is opgehaald, blijft in gebruik tot de beheerder van de inventaris het bij het item als terug afvinkt. Bij Beheer staat per productie hoeveel er nog uitstaat. Wat nooit is opgehaald, is na het afsluiten weer vrij.
 
@@ -120,9 +123,43 @@ De naam, het soort en de foto van een rekwisiet of decorstuk gaan mee. Kosten, n
 
 Het nieuwe item is meteen in gebruik bij die productie en geldt als opgehaald. Zo komt het vanzelf op de lijst 'Terug', ook als er nog geen plek is gekozen.
 
-## QR-stickers
+## Uitlenen
 
-Een vak krijgt een sticker met naam en QR-code, af te drukken op A4 met meer op een vel. Wie hem scant en is ingelogd, ziet wat er in het vak hoort en wat daarvan in gebruik is, en kan er iets aan toevoegen. Wie geen toegang heeft, krijgt dezelfde melding als bij een adres dat niet bestaat. In de code zit alleen het adres van de pagina.
+Iemand leent iets zonder dat het voor een productie is. Bij 'Uitlenen' staat aan wie, hoeveel, een telefoonnummer en 'terug voor'. Alleen de naam is verplicht, en de lener heeft geen account nodig.
+
+- Wat is uitgeleend, is niet vrij. In de lijst staat 'Uitgeleend' en bij het item de naam. Er is een filter dat per uitleen laat zien wie het heeft en wie je moet bellen, met wat het eerst terug moet bovenaan.
+- Is de datum voorbij, dan wordt die rood. Er gaat geen bericht uit.
+- Komt een deel terug, dan blijft de rest uitgeleend.
+- Het staat los van producties. Een productie afsluiten verandert er niets aan.
+- Als het terug is, blijft de naam bij 'Gebruikt in' staan. Het telefoonnummer wordt gewist.
+
+## Labels en scannen
+
+Elk item heeft een eigen code van acht tekens, die niets zegt over wat het is. Het label bevat een QR-code met het adres `/l/<code>`.
+
+**Wie bij de inventaris mag**, ziet na het scannen de foto, waar het hoort en wat vrij is.
+
+- 'Ik neem dit mee' vraagt voor welke productie, of aan wie het wordt uitgeleend. De productie die open staat, is ingevuld. Had de productie het item al gekozen, dan geldt dat als opgehaald, ook als het maar een deel is. Wat er extra meegaat, is voor de hele productie.
+- 'Ligt terug' zet het weer vrij en laat zien in welk vak het hoort. Bij meer stuks geef je op hoeveel er terug zijn en hoeveel er kapot zijn.
+- 'Vergissing' draait de laatste handeling terug. Heeft iemand anders intussen iets veranderd, dan gebeurt er niets en staat er een melding.
+- Wat een andere productie heeft, kan alleen de beheerder van de inventaris terugmelden.
+
+**Ieder ander** ziet alleen van wie het is: de naam, het telefoonnummer en het e-mailadres die bij Beheer zijn ingevuld. Ook wie is ingelogd zonder toegang.
+
+Een vak of doos krijgt een label op dezelfde vellen. Dat opent het vak, en zonder toegang niets.
+
+### Labelmaten
+
+Zonder instellen zijn er drie vellen op gewoon A4 om te knippen: naam en code (12), een hanglabel met een gaatje (9) en een groot label met van wie het is (2).
+
+Bij Beheer voegt de groep toe wat ze in huis heeft:
+
+- **Stickervel.** De maat van één label, hoeveel er naast en onder elkaar zitten, marges, tussenruimte en de maat van het vel. Schuift de printer iets op, dan zijn er twee velden om dat goed te zetten.
+- **Labelprinter.** Alleen breedte en hoogte. Elk label is een eigen pagina.
+
+Alles is in millimeters, met een komma of een punt. Past het niet op het vel, dan is opslaan niet mogelijk. Wordt de QR-code kleiner dan 18 mm, dan staat dat er in rood bij. Een proefvel drukt alleen de randen af.
+
+Bij het afdrukken staat het aantal labels per item op het aantal stuks. Bij een deels gebruikt vel kies je waar het afdrukken begint. Het apparaat onthoudt per soort spullen welk label het laatst is gebruikt, want de printer staat bij dat apparaat. Op een klein label vallen eerst de afmetingen weg en daarna de naam van de groep. De naam van het item en de code blijven.
 
 ## Op de telefoon
 
@@ -139,8 +176,9 @@ Rechten op de inventaris komen uit de functie in een productie die hem gebruikt 
 | Items uit de inventaris halen of verwijderen, plekken beheren | Ja | Nee | Nee | Nee |
 | Iets kiezen voor de productie | Nee | Ja | Ja, bij werk van de eigen afdeling of los | Nee |
 | Ophalen en terug afvinken | Ja | Eigen productie | Eigen productie | Nee |
+| Uitlenen en terugmelden, labels afdrukken | Ja | Ja | Ja | Nee |
 | Opnemen in de inventaris | Nee | Ja | Eigen afdeling | Nee |
-| Beheerders aanwijzen, naam wijzigen | Ja | Nee | Nee | Nee |
+| Beheerders aanwijzen, naam, labelmaten en wat op het label staat | Ja | Nee | Nee | Nee |
 
 - Een beheerder die ook regie is, mag alles uit beide kolommen.
 - Andere leden zien bij een rekwisiet of decorstuk de naam, de foto en de naam van de plek. Adres, contactpersoon, eigenaar en telefoonnummers gaan niet naar hun apparaat. Bij kleding geldt wat nu voor looks geldt: een speler ziet alleen de eigen.
@@ -158,32 +196,36 @@ Een contactpersoon heeft vaak geen account en weet misschien niet dat het nummer
 
 ## Regels
 
-Deze staan ook in `CLAUDE.md`, als regel 50 tot en met 52:
+Deze staan ook in `CLAUDE.md`, als regel 50 tot en met 53:
 
 1. **De inventaris is van de groep.** Een productie gebruikt spullen en bezit ze niet. Wat iets is en waar het hoort, staat op het item. Hoe ver het is, staat op het rekwisiet, het decorstuk of het onderdeel van een look.
-2. **In gebruik wordt berekend.** Het volgt uit wat producties hebben gekozen en nog niet hebben teruggebracht. Er is geen veld 'vrij'.
-3. **Wie moet je bellen is niet voor iedereen.** Adres, eigenaar en contactpersoon gaan alleen naar wie iets mag ophalen.
+2. **In gebruik wordt berekend.** Het volgt uit wat producties hebben gekozen en nog niet hebben teruggebracht, uit wat is uitgeleend en uit hoeveel stuks er kapot zijn. Er is geen veld 'vrij'.
+3. **Wie moet je bellen is niet voor iedereen.** Adres, eigenaar, contactpersoon en wie iets leent gaan alleen naar wie iets mag ophalen.
+4. **Een label vertelt een vreemde alleen van wie het is.** Niet wat het is, waar het hoort of wie het heeft.
 
 ## Datamodel
 
 | Tabel | Kolommen |
 | --- | --- |
-| `inventories` (nieuw) | `name` |
+| `inventories` (nieuw) | `name`, `owner_name`, `owner_phone`, `owner_email` (nullable, op het label) |
 | `inventory_managers` (nieuw) | `inventory_id`, `user_id`. Uniek samen. |
 | `productions` | Erbij: `inventory_id` (nullable) |
 | `storage_places` (nieuw) | `inventory_id`, `name`, `address`, `note`, `contact_name`, `contact_phone`, `contact_note` (alles na de naam nullable), `position` |
 | `storage_spots` (nieuw) | `storage_place_id`, `name`, `position` |
-| `inventory_items` (nieuw) | `inventory_id`, `name`, `kind`, `quantity`, `width_mm`, `height_mm`, `depth_mm`, `size`, `transport`, `storage_place_id`, `storage_spot_id`, `needs_repair`, `state_note`, `lender_name`, `lender_phone`, `return_by`, `keywords`, `note`, `search_text`, `removed_at`, `created_by` |
+| `inventory_items` (nieuw) | `inventory_id`, `name`, `kind`, `quantity`, `width_mm`, `height_mm`, `depth_mm`, `size`, `transport`, `storage_place_id`, `storage_spot_id`, `broken_quantity`, `state_note`, `lender_name`, `lender_phone`, `return_by`, `keywords`, `note`, `search_text`, `code` (uniek), `removed_at`, `created_by` |
 | `inventory_photos` (nieuw) | `inventory_item_id`, `path`, `thumb_path`, `position` |
 | `inventory_uses` (nieuw) | `inventory_item_id`, `production_id`, `subject_type` (nullable: `prop`, `set_element`, `look_item`), `subject_id` (nullable), `quantity`, `collected_at`, `collected_by`, `returned_at`, `returned_by` |
+| `inventory_loans` (nieuw) | `inventory_item_id`, `quantity`, `borrower_name`, `borrower_phone`, `return_by`, `lent_by`, `returned_at`, `returned_by` |
+| `label_formats` (nieuw) | `inventory_id`, `name`, `style` (`item`, `tag` of `owner`), `layout` (JSON, altijd als geheel gelezen) |
 
 - `kind` is `prop`, `set`, `clothing`, `equipment` of `other`.
 - Een item is geleend als `lender_name` is ingevuld. Er is geen los veld voor.
 - Afmetingen staan in hele millimeters, zodat '12,5 cm' klopt zonder afronding.
+- `broken_quantity` is nooit hoger dan `quantity`. Is het nul, dan is `state_note` leeg. Het model dwingt beide af.
 - `search_text` is een index in kleine letters van naam, zoekwoorden, plek en vak. Hij is altijd uit de andere velden te herbouwen, ook als een plek een andere naam krijgt. Zo werkt zoeken op elke database hetzelfde.
 - Een vak hoort bij de plek van het item. Het model dwingt dat af.
-- `InventoryAvailability` rekent op één plek uit hoeveel er in gebruik is: de som van `quantity` waar `returned_at` leeg is, zonder wat in een afgesloten productie nooit is opgehaald. Lijst, item, zoekvenster en filter gebruiken die allemaal.
-- Een item komt per rekwisiet, decorstuk of onderdeel één keer voor zolang het niet terug is. De actie bewaakt dat, want een unieke sleutel met lege waarden werkt niet op elke database gelijk.
+- `InventoryAvailability` rekent op één plek uit hoeveel er in gebruik is: de som van `quantity` waar `returned_at` leeg is, zonder wat in een afgesloten productie nooit is opgehaald. Vrij is het aantal min wat in gebruik is, min wat is uitgeleend en min `broken_quantity`. Lijst, item, zoekvenster en filter gebruiken die allemaal.
+- Een item komt per rekwisiet, decorstuk of onderdeel één keer voor zolang het niet terug is, of twee keer als er pas een deel is opgehaald. De actie bewaakt dat, want een unieke sleutel met lege waarden werkt niet op elke database gelijk.
 - Een regel uit `inventory_uses` blijft staan nadat iets terug is. Daaruit komt 'Gebruikt in'.
 - Foto's staan buiten het publieke pad, in een eigen map per inventaris, en elk verzoek gaat langs een policy.
 - `props.photo_path` en `set_elements.photo_path` blijven. De foto uit de inventaris is een terugval en geen kopie. Bij opnemen in de inventaris wordt het bestand wel gekopieerd, zodat het een het ander niet kan weggooien.
@@ -223,4 +265,3 @@ Na stap 3 is de inventaris bruikbaar. De handleiding komt in de wiki, met beelde
 | Mogen gewone leden van een afdeling ook zoeken en kiezen? | Nog niet. Zij mogen rekwisieten van hun afdeling al bewerken, dus het is later eenvoudig open te zetten, zonder de telefoonnummers. |
 | Komt er een herinnering als iets geleends terug moet? | Nog niet. De datum wordt rood en er is een filter. |
 | Moet een bestaande lijst uit Excel te plakken zijn? | Later, op dezelfde manier als bij taken. Foto's en plekken moeten toch met de hand. |
-| Moet uitlenen aan een andere groep erin? | Later. Tot dan kan het in de notitie. |
