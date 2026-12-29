@@ -2,6 +2,8 @@
 
 Deze handleiding zet PlayScript met Docker op een eigen server. Je typt een paar commando's over; programmeren hoeft niet.
 
+Heb je een Unraid-server, ga dan naar [Op Unraid](#op-unraid). Daar installeer je PlayScript vanuit de Apps.
+
 1. [Wat je nodig hebt](#1-wat-je-nodig-hebt)
 2. [PlayScript ophalen](#2-playscript-ophalen)
 3. [Instellingen maken](#3-instellingen-maken)
@@ -11,7 +13,7 @@ Deze handleiding zet PlayScript met Docker op een eigen server. Je typt een paar
 7. [E-mail](#7-e-mail)
 8. [Pushmeldingen](#8-pushmeldingen)
 
-Daarna: [bijwerken](#bijwerken), [back-up](#back-up), [problemen oplossen](#problemen-oplossen), [alle instellingen](#alle-instellingen) en [zonder Docker](#zonder-docker).
+Daarna: [bijwerken](#bijwerken), [back-up](#back-up), [problemen oplossen](#problemen-oplossen), [alle instellingen](#alle-instellingen), [op Unraid](#op-unraid) en [zonder Docker](#zonder-docker).
 
 Wil je PlayScript alleen uitproberen op je eigen computer, doe dan stap 1, 2, 4 en 5.
 
@@ -234,6 +236,30 @@ Deze zet je in `.env`. Start daarna opnieuw met `docker compose up -d`.
 ### De computerstem
 
 Een regel zonder opname klinkt met een stem die op je eigen server draait, in het onderdeel `voices`. Dat heeft geen verbinding met internet en gebruikt ongeveer 600 MB geheugen. Heeft je server daar geen ruimte voor, zet dan `TTS_ENABLED=0` in `.env`. De browser leest de regel dan voor met de Nederlandse stem van het apparaat. Klinkt er niets of een Engelse stem, installeer dan een Nederlandse stem in de instellingen van de telefoon of computer.
+
+## Op Unraid
+
+PlayScript staat in de Community Apps. Alles zit in één container, ook de database en de computerstem. Je hoeft er dus niets naast te installeren.
+
+1. Zoek in het tabblad **Apps** naar PlayScript en klik op **Install**.
+2. Vul bij **Address** in waarop mensen PlayScript openen, bijvoorbeeld `http://192.168.1.10:8080`. Dit adres staat in uitnodigingen en QR-codes.
+3. Klik op **Apply** en wacht tot de container is gestart.
+4. Klik op het icoon van de container, kies **Console** en typ `create-admin`. Vul een e-mailadres, een wachtwoord en een naam in. Tijdens het typen zie je het wachtwoord niet.
+5. Open de **WebUI** en log in.
+
+Met de hele groep gebruik je PlayScript via https. Anders werken de microfoon, offline oefenen en pushmeldingen niet. Zet er een proxy voor, zoals Nginx Proxy Manager of SWAG, en pas dit aan in de instellingen van de container:
+
+- Zet het https-adres bij **Address**.
+- Zet het adres van de proxy bij **Trusted Proxies**.
+- Sta in de proxy uploads van 60 MB toe.
+
+E-mail stel je in met **Mail Type** `smtp` en de velden eronder. Voor pushmeldingen typ je `php artisan push:keys` in de console en zet je de twee sleutels bij **Push Public Key** en **Push Private Key**. Deze velden staan onder **Show more settings** of in de **Advanced View**.
+
+Bijwerken doe je in het tabblad **Docker**, als Unraid een nieuwe versie meldt. Maak eerst een back-up.
+
+Voor een back-up is de map `/mnt/user/appdata/playscript` genoeg. Daarin staan de database, foto's, opnames en de sleutel van de installatie. Stop de container voordat je de map kopieert. De plug-in Appdata Backup doet dat voor je.
+
+De commando's met `docker compose` uit de rest van deze handleiding gelden niet voor Unraid.
 
 ## Zonder Docker
 

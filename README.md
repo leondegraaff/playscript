@@ -112,6 +112,8 @@ Daarna staat PlayScript op <http://localhost:8080>.
 
 Dit is genoeg om het te proberen. Voor een server waar je productie op werkt, volg je de **[installatiehandleiding](docs/installeren.md)**. Daarin staan ook https, e-mail, pushmeldingen, back-ups en bijwerken.
 
+**Unraid:** zoek in het tabblad Apps naar PlayScript. Alles zit in één container. Zie [Op Unraid](docs/installeren.md#op-unraid).
+
 ## Doneren
 
 PlayScript is gratis, voor iedereen die ermee wil werken. Wil je ons steunen, dan is een [donatie](https://payment-links.mollie.com/payment/azDDwZXRxGcMzhLyKUKhF) welkom. Je kiest zelf het bedrag.
