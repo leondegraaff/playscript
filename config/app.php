@@ -25,7 +25,7 @@ return [
     |
     */
 
-    'donation_url' => 'https://payment-links.mollie.com/payment/azDDwZXRxGcMzhLyKUKhF',
+    'donation_url' => 'https://playscript.nl/doneren/',
 
     /*
     | The site about the tool, which the share button in the menu passes on.

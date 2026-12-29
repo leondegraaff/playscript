@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://payment-links.mollie.com/payment/azDDwZXRxGcMzhLyKUKhF"><img src="docs/images/doneer.png" alt="Doneer" height="50"></a>
+  <a href="https://playscript.nl/doneren/"><img src="docs/images/doneer.png" alt="Doneer" height="50"></a>
 </p>
 
 <p align="center">
@@ -120,7 +120,7 @@ Dit is genoeg om het te proberen. Voor een server waar je productie op werkt, vo
 
 ## Doneren
 
-PlayScript is gratis, voor iedereen die ermee wil werken. Wil je ons steunen, dan is een [donatie](https://payment-links.mollie.com/payment/azDDwZXRxGcMzhLyKUKhF) welkom. Je kiest zelf het bedrag.
+PlayScript is gratis, voor iedereen die ermee wil werken. Wil je ons steunen, dan is een [donatie](https://playscript.nl/doneren/) welkom. Je kiest iets van de kaart, vanaf een kop koffie.
 
 In het menu van PlayScript staat daarom ook een knop 'Doneer'. De licentie staat toe dat je hem weghaalt, maar je helpt ons door hem te laten staan.
 

@@ -1,18 +1,18 @@
 # Vaste taken en de opruimlijst
 
-Veel werk komt elk jaar terug. Hier staat hoe je dat één keer invoert, het volgend jaar overneemt, en hoe je na de laatste voorstelling samen opruimt. Beheerder en regie doen het klaarzetten. De rest van de groep werkt eigen taken bij en gebruikt de opruimlijst op de telefoon.
+Veel werk komt bij elke productie terug. Hier staat hoe je dat één keer invoert, het de volgende keer overneemt, en hoe je na de laatste voorstelling samen opruimt. Beheerder en regie doen het klaarzetten. De rest van de groep werkt eigen taken bij en gebruikt de opruimlijst op de telefoon.
 
 ## Taken indelen
 
 Open **Afdelingen** en dan **Taken**.
 
 - Met **Groepen** maak je groepen voor werk dat bij geen afdeling hoort, zoals kaartverkoop.
-- Met **Periodes** verdeel je het jaar, bijvoorbeeld 'Voorbereiden' van oktober tot en met december. Datums mogen leeg blijven.
+- Met **Periodes** verdeel je de productie, bijvoorbeeld 'Voorbereiden' van oktober tot en met december. Datums mogen leeg blijven.
 - Rechts kies je **Bord** of **Lijst**. De lijst staat per periode, met een label **Nu** bij de periode van vandaag.
 
 Veel taken tegelijk verplaats je in de lijst: klik op **Kies**, vink ze aan en zet ze in een periode. Eén taak kun je ook naar een andere periode slepen.
 
-Een taak zonder deadline moet klaar zijn aan het eind van de periode. Bij **Uitleg** schrijf je hoe het moet, elk jaar hetzelfde. **Notitie** is voor dit jaar.
+Een taak zonder deadline moet klaar zijn aan het eind van de periode. Bij **Uitleg** schrijf je hoe het moet, elke keer hetzelfde. **Notitie** is voor deze productie.
 
 ## Beginnen met een lijst uit Excel
 
@@ -31,7 +31,7 @@ Staan er telefoonnummers, dieetwensen of andere persoonlijke gegevens in je lijs
 
 1. Klik op **Taken overnemen** en kies de productie. Je ziet alleen producties waar je zelf regie of beheerder was.
 2. Vul de première in. Alle deadlines en periodes schuiven dan evenveel dagen op.
-3. Vink uit wat dit jaar niet nodig is en neem de rest over.
+3. Vink uit wat deze keer niet nodig is en neem de rest over.
 
 De uitleg gaat mee. Eigenaren, helpers en kosten niet. Bij een taak zonder eigenaar staat wie het vorige keer deed, en de notitie van toen.
 
