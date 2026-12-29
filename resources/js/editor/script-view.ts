@@ -4,9 +4,11 @@ import type { EditorState } from '@tiptap/pm/state';
 import { Plugin, TextSelection } from '@tiptap/pm/state';
 import type { EditorView, NodeView } from '@tiptap/pm/view';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
+import type { AnnotationAttrs } from './annotations';
 import { findQuote, renewAnnotations } from './annotations';
 import { attrsOf, textOf } from './blocks';
 import { currentBlock } from './commands';
+import { questionsIn } from './questions';
 import type { BlockAttrs } from './schema';
 import type { ScriptState } from './script-plugins';
 import { scriptState } from './script-plugins';
@@ -73,6 +75,8 @@ export function unknownNames(state: EditorState): UnknownName[] {
 export function viewPlugin(
     asker: HTMLElement,
     onThread: (id: number) => void = () => {},
+    /** Gets the id of the mark. */
+    onQuestion: (id: string) => void = () => {},
     /** Returns true when it takes care of the pasted text itself. */
     onPaste: (slice: Slice) => boolean = () => false,
 ): Plugin {
@@ -91,11 +95,20 @@ export function viewPlugin(
             },
 
             handleClick(_view, _pos, { target }) {
-                const thread = (target as HTMLElement).closest<HTMLElement>(
-                    '[data-thread]',
-                )?.dataset.thread;
+                const closest = (selector: string) =>
+                    (target as HTMLElement).closest<HTMLElement>(selector)
+                        ?.dataset;
+                const question = closest('[data-question]')?.question;
+                const thread = closest('[data-thread]')?.thread;
+                // Another view hides the questions.
+                const isShown =
+                    closest('[data-shown]')
+                        ?.shown?.split(' ')
+                        .includes('question') ?? true;
 
-                if (thread) {
+                if (question && isShown) {
+                    onQuestion(question);
+                } else if (thread) {
                     onThread(Number(thread));
                 }
 
@@ -153,6 +166,7 @@ function decorations(state: EditorState, asker: HTMLElement): Decoration[] {
     const unknown = unknownSpeaker(state);
     const result: Decoration[] = [];
     let previousPart: number | null = null;
+    const questions = new Set(questionsIn(state.doc).map(({ id }) => id));
 
     state.doc.forEach((node, pos) => {
         const attrs = attrsOf(node);
@@ -195,8 +209,28 @@ function decorations(state: EditorState, asker: HTMLElement): Decoration[] {
             ),
         );
 
+        node.forEach((child, offset) =>
+            child.marks.forEach((mark) => {
+                const { id, kind } = mark.attrs as AnnotationAttrs;
+
+                if (kind === 'question' && !script.closed.includes(id)) {
+                    result.push(
+                        Decoration.inline(
+                            pos + 1 + offset,
+                            pos + 1 + offset + child.nodeSize,
+                            { 'data-question': id },
+                        ),
+                    );
+                }
+            }),
+        );
+
         for (const thread of script.threads) {
-            if (thread.block_uid !== attrs.uid) {
+            if (
+                thread.block_uid !== attrs.uid ||
+                // The mark itself already shows where it is.
+                questions.has(thread.mark_id ?? '')
+            ) {
                 continue;
             }
 

@@ -71,7 +71,7 @@ export function selectedText(state: EditorState): {
 }
 
 export const addAnnotation =
-    (attrs: Omit<AnnotationAttrs, 'id'>): Command =>
+    (attrs: Omit<AnnotationAttrs, 'id'>, id = uid()): Command =>
     (state, dispatch) => {
         const { from, to, text } = selectedText(state);
 
@@ -83,7 +83,7 @@ export const addAnnotation =
             state.tr.addMark(
                 from,
                 to,
-                state.schema.marks.annotation.create({ ...attrs, id: uid() }),
+                state.schema.marks.annotation.create({ ...attrs, id }),
             ),
             dispatch,
         );

@@ -30,6 +30,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'donationUrl' => config('app.donation_url'),
+            'website' => config('app.website'),
             'auth' => fn () => ['user' => $this->user($this->viewer($request))],
             'productions' => fn () => $this->productions($this->viewer($request)),
             'currentProduction' => fn () => $this->currentProduction($request),

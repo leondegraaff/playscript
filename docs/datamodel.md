@@ -291,6 +291,7 @@ Uniek op (`scene_id`, `kind`).
 | `scene_id` | fk | |
 | `block_uid` | uuid | De alinea. Geen fk: na Ongedaan maken van een verwijdering is het een nieuwe rij met dezelfde `uid` |
 | `quote`, `quote_start` | text en int, nullable | De woorden waar de reactie bij hoort en waar ze stonden. Zijn ze weg, dan hoort de reactie bij de alinea |
+| `mark_id` | uuid, nullable | De markering van de vraag waar het gesprek over gaat. Of een vraag open is, staat alleen hier in `resolved_at`; de markering blijft in de tekst. Een vraag zonder gesprek is open |
 | `production_member_id` | fk, nullable | Leeg als de schrijver geen lid meer is |
 | `author` | string | De naam van de schrijver op dat moment |
 | `parent_id` | fk, nullable | Antwoord op een andere reactie |
@@ -340,7 +341,7 @@ Een blok is gewijzigd als de tekst, het soort, het personage of de generatie and
 Zet de afleidingen in losse klassen zonder database-afhankelijke trucs, zodat ze te testen zijn met een handvol blokken:
 
 - `ChangeoverCalculator`: draaiboek plus `set_states` in, lijst wissels uit.
-- `SceneSummary`: blokken en annotaties van een scène in; sprekers, op toneel, rekwisieten, open vragen en aantal vrije alinea's uit.
+- `SceneSummary`: blokken en annotaties van een scène in; sprekers, op toneel, rekwisieten en aantal vrije alinea's uit.
 - `ScriptText`: het script om te lezen, van nu of van een revisie. De weergaven en printdocumenten hieronder krijgen dit binnen.
 - `Roles`: elk personage per generatie met wie het speelt; bepaalt van wie een regel is.
 - `CueSheet`: een scène in; per alinea de cues en standby's voor de techniekversie uit.

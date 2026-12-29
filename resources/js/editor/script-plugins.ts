@@ -19,6 +19,8 @@ export type Thread = {
     block_uid: string;
     quote: string | null;
     quote_start: number | null;
+    /** The question it is about. */
+    mark_id: string | null;
 };
 
 export type ScriptState = {
@@ -29,6 +31,8 @@ export type ScriptState = {
     locks: Record<string, string>;
     /** The open conversations, to show where they belong. */
     threads: Thread[];
+    /** The marks of questions that are resolved. */
+    closed: string[];
     generations: Letter[];
     /** The roles whose lines stand out in the chosen view. */
     own: OwnRole[];
@@ -51,6 +55,7 @@ type Meta = {
     parts?: ScenePart[];
     locks?: Record<string, string>;
     threads?: Thread[];
+    closed?: string[];
     own?: OwnRole[];
     generations?: Letter[];
     changes?: Record<string, number>;
@@ -127,6 +132,7 @@ function scriptPlugin(
                 index: speakerIndex(speakers),
                 locks: {},
                 threads: [],
+                closed: [],
                 own: [],
                 changes: {},
                 dismissed: new Set(),
@@ -165,6 +171,10 @@ function scriptPlugin(
 
                 if (meta.threads) {
                     next = { ...next, threads: meta.threads };
+                }
+
+                if (meta.closed) {
+                    next = { ...next, closed: meta.closed };
                 }
 
                 if (isHistoryTransaction(tr)) {

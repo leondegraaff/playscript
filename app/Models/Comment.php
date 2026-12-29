@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 /**
  * @property int $id
@@ -15,6 +16,7 @@ use Illuminate\Support\Carbon;
  * @property string $block_uid
  * @property string|null $quote
  * @property int|null $quote_start
+ * @property string|null $mark_id
  * @property int|null $production_member_id
  * @property string $author
  * @property int|null $parent_id
@@ -54,5 +56,20 @@ class Comment extends Model
     public function replies(): HasMany
     {
         return $this->hasMany(Comment::class, 'parent_id')->orderBy('id');
+    }
+
+    /**
+     * The marks whose question is answered. They stay in the text, so that a
+     * question can be opened again, but no longer count or stand out.
+     *
+     * @return Collection<int, string>
+     */
+    public static function closedQuestions(Production $production): Collection
+    {
+        return self::query()
+            ->whereRelation('scene', 'production_id', $production->id)
+            ->whereNotNull('mark_id')
+            ->whereNotNull('resolved_at')
+            ->pluck('mark_id');
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PrintDocument;
+use App\Models\Comment;
 use App\Models\Cue;
 use App\Models\Production;
 use App\Models\Scene;
@@ -133,6 +134,7 @@ class PrintController extends Controller
             'revision' => $revision,
             'number' => $revision->number ?? $production->revisions()->value('number'),
             'script' => $script,
+            'closed' => Comment::closedQuestions($production),
             'scenes' => $isWhole ? $text->scenes : $script->scenes(),
             'name' => $script->title() ?: $production->title ?? $production->name,
             'player' => $key === 'mine' ? $member?->display_name : $roles->first()['player'] ?? null,

@@ -28,6 +28,12 @@ return [
     'donation_url' => 'https://payment-links.mollie.com/payment/azDDwZXRxGcMzhLyKUKhF',
 
     /*
+    | The site about the tool, which the share button in the menu passes on.
+    */
+
+    'website' => 'https://playscript.nl',
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------

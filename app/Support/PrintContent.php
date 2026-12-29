@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Enums\AnnotationType;
 use Closure;
+use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
 
 /**
@@ -16,22 +17,23 @@ class PrintContent
 
     /**
      * @param  list<AnnotationType>  $kinds
+     * @param  Collection<int, string>|null  $closed  questions that are answered
      */
-    public static function html(ScriptLine $line, array $kinds): HtmlString
+    public static function html(ScriptLine $line, array $kinds, ?Collection $closed = null): HtmlString
     {
         $kinds = array_column($kinds, 'value');
 
-        return self::render($line, fn (array $mark) => in_array($mark['kind'], $kinds, true));
+        return self::render($line, fn (array $mark) => in_array($mark['kind'], $kinds, true) && ! $closed?->contains($mark['id']));
     }
 
     /**
-     * With every mark, and its number where it ends.
+     * With every mark that has a number, and that number where it ends.
      *
      * @param  array<string, int>  $numbers  by the id of the mark
      */
     public static function numbered(ScriptLine $line, array $numbers): HtmlString
     {
-        return self::render($line, fn () => true, $numbers);
+        return self::render($line, fn (array $mark) => isset($numbers[$mark['id']]), $numbers);
     }
 
     /**

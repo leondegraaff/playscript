@@ -25,11 +25,17 @@ class CommentController extends Controller
             'block_uid' => ['required_without:parent_id', 'nullable', 'uuid'],
             'quote' => ['nullable', 'string', 'max:2000'],
             'quote_start' => ['nullable', 'integer', 'min:0'],
+            'mark_id' => ['nullable', 'uuid'],
         ]);
 
         /** @var ProductionMember $member */
         $member = $production->memberFor($request->user());
-        $parent = isset($data['parent_id']) ? $scene->comments()->findOrFail((int) $data['parent_id']) : null;
+        $parent = match (true) {
+            isset($data['parent_id']) => $scene->comments()->findOrFail((int) $data['parent_id']),
+            // Someone else may just have been first to write at this question.
+            isset($data['mark_id']) => $scene->comments()->whereNull('parent_id')->firstWhere('mark_id', $data['mark_id']),
+            default => null,
+        };
 
         $comment = $scene->comments()->create([
             'body' => $data['body'],
@@ -37,6 +43,7 @@ class CommentController extends Controller
             'block_uid' => $parent->block_uid ?? $data['block_uid'],
             'quote' => $parent === null ? $data['quote'] ?? null : null,
             'quote_start' => $parent === null ? $data['quote_start'] ?? null : null,
+            'mark_id' => $parent === null ? $data['mark_id'] ?? null : null,
             'production_member_id' => $member->id,
             'author' => $member->display_name,
         ]);

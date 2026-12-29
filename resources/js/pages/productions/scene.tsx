@@ -7,8 +7,9 @@ import type { OrderDialogState } from '@/components/running-order-dialog';
 import RunningOrderDialog from '@/components/running-order-dialog';
 import SavedText from '@/components/saved-text';
 import ViewSelect, { useView } from '@/components/view-select';
-import type { CommentTarget } from '@/editor/comments';
+import type { CommentTarget, Filter } from '@/editor/comments';
 import Comments from '@/editor/comments';
+import { openQuestions, unwritten } from '@/editor/questions';
 import type { SaveStatus, SceneText } from '@/editor/connection';
 import type { MenuItem } from '@/editor/menu';
 import Menu from '@/editor/menu';
@@ -111,7 +112,12 @@ function SceneScreen({
     // A scene of nobody in particular is for all of them.
     const choices = scene.generations.length ? scene.generations : generations;
     const [target, setTarget] = useState<CommentTarget | null>(null);
-    const [threadId, setThreadId] = useState<number | null>(null);
+    const [threadId, setThreadId] = useState<number | string | null>(null);
+    const [filter, setFilter] = useState<Filter>('all');
+    const openQuestion = (id: string) => {
+        setThreadId(id);
+        open('comments');
+    };
     const open = (next: Tab) => {
         setTab(next);
         setHasPanel(true);
@@ -133,19 +139,24 @@ function SceneScreen({
         changes,
         onComment: (target) => {
             setTarget(target);
+            setThreadId(null);
             open('comments');
         },
         onThread: (id) => {
             setThreadId(id);
+            setFilter('all');
             open('comments');
         },
+        onQuestion: openQuestion,
     });
     const [dialog, setDialog] = useState<OrderDialogState | null>(null);
     const [hasOrder, setHasOrder] = useState(true);
 
     const toggle = (next: Tab) =>
         hasPanel && tab === next ? setHasPanel(false) : open(next);
-    const openCount = comments.filter(({ resolved }) => !resolved).length;
+    const openCount =
+        comments.filter(({ resolved }) => !resolved).length +
+        unwritten(editor.questions, comments).length;
 
     /** This scene on paper, for the role that is chosen here. */
     const openPrint = (document: PrintDocument) => {
@@ -409,6 +420,13 @@ function SceneScreen({
                                 target={target}
                                 currentId={threadId}
                                 order={editor.order}
+                                questions={editor.questions}
+                                canAsk={production.can.annotate.includes(
+                                    'question',
+                                )}
+                                filter={filter}
+                                onFilter={setFilter}
+                                onRemoveMark={editor.removeMark}
                                 onTargetDone={() => setTarget(null)}
                                 onShow={(uid) => {
                                     if (!isWide()) {
@@ -429,6 +447,11 @@ function SceneScreen({
                                 )}
                                 <Facts
                                     summary={editor.summary}
+                                    questions={openQuestions(
+                                        editor.questions,
+                                        comments,
+                                    )}
+                                    onQuestion={openQuestion}
                                     start={start}
                                     view={view}
                                 />
@@ -505,10 +528,14 @@ function Status({ status }: { status: SaveStatus }) {
 
 function Facts({
     summary,
+    questions,
+    onQuestion,
     start,
     view,
 }: {
     summary: SceneSummary;
+    questions: { id: string; text: string }[];
+    onQuestion: (id: string) => void;
     start: SceneStart;
     view: View;
 }) {
@@ -535,10 +562,24 @@ function Facts({
             )}
             {shown.includes('question') && (
                 <Fact label={t('editor.questions')}>
-                    {summary.questions.length === 0 ? (
+                    {questions.length === 0 ? (
                         none
                     ) : (
-                        <Lines items={summary.questions} />
+                        <ul>
+                            {questions.map(({ id, text }) => (
+                                <li key={id}>
+                                    <button
+                                        type="button"
+                                        onClick={() => onQuestion(id)}
+                                        className="min-h-11 rounded-sm text-right font-semibold break-words hover:underline"
+                                    >
+                                        <span className="line-clamp-2">
+                                            {text}
+                                        </span>
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
                     )}
                 </Fact>
             )}

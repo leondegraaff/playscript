@@ -41,7 +41,9 @@
         text-decoration: underline overline;
     }
 
-    :is(.script-text, .sheet) [data-annotation='question'] {
+    /* In the editor only as long as the question is open. */
+    .script-text [data-question],
+    .sheet [data-annotation='question'] {
         background: var(--mark-question-bg);
         color: var(--color-ink);
     }

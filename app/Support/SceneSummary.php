@@ -110,7 +110,6 @@ class SceneSummary
             'on_stage' => array_map(fn (int $id) => $this->subjects->name('character', $id), $this->onStage()),
             'unknown' => $this->unknownSpeakers(),
             'props' => $this->props(),
-            'questions' => $this->labels(AnnotationType::Question),
             'set' => $this->labels(AnnotationType::Set),
             'light' => $this->labels(AnnotationType::Light),
             'sound' => $this->labels(AnnotationType::Sound),

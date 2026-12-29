@@ -28,6 +28,7 @@ class FullScript
         $subjects = Subjects::of($production);
         $models = Scene::inOrder($production)->keyBy('id');
         $music = self::music($production);
+        $closed = Comment::closedQuestions($production);
         $scenes = [];
 
         foreach (ScriptText::current($production, $sceneId)->scenes as $scene) {
@@ -38,7 +39,7 @@ class FullScript
 
             $scenes[] = [
                 'scene' => $scene,
-                'rows' => self::rows($scene, $subjects, $comments),
+                'rows' => self::rows($scene, $subjects, $comments, $closed),
                 // The paragraph they were about is gone.
                 'loose' => $comments->toBase()->except(array_column($scene->lines, 'uid'))->flatten(1),
                 'before' => $music[$scene->id]['before'],
@@ -57,9 +58,10 @@ class FullScript
 
     /**
      * @param  Collection<array-key, covariant Collection<int, Comment>>  $comments  by paragraph
+     * @param  Collection<int, string>  $closed  questions that are answered
      * @return list<Row>
      */
-    private static function rows(ScriptScene $scene, Subjects $subjects, Collection $comments): array
+    private static function rows(ScriptScene $scene, Subjects $subjects, Collection $comments, Collection $closed): array
     {
         $rows = [];
         $number = 0;
@@ -69,6 +71,10 @@ class FullScript
             $notes = [];
 
             foreach (BlockContent::annotations($line->content) as $mark) {
+                if ($closed->contains($mark['id'])) {
+                    continue;
+                }
+
                 $kind = AnnotationType::from($mark['kind']);
                 $names = array_filter(array_map(fn (int $id) => $subjects->name($kind->subjectType(), $id), $mark['subjects']));
                 $numbers[$mark['id']] = ++$number;

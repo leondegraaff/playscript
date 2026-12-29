@@ -86,9 +86,7 @@
     [data-shown]:not([data-shown~='music'])
         .script-text
         [data-annotation='music'],
-    [data-shown]:not([data-shown~='question'])
-        .script-text
-        [data-annotation='question'] {
+    [data-shown]:not([data-shown~='question']) .script-text [data-question] {
         padding: 0;
         border: 0;
         background: none;
@@ -180,9 +178,18 @@
         outline: 1px solid var(--color-line);
     }
 
+    .script-text [data-question] {
+        cursor: pointer;
+    }
+
+    /* Grey, as every colour already stands for a kind of mark. */
+    .script-text span[data-thread]:not([data-question]) {
+        background: var(--color-soft);
+        color: var(--color-ink);
+    }
+
     .script-text span[data-thread] {
-        background: var(--color-tint);
-        border-bottom: 2px solid var(--color-green-bright);
+        border-bottom: 2px solid var(--color-line);
         cursor: pointer;
     }
 
@@ -192,7 +199,7 @@
         left: -0.75rem;
         width: 3px;
         border-radius: 2px;
-        background: var(--color-green-bright);
+        background: var(--color-line);
         content: '';
     }
 

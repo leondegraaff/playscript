@@ -28,11 +28,11 @@
                 @if ($line->type === BlockType::Dialogue)
                     <div @class(['line', 'said', 'own' => $script->isOwn($scene, $line)])>
                         <b>{{ $line->speaker }}:</b>
-                        <p>{{ PrintContent::html($line, $script->marks()) }}</p>
+                        <p>{{ PrintContent::html($line, $script->marks(), $closed) }}</p>
                         <span class="revision">@if ($line->changed !== null && $line->changed === $number)R{{ $line->changed }}@endif</span>
                     </div>
                 @elseif (trim($line->text) !== '')
-                    <p @class(['line', 'direction' => $line->type === BlockType::Direction, 'title' => $line->type === BlockType::Heading])>{{ PrintContent::html($line, $script->marks()) }}</p>
+                    <p @class(['line', 'direction' => $line->type === BlockType::Direction, 'title' => $line->type === BlockType::Heading])>{{ PrintContent::html($line, $script->marks(), $closed) }}</p>
                 @endif
             @endforeach
             <footer class="foot"><span>{{ implode(' · ', array_filter([$name, $player])) }}</span></footer>

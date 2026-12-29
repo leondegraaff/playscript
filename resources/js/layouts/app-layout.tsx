@@ -1,12 +1,13 @@
 import type { InertiaLinkProps } from '@inertiajs/react';
 import { Link, usePage } from '@inertiajs/react';
-import { Heart } from 'lucide-react';
+import { Heart, Share2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import Brand from '@/components/brand';
 import {
     AccountMenuItems,
     ProductionMenuItems,
 } from '@/components/navigation-menus';
+import { useShare } from '@/components/share-button';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -50,7 +51,10 @@ const tabClass =
     'flex min-h-15 flex-1 items-center justify-center border-t-3 border-transparent text-caption -outline-offset-2';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
-    const { auth, currentProduction, donationUrl } = usePage().props;
+    const { auth, currentProduction, donationUrl, name, website } =
+        usePage().props;
+    const share = useShare();
+    const shareTool = () => void share({ title: name, url: website });
     const isCurrent = useIsCurrentUrl();
     useAccountAppearance();
     useOffline();
@@ -206,6 +210,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 </nav>
 
                 <div className="mt-auto flex flex-col gap-2">
+                    <Button variant="outline" onClick={shareTool}>
+                        <Share2 aria-hidden="true" />
+                        {t('nav.share', { name })}
+                    </Button>
                     <Button variant="outline" asChild>
                         <a
                             href={donationUrl}
@@ -274,7 +282,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         {currentProduction && <DropdownMenuSeparator />}
                         <ProductionMenuItems />
                         <DropdownMenuSeparator />
-
+                        <DropdownMenuItem onSelect={shareTool}>
+                            {t('nav.share', { name })}
+                        </DropdownMenuItem>
                         <DropdownMenuItem asChild>
                             <a
                                 href={donationUrl}

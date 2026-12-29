@@ -29,6 +29,7 @@ import {
     toggleMinor,
 } from './commands';
 import type { CommentTarget } from './comments';
+import { targetOf } from './comments';
 import type { Access, SaveStatus, SceneText } from './connection';
 import { Connection } from './connection';
 import ImportDialog from './import-dialog';
@@ -36,6 +37,8 @@ import type { MenuItem } from './menu';
 import { getJson, postJson, RequestError } from './request';
 import { scriptExtensions } from './schema';
 import { scriptPlugins, scriptState, setMeta } from './script-plugins';
+import type { Question } from './questions';
+import { questionsIn } from './questions';
 import type { PastedScript } from './scenes';
 import { splitScenes } from './scenes';
 import { unknownNames, unknownSpeaker, viewPlugin } from './script-view';
@@ -71,7 +74,10 @@ export type EditorHandle = {
     summary: SceneSummary;
     /** The paragraphs as they are now. */
     order: string[];
+    /** Every marked question, also the resolved ones. */
+    questions: Question[];
     showBlock: (uid: string) => void;
+    removeMark: (id: string) => void;
     editItems: MenuItem[];
     insertItems: MenuItem[];
     toolbar: ReactNode;
@@ -96,6 +102,7 @@ export function useSceneEditor({
     changes,
     onComment,
     onThread,
+    onQuestion,
 }: {
     production: string;
     scene: { id: number; number: string; title: string };
@@ -116,6 +123,8 @@ export function useSceneEditor({
     own: OwnRole[];
     onComment: (target: CommentTarget) => void;
     onThread: (id: number) => void;
+    /** Gets the id of the mark. */
+    onQuestion: (id: string) => void;
 }): EditorHandle {
     const sceneId = scene.id;
     const [pasted, setPasted] = useState<
@@ -141,6 +150,7 @@ export function useSceneEditor({
     const connection = useRef<Connection | null>(null);
     const seenComments = useRef(commentsVersion);
     const openThread = useRef(onThread);
+    const openQuestion = useRef(onQuestion);
     const paste = useRef<(slice: Slice) => boolean>(() => false);
 
     const editor = useEditor({
@@ -170,6 +180,7 @@ export function useSceneEditor({
                     viewPlugin(
                         asker,
                         (id) => openThread.current(id),
+                        (id) => openQuestion.current(id),
                         (slice) => paste.current(slice),
                     ),
                 ],
@@ -253,7 +264,8 @@ export function useSceneEditor({
 
     useEffect(() => {
         openThread.current = onThread;
-    }, [onThread]);
+        openQuestion.current = onQuestion;
+    }, [onThread, onQuestion]);
 
     useEffect(() => {
         seenComments.current = commentsVersion;
@@ -264,6 +276,9 @@ export function useSceneEditor({
             setMeta(editor.state.tr, {
                 remote: true,
                 threads: comments.filter(({ resolved }) => !resolved),
+                closed: comments.flatMap(({ resolved, mark_id }) =>
+                    resolved && mark_id ? [mark_id] : [],
+                ),
             }),
         );
     }, [editor, comments]);
@@ -477,20 +492,39 @@ export function useSceneEditor({
         }
     };
 
+    /** The words are marked first; what the question is comes in the panel. */
+    const ask = () => {
+        const id = uid();
+        run(
+            addAnnotation(
+                {
+                    kind: 'question',
+                    subjects: [],
+                    direction: null,
+                    note: null,
+                },
+                id,
+            ),
+        );
+        const question = questionsIn(editor.state.doc).find(
+            (each) => each.id === id,
+        );
+
+        // Someone else may be working in the paragraph.
+        if (question) {
+            onComment(targetOf(question));
+        }
+    };
+
     const mark = (kind: AnnotationKind) => {
         const attrs = state.toolbar.marked[kind];
 
         if (kind === 'question') {
-            run(
-                attrs
-                    ? changeAnnotation(attrs.id, null)
-                    : addAnnotation({
-                          kind,
-                          subjects: [],
-                          direction: null,
-                          note: null,
-                      }),
-            );
+            if (attrs) {
+                onQuestion(attrs.id);
+            } else {
+                ask();
+            }
         } else {
             setDraft({
                 kind,
@@ -549,6 +583,7 @@ export function useSceneEditor({
             block_uid: attrsOf(node).uid ?? '',
             quote: isInside ? text : null,
             quote_start: isInside ? from - pos - 1 : null,
+            mark_id: null,
         });
     };
 
@@ -556,6 +591,8 @@ export function useSceneEditor({
         status,
         summary,
         order: state.order,
+        questions: state.questions,
+        removeMark: (id) => run(changeAnnotation(id, null)),
         showBlock: (uid) => {
             const block = findBlock(editor.state.doc, uid);
             const element = block && editor.view.nodeDOM(block.pos);
@@ -690,6 +727,7 @@ function read(state: EditorState) {
         unknown: unknownSpeaker(state),
         isMinor: attrs.minor,
         order: state.doc.children.map((node) => attrsOf(node).uid ?? ''),
+        questions: questionsIn(state.doc),
         toolbar: {
             type: attrs.type,
             characterId: attrs.characterId,
@@ -698,6 +736,7 @@ function read(state: EditorState) {
             partId: attrs.partId,
             marked: Object.fromEntries(
                 annotationsAt(state)
+                    .filter(({ id }) => !script.closed.includes(id))
                     .reverse()
                     .map((mark) => [mark.kind, mark]),
             ),

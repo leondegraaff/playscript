@@ -1,5 +1,6 @@
 import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { toast } from 'sonner';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,8 @@ import { departments } from '@/lib/members';
 import { cn } from '@/lib/utils';
 import { store, task, update } from '@/routes/productions/comments';
 import { index as tasks } from '@/routes/productions/tasks';
+import type { Question } from './questions';
+import { unwritten } from './questions';
 import type { Comment } from '@/types';
 
 /** Where a new comment goes. */
@@ -17,7 +20,22 @@ export type CommentTarget = {
     block_uid: string;
     quote: string | null;
     quote_start: number | null;
+    mark_id: string | null;
 };
+
+export const targetOf = ({
+    id,
+    block_uid,
+    start,
+    text,
+}: Question): CommentTarget => ({
+    block_uid,
+    quote: text.slice(0, 2000),
+    quote_start: start,
+    mark_id: id,
+});
+
+export type Filter = 'all' | 'questions';
 
 const options = {
     preserveScroll: true,
@@ -36,70 +54,154 @@ export default function Comments({
     target,
     currentId,
     order,
+    questions,
+    canAsk,
+    filter,
+    onFilter,
     onTargetDone,
+    onRemoveMark,
     onShow,
 }: {
     production: string;
     sceneId: number;
     comments: Comment[];
     target: CommentTarget | null;
-    currentId: number | null;
+    /** A conversation, or the mark of a question. */
+    currentId: number | string | null;
     /** The paragraphs of the scene, to put the comments in the same order. */
     order: string[];
+    /** The questions marked in the text. */
+    questions: Question[];
+    /** Whether this member may place and remove those marks. */
+    canAsk: boolean;
+    filter: Filter;
+    onFilter: (filter: Filter) => void;
     onTargetDone: () => void;
+    onRemoveMark: (id: string) => void;
     onShow: (uid: string) => void;
 }) {
     const [hasResolved, setHasResolved] = useState(false);
     const place = { production, scene: sceneId };
-    const resolved = comments.filter((comment) => comment.resolved).length;
-    const index = (comment: Comment) => {
-        const found = order.indexOf(comment.block_uid);
+    const listed = comments.filter(
+        ({ mark_id }) => filter === 'all' || mark_id !== null,
+    );
+    const resolved = listed.filter((comment) => comment.resolved).length;
+    const index = (uid: string) => {
+        const found = order.indexOf(uid);
 
-        return found < 0 ? Infinity : found;
+        return found < 0 ? order.length : found;
     };
-    const visible = comments
-        .filter((comment) => hasResolved || !comment.resolved)
-        .sort((a, b) => index(a) - index(b) || a.id - b.id);
+    const post = (
+        data: CommentTarget & { body: string },
+        onSuccess: () => void,
+        onFinish: () => void,
+    ) => router.post(store(place), data, { ...options, onSuccess, onFinish });
+    const visible: { uid: string; item: ReactNode }[] = [
+        ...listed
+            .filter((comment) => hasResolved || !comment.resolved)
+            .sort((a, b) => a.id - b.id)
+            .map((comment) => ({
+                uid: comment.block_uid,
+                item: (
+                    <Thread
+                        key={comment.id}
+                        comment={comment}
+                        question={questions.find(
+                            ({ id }) => id === comment.mark_id,
+                        )}
+                        isCurrent={
+                            currentId !== null &&
+                            (comment.id === currentId ||
+                                comment.mark_id === currentId)
+                        }
+                        place={place}
+                        onShow={() => onShow(comment.block_uid)}
+                    />
+                ),
+            })),
+        ...unwritten(questions, comments)
+            .filter(({ id }) => id !== target?.mark_id)
+            .map((question) => ({
+                uid: question.block_uid,
+                item: (
+                    <Unwritten
+                        key={question.id}
+                        question={question}
+                        isCurrent={question.id === currentId}
+                        onShow={() => onShow(question.block_uid)}
+                        onRemove={
+                            canAsk ? () => onRemoveMark(question.id) : null
+                        }
+                        onAnswer={(body, done) =>
+                            post(
+                                { ...targetOf(question), body },
+                                () => {},
+                                done,
+                            )
+                        }
+                    />
+                ),
+            })),
+    ].sort((a, b) => index(a.uid) - index(b.uid));
 
     return (
         <div className="mt-3 grid gap-3">
+            <div className="flex gap-2">
+                {(['all', 'questions'] as const).map((each) => (
+                    <Button
+                        key={each}
+                        variant={filter === each ? 'chosen' : 'outline'}
+                        aria-pressed={filter === each}
+                        className="rounded-pill px-4"
+                        onClick={() => onFilter(each)}
+                    >
+                        {t(`comments.${each}`)}
+                    </Button>
+                ))}
+            </div>
             {target && (
-                <div className="rounded-lg border-2 border-green-bright p-3">
-                    {target.quote && <Quote text={target.quote} />}
+                <div className="rounded-lg border-2 border-ink p-3 text-small">
+                    {target.quote && (
+                        <Quote
+                            text={target.quote}
+                            isQuestion={target.mark_id !== null}
+                        />
+                    )}
                     <Composer
-                        label={t('comments.new')}
+                        key={target.mark_id}
+                        label={t(
+                            target.mark_id
+                                ? 'comments.new_question'
+                                : 'comments.new',
+                        )}
                         submitLabel={t('comments.place')}
-                        onCancel={onTargetDone}
+                        // The marked words can be the whole question.
+                        isOptional={target.mark_id !== null}
+                        onCancel={() => {
+                            if (target.mark_id) {
+                                onRemoveMark(target.mark_id);
+                            }
+
+                            onTargetDone();
+                        }}
                         onSubmit={(body, done) =>
-                            router.post(
-                                store(place),
-                                { ...target, body },
-                                {
-                                    ...options,
-                                    onSuccess: onTargetDone,
-                                    onFinish: done,
-                                },
-                            )
+                            body.trim()
+                                ? post({ ...target, body }, onTargetDone, done)
+                                : onTargetDone()
                         }
                     />
                 </div>
             )}
             {visible.length === 0 && !target && (
                 <p className="py-2 text-small text-muted">
-                    {t('comments.empty')}
+                    {t(
+                        filter === 'all'
+                            ? 'comments.empty'
+                            : 'comments.no_questions',
+                    )}
                 </p>
             )}
-            <ul className="grid gap-3">
-                {visible.map((comment) => (
-                    <Thread
-                        key={comment.id}
-                        comment={comment}
-                        isCurrent={comment.id === currentId}
-                        place={place}
-                        onShow={() => onShow(comment.block_uid)}
-                    />
-                ))}
-            </ul>
+            <ul className="grid gap-3">{visible.map(({ item }) => item)}</ul>
             {resolved > 0 && (
                 <Button
                     variant="ghost"
@@ -118,21 +220,135 @@ export default function Comments({
     );
 }
 
-function Quote({ text }: { text: string }) {
-    return (
+function Quote({
+    text,
+    isQuestion = false,
+}: {
+    text: string;
+    isQuestion?: boolean;
+}) {
+    return isQuestion ? (
+        <span className="mb-1 grid justify-items-start gap-1">
+            <span className="text-caption font-semibold text-muted">
+                {t('annotation.question')}
+            </span>
+            <span className="line-clamp-2 bg-(--mark-question-bg) px-1 text-ink">
+                {text}
+            </span>
+        </span>
+    ) : (
         <span className="mb-1 line-clamp-2 border-l-2 border-line pl-2 text-muted italic">
             {text}
         </span>
     );
 }
 
+/** The frame around one conversation, with the words it is about. */
+function Item({
+    quote,
+    isQuestion,
+    isCurrent,
+    isResolved = false,
+    onShow,
+    children,
+}: {
+    quote: string;
+    isQuestion: boolean;
+    isCurrent: boolean;
+    isResolved?: boolean;
+    onShow: () => void;
+    children: ReactNode;
+}) {
+    return (
+        <li
+            ref={(element) => {
+                if (isCurrent) {
+                    element?.scrollIntoView({ block: 'nearest' });
+                }
+            }}
+            className={cn(
+                'grid gap-2 rounded-lg border p-3 text-small',
+                isCurrent && 'border-2 border-ink',
+                isResolved && 'text-muted',
+            )}
+        >
+            <button
+                type="button"
+                aria-label={t('comments.show')}
+                onClick={onShow}
+                className="rounded-sm text-left hover:underline"
+            >
+                <Quote text={quote} isQuestion={isQuestion} />
+            </button>
+            {children}
+        </li>
+    );
+}
+
+/** A marked question nobody wrote at yet. */
+function Unwritten({
+    question,
+    isCurrent,
+    onShow,
+    onRemove,
+    onAnswer,
+}: {
+    question: Question;
+    isCurrent: boolean;
+    onShow: () => void;
+    onRemove: (() => void) | null;
+    onAnswer: (body: string, done: () => void) => void;
+}) {
+    const [isAnswering, setIsAnswering] = useState(false);
+
+    return (
+        <Item
+            quote={question.text}
+            isQuestion
+            isCurrent={isCurrent}
+            onShow={onShow}
+        >
+            {isAnswering ? (
+                <Composer
+                    label={t('comments.answer')}
+                    submitLabel={t('comments.answer')}
+                    onCancel={() => setIsAnswering(false)}
+                    onSubmit={onAnswer}
+                />
+            ) : (
+                <div className="flex flex-wrap gap-2">
+                    <Button
+                        variant="outline"
+                        className="px-3 text-small"
+                        onClick={() => setIsAnswering(true)}
+                    >
+                        {t('comments.answer')}
+                    </Button>
+                    {onRemove && (
+                        <Button
+                            variant="outline"
+                            className="px-3 text-small"
+                            onClick={onRemove}
+                        >
+                            {t('annotation.remove')}
+                        </Button>
+                    )}
+                </div>
+            )}
+        </Item>
+    );
+}
+
 function Thread({
     comment,
+    question,
     isCurrent,
     place,
     onShow,
 }: {
     comment: Comment;
+    /** The marked words as they are now. */
+    question?: Question;
     isCurrent: boolean;
     place: { production: string; scene: number };
     onShow: () => void;
@@ -147,30 +363,13 @@ function Thread({
         router.patch(update({ ...place, comment: comment.id }), data, options);
 
     return (
-        <li
-            ref={(element) => {
-                if (isCurrent) {
-                    element?.scrollIntoView({ block: 'nearest' });
-                }
-            }}
-            className={cn(
-                'grid gap-2 rounded-lg border p-3 text-small',
-                isCurrent && 'border-2 border-green-bright',
-                comment.resolved && 'text-muted',
-            )}
+        <Item
+            quote={question?.text ?? comment.quote ?? t('comments.paragraph')}
+            isQuestion={comment.mark_id !== null}
+            isCurrent={isCurrent}
+            isResolved={comment.resolved}
+            onShow={onShow}
         >
-            <button
-                type="button"
-                aria-label={t('comments.show')}
-                onClick={onShow}
-                className="rounded-sm text-left hover:underline"
-            >
-                {comment.quote ? (
-                    <Quote text={comment.quote} />
-                ) : (
-                    <Quote text={t('comments.paragraph')} />
-                )}
-            </button>
             <Entry {...comment} />
             {comment.replies.map((reply) => (
                 <div key={reply.id} className="border-t-1 border-soft pt-2">
@@ -256,7 +455,7 @@ function Thread({
                     )}
                 </div>
             )}
-        </li>
+        </Item>
     );
 }
 
@@ -281,11 +480,13 @@ function Entry({
 function Composer({
     label,
     submitLabel,
+    isOptional = false,
     onSubmit,
     onCancel,
 }: {
     label: string;
     submitLabel: string;
+    isOptional?: boolean;
     onSubmit: (body: string, done: () => void) => void;
     onCancel: () => void;
 }) {
@@ -310,12 +511,14 @@ function Composer({
                 autoFocus
                 aria-label={label}
                 value={body}
-                required
+                required={!isOptional}
                 maxLength={5000}
                 onChange={({ target }) => setBody(target.value)}
             />
             <div className="flex gap-2">
-                <Button disabled={isBusy || !body.trim()}>{submitLabel}</Button>
+                <Button disabled={isBusy || (!isOptional && !body.trim())}>
+                    {submitLabel}
+                </Button>
                 <Button type="button" variant="ghost" onClick={onCancel}>
                     {t('common.cancel')}
                 </Button>

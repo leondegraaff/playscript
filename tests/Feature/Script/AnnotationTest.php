@@ -144,8 +144,7 @@ test('a player may not mark anything', function () {
 test('an open question counts, and the index can be rebuilt from the text', function () {
     $question = mark('question');
     $block = line($this->scene, '(welke lamp past hier?)');
-    annotate($this->writer, $block, written(['(welke lamp ', $question], ['past hier?)', $question, ['type' => 'bold']]))
-        ->assertJsonPath('summary.questions', ['(welke lamp past hier?)']);
+    annotate($this->writer, $block, written(['(welke lamp ', $question], ['past hier?)', $question, ['type' => 'bold']]))->assertOk();
 
     $this->get(route('productions.show', $this->production))
         ->assertInertia(fn ($page) => $page->where('questions.0.text', '(welke lamp past hier?)'));

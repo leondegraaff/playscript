@@ -3,17 +3,21 @@ import { Button } from '@/components/ui/button';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { t } from '@/lib/i18n';
 
-/** The share sheet of a phone; elsewhere the text is copied. */
-export function useShare(): (text: string) => Promise<void> {
+/** The share sheet of a phone; elsewhere the text or the link is copied. */
+export function useShare(): (
+    content: string | { title: string; url: string },
+) => Promise<void> {
     const [, copy] = useClipboard();
 
-    return async (text) => {
+    return async (content) => {
+        const isText = typeof content === 'string';
+
         if (
             'share' in navigator &&
             window.matchMedia('(pointer: coarse)').matches
         ) {
             try {
-                await navigator.share({ text });
+                await navigator.share(isText ? { text: content } : content);
 
                 return;
             } catch (error) {
@@ -23,7 +27,7 @@ export function useShare(): (text: string) => Promise<void> {
             }
         }
 
-        await copy(text);
+        await copy(isText ? content : content.url);
     };
 }
 

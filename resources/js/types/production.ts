@@ -21,7 +21,6 @@ export type SceneSummary = {
     on_stage: string[];
     unknown: string[];
     props: { id: number | null; name: string; mentions: number }[];
-    questions: string[];
     set: string[];
     light: string[];
     sound: string[];
@@ -47,6 +46,8 @@ export type Comment = CommentEntry & {
     block_uid: string;
     quote: string | null;
     quote_start: number | null;
+    /** The mark of the question it is about. */
+    mark_id: string | null;
     department: Department | null;
     /** What it was made into. */
     task_id: number | null;

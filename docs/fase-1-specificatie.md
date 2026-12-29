@@ -144,13 +144,19 @@ Markeren werkt zoals een markeerstift: tekst selecteren, soort kiezen. De soorte
 | Licht | Een lichtmoment | Cue in de techniekversie |
 | Geluid | Een geluidseffect | Cue in de techniekversie |
 | Muziek | Inzet van de band of een nummer | Cue in de techniekversie, plek in het draaiboek |
-| Vraag | Iets wat nog uitgezocht moet worden | Open vraag in het paneel en op het dashboard |
+| Vraag | Iets wat nog uitgezocht moet worden | Een gesprek bij die woorden, en een open vraag in het paneel en op het dashboard |
 
 Een rekwisietmarkering verwijst naar een rekwisiet. Dezelfde sleutel in scène 1 en scène 4 is één rekwisiet met twee vermeldingen.
 
 ### Paneel rechts
 
-De tab Reacties toont opmerkingen bij de tekst. Een reactie kan worden beantwoord, opgelost of doorgestuurd naar een afdeling. De tab Deze scène toont wat de markeringen opleveren: wie op toneel staat, rekwisieten, open vragen, licht, geluid, muziek, decor en hoeveel alinea’s nog vrije tekst zijn.
+De tab Reacties toont opmerkingen bij de tekst. Een reactie kan worden beantwoord, opgelost of doorgestuurd naar een afdeling.
+
+Een vraag staat op dezelfde tab, met de gemarkeerde woorden in de kleur van de markering. Wie woorden als vraag markeert, typt er meteen bij wat de vraag is, of laat dat leeg als de woorden genoeg zeggen. Iedereen kan antwoorden. Een klik op de gemarkeerde woorden opent de vraag. Met Alles en Vragen kies je wat er in de lijst staat. Is een vraag opgelost, dan verdwijnen de kleur en de open vraag, ook op papier; heropenen brengt ze terug.
+
+Reacties zijn in de tekst grijs, omdat elke andere kleur al bij een soort markering hoort.
+
+De tab Deze scène toont wat de markeringen opleveren: wie op toneel staat, rekwisieten, open vragen, licht, geluid, muziek, decor en hoeveel alinea’s nog vrije tekst zijn.
 
 ### Samen werken
 
@@ -371,7 +377,7 @@ Besloten tijdens de bouw:
 - In het spelersscript begint elke scène op een nieuwe pagina, met de naam erboven. Standaard staan de scènes erin waarin de rol spreekt, opkomt of afgaat.
 - De techniekversie zet de standby bij de alinea vóór de cue. Een cue heet naar zijn eigen naam, het nummer uit het draaiboek of de gemarkeerde woorden.
 - Foto’s op de printpagina’s houden hun kleur, en de scripts hebben de kleuren van de editor. De rest is zwart-wit.
-- Een reactie hangt aan een alinea, of aan woorden daarin. Iedereen in de productie leest, beantwoordt en sluit reacties. Reageren verandert het script niet.
+- Een reactie hangt aan een alinea, of aan woorden daarin. Een vraag hangt aan zijn markering. Iedereen in de productie leest, beantwoordt en sluit reacties en vragen. Reageren verandert het script niet.
 - Regie en schrijvers beheren alle lijsten. Een afdeling beheert de lijst van haar eigen vak: rekwisieten, decor, of licht en muziek bij aanvang.
 - Inloggen kan met een wachtwoord en met een inloglink per e-mail. Zestig mensen met elk een wachtwoord levert veel resetverzoeken op.
 - Er is geen open registratie. Een account ontstaat via een uitnodigingslink of via het beheerdercommando.

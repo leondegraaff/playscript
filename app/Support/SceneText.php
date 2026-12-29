@@ -83,7 +83,7 @@ class SceneText
             ->get()
             ->map(fn (Comment $comment) => [
                 ...$entry($comment),
-                ...$comment->only('block_uid', 'quote', 'quote_start', 'task_id'),
+                ...$comment->only('block_uid', 'quote', 'quote_start', 'mark_id', 'task_id'),
                 'department' => $comment->department?->value,
                 'resolved' => $comment->resolved_at !== null,
                 'replies' => array_values($comment->replies->map($entry)->all()),

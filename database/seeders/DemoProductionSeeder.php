@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Actions\SaveCharacter;
+use App\Enums\AnnotationType;
 use App\Enums\CharacterKind;
 use App\Enums\EventKind;
 use App\Enums\GroupType;
@@ -349,6 +350,20 @@ class DemoProductionSeeder extends Seeder
             'author' => 'Regie',
             'body' => 'Klopt dit met het decor?',
         ]);
+
+        foreach ($scene->blocks()->with('annotations')->get() as $block) {
+            foreach ($block->annotations->where('type', AnnotationType::Question) as $question) {
+                $scene->comments()->create([
+                    'block_uid' => $block->uid,
+                    'quote' => $question->text,
+                    'quote_start' => mb_strpos($block->plain_text, $question->text) ?: 0,
+                    'mark_id' => $question->mark_id,
+                    'production_member_id' => $scene->production->members()->orderBy('id')->value('id'),
+                    'author' => 'Regie',
+                    'body' => 'Maria of Antoon?',
+                ]);
+            }
+        }
     }
 
     private function start(Scene $scene, string $number): void

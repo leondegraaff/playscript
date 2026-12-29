@@ -24,10 +24,12 @@ use App\Support\RunningOrder;
 use App\Support\ScriptTab;
 use App\Support\ScriptText;
 use App\Support\SpeakerNames;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -83,15 +85,7 @@ class ProductionController extends Controller
             'planned' => request()->user()->can('seePlan', $production)
                 ? $production->planScenes()->where('status', SceneStatus::Planned)->count()
                 : 0,
-            'questions' => Annotation::query()
-                ->where('type', AnnotationType::Question)
-                ->whereRelation('block.scene', 'production_id', $production->id)
-                ->with('block:id,scene_id')
-                ->orderBy('id')
-                ->get()
-                ->unique('mark_id')
-                ->map(fn (Annotation $question) => ['text' => $question->text, 'scene' => $place($question->block->scene_id)])
-                ->values(),
+            'questions' => $this->questions($scenes, $place),
             'unknown' => Block::query()
                 ->whereRelation('scene', 'production_id', $production->id)
                 ->where('type', BlockType::Dialogue)
@@ -105,6 +99,7 @@ class ProductionController extends Controller
             'comments' => Comment::query()
                 ->whereIn('scene_id', $scenes->keys())
                 ->whereNull('parent_id')
+                ->whereNull('mark_id')
                 ->whereNull('resolved_at')
                 ->orderBy('id')
                 ->get()
@@ -118,6 +113,41 @@ class ProductionController extends Controller
                 'applied' => $production->applications()->where('status', ApplicationStatus::Open)->count(),
             ] : null,
         ]);
+    }
+
+    /**
+     * The open questions: those with a conversation, and marks nobody wrote at yet.
+     *
+     * @param  Collection<int, Scene>  $scenes
+     * @param  Closure(int): array<string, mixed>  $place
+     * @return list<array{text: string, department: string|null, scene: array<string, mixed>}>
+     */
+    private function questions(Collection $scenes, Closure $place): array
+    {
+        $threads = Comment::query()
+            ->whereIn('scene_id', $scenes->keys())
+            ->whereNull('parent_id')
+            ->whereNotNull('mark_id')
+            ->orderBy('id')
+            ->get();
+
+        $written = $threads->whereNull('resolved_at')->map(fn (Comment $comment) => [
+            'text' => implode(': ', array_filter([Str::limit((string) $comment->quote, 60), $comment->body])),
+            'department' => $comment->department?->value,
+            'scene' => $place($comment->scene_id),
+        ]);
+
+        $marks = Annotation::query()
+            ->where('type', AnnotationType::Question)
+            ->whereHas('block', fn ($query) => $query->whereIn('scene_id', $scenes->keys()))
+            ->with('block:id,scene_id')
+            ->orderBy('id')
+            ->get()
+            ->unique('mark_id')
+            ->whereNotIn('mark_id', $threads->pluck('mark_id'))
+            ->map(fn (Annotation $question) => ['text' => $question->text, 'department' => null, 'scene' => $place($question->block->scene_id)]);
+
+        return [...$written->values()->all(), ...$marks->values()->all()];
     }
 
     /**
