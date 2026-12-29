@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="#wat-kan-het">Functies</a> ·
-  <a href="docs/installeren.md">Installeren</a> ·
+  <a href="https://github.com/leondegraaff/playscript/wiki">Handleidingen</a> ·
   <a href="#zelf-meebouwen">Meebouwen</a> ·
   <a href="https://playscript.nl">playscript.nl</a>
 </p>
@@ -32,14 +32,14 @@ Je zet het op je eigen server. Scripts, foto's en opnames blijven van jullie. De
 - **Ideeënbord.** Gooi losse ideeën, foto's en links op een bord en orden ze in stapels. Iedereen die meeschrijft kan reageren, ook vanaf een telefoon.
 - **Van idee naar script.** Maak van een idee een scène, personage of rekwisiet. Je ziet terug wat ervan is geworden.
 - **Scèneplan.** Zet het stuk op kaarten: per scène de kern, de plek, de personages en de verwachte duur. Versleep ze tot de volgorde klopt en begin daarna met schrijven. Spelers zien niets van het plan.
-- **Groot scherm.** Zet het bord en het plan op de tv of beamer in jullie vergaderzaal. Je koppelt met een QR-code en bedient het scherm met je telefoon. Zie de [handleiding](docs/groot-scherm.md).
+- **Groot scherm.** Zet het bord en het plan op de tv of beamer in jullie vergaderzaal. Je koppelt met een QR-code en bedient het scherm met je telefoon. Zie de [handleiding](https://github.com/leondegraaff/playscript/wiki/Groot-scherm).
 
 ### De groep en de rollen
 
 - **Groepslink.** Deel één link in de groepsapp. Iedereen meldt zich aan en kiest: spelen, decor, kleding of een functie die je zelf toevoegt. Wie je niet toelaat, ziet niets.
 - **Rolverdeling.** Zie per rol hoeveel scènes en clausen erin zitten, en op hoeveel repetities en voorstellingen elke speler kan. Je schuift in een concept dat niemand anders ziet, en stelt het vast als het klopt.
 
-Hoe dat werkt, staat in de [handleiding](docs/aanmelden-en-rollen.md).
+Hoe dat werkt, staat in de [handleiding](https://github.com/leondegraaff/playscript/wiki/Aanmelden-en-rollen).
 
 ### Script schrijven
 
@@ -80,7 +80,7 @@ Hoe dat werkt, staat in de [handleiding](docs/aanmelden-en-rollen.md).
 - **Taken.** Al het werk van alle afdelingen op één bord, met een overzicht voor de regie. Vaste taken neem je over uit de vorige productie of plak je uit Excel.
 - **Opruimlijst.** Iedereen een klus na de laatste voorstelling, op de telefoon en op papier.
 
-Hoe je vaste taken en de opruimlijst gebruikt, staat in de [handleiding](docs/vaste-taken.md).
+Hoe je vaste taken en de opruimlijst gebruikt, staat in de [handleiding](https://github.com/leondegraaff/playscript/wiki/Vaste-taken-en-de-opruimlijst).
 
 ### Afdrukken
 
@@ -114,9 +114,9 @@ docker compose exec app php artisan app:create-admin
 
 Daarna staat PlayScript op <http://localhost:8080>.
 
-Dit is genoeg om het te proberen. Voor een server waar je productie op werkt, volg je de **[installatiehandleiding](docs/installeren.md)**. Daarin staan ook https, e-mail, pushmeldingen, back-ups en bijwerken. Wat er per versie nieuw is, lees je in [Versies](CHANGELOG.md).
+Dit is genoeg om het te proberen. Voor een server waar je productie op werkt, volg je **[Installeren met Docker](https://github.com/leondegraaff/playscript/wiki/Installeren-met-Docker)**. In de [wiki](https://github.com/leondegraaff/playscript/wiki) staan ook https, e-mail, pushmeldingen, back-ups en bijwerken. Wat er per versie nieuw is, lees je in [Versies](CHANGELOG.md).
 
-**Unraid:** zoek in het tabblad Apps naar PlayScript. Alles zit in één container. Zie [Op Unraid](docs/installeren.md#op-unraid).
+**Unraid:** zoek in het tabblad Apps naar PlayScript. Alles zit in één container. Zie [Op Unraid](https://github.com/leondegraaff/playscript/wiki/Installeren-op-Unraid).
 
 ## Doneren
 

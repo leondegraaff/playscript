@@ -1,6 +1,6 @@
 # PlayScript: vaste taken en de opruimlijst
 
-29 december 2026 · Leon · gebouwd. De handleiding staat in `docs/vaste-taken.md`.
+29 december 2026 · Leon · gebouwd. De handleiding staat in de [wiki](https://github.com/leondegraaff/playscript/wiki/Vaste-taken-en-de-opruimlijst).
 
 ## Samenvatting
 

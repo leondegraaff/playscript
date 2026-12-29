@@ -3,6 +3,6 @@ contact_links:
   - name: Beveiligingslek melden / Report a security problem
     url: https://github.com/leondegraaff/playscript/security/advisories/new
     about: Niet openbaar, alleen zichtbaar voor de beheerder / Private, only visible to the maintainer
-  - name: Installatiehandleiding / Installation guide
-    url: https://github.com/leondegraaff/playscript/blob/main/docs/installeren.md
+  - name: Handleidingen / Manuals
+    url: https://github.com/leondegraaff/playscript/wiki
     about: Ook met oplossingen voor veelvoorkomende problemen / In Dutch, with solutions to common problems

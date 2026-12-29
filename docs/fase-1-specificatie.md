@@ -317,7 +317,7 @@ Een organisatie moet de tool zonder ontwikkelaar kunnen neerzetten. De repositor
 - E-mail gaat via SMTP-instellingen in .env. Zonder e-mail werkt uitnodigen met een link die de beheerder zelf deelt.
 - Uploads (foto’s van rekwisieten en decor) staan op een volume, met S3-compatibele opslag als optie.
 - Bijwerken is een nieuwe image ophalen en opnieuw starten. Migraties lopen dan mee.
-- Een back-up is de database plus het uploadvolume. `docs/installeren.md` beschrijft hoe.
+- Een back-up is de database plus het uploadvolume. [De wiki](https://github.com/leondegraaff/playscript/wiki/Bijwerken-en-backup#back-up) beschrijft hoe.
 
 De repository bevat een demoproductie als seed, zodat een nieuwe installatie niet leeg begint. Een script van een echte productie is eigendom van de schrijvers en hoort daar niet in.
 

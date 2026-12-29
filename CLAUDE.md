@@ -24,8 +24,8 @@ De naam staat op één plek (`config/app.php`, `APP_NAME`). Schrijf hem nergens 
 | `docs/fase-4-bouwplan.md` | De tien stappen van fase 4 met taken en een klaar-als per stap. |
 | `docs/fase-5-specificatie.md` | Wat fase 5 is: het ideeënbord en het scèneplan. Het datamodel en de zes bouwstappen staan erin. |
 | `docs/groot-scherm-specificatie.md` | Uitbreiding op fase 5: ideeën en scèneplan op een groot scherm. Met datamodel en bouwstappen. |
-| `docs/aanmelden-en-rolverdeling-specificatie.md` | Aanmelden met een groepslink, meer functies per persoon en de rolverdeling. Met datamodel en zes bouwstappen. De handleiding staat in `docs/aanmelden-en-rollen.md`. |
-| `docs/vaste-taken-specificatie.md` | Groepen en periodes voor taken, taken overnemen of plakken, en de opruimlijst per avond. Met datamodel en zes bouwstappen. De handleiding staat in `docs/vaste-taken.md`. |
+| `docs/aanmelden-en-rolverdeling-specificatie.md` | Aanmelden met een groepslink, meer functies per persoon en de rolverdeling. Met datamodel en zes bouwstappen. De handleiding staat in de wiki. |
+| `docs/vaste-taken-specificatie.md` | Groepen en periodes voor taken, taken overnemen of plakken, en de opruimlijst per avond. Met datamodel en zes bouwstappen. De handleiding staat in de wiki. |
 | `docs/design/README.md` | Welke ontwerpen er zijn en hoe je ze leest. |
 | `docs/design/tokens.css` | Kleuren, contouren, radii en lettertypes voor licht en donker. |
 | `voorbeelden/README.md` | Vier documenten van een echte productie en waarvoor je ze gebruikt. Alleen lokaal aanwezig, en de inhoud komt nergens in de repository terug. |
@@ -40,6 +40,7 @@ Bij tegenspraak gaat de specificatie voor het datamodel, en het datamodel voor h
 - Stop en vraag bij een open vraag uit de specificatie die je werk raakt. De tabel 'Open vragen' geeft per vraag een voorstel. Je mag het voorstel volgen als de keuze later goedkoop te wijzigen is; zeg dan welke keuze je maakte. Vraag altijd bij: licentie, naam, alles wat gegevens weggooit.
 - Bouw niets uit fase 6 (standalone, film en tv). De specificatie zegt per fase waar rekening mee wordt gehouden; meer dan dat is niet nodig.
 - Werk `docs/` bij als gedrag afwijkt van wat er staat, in dezelfde commit.
+- De handleidingen voor gebruikers staan in de wiki op GitHub, een eigen git-repository (`playscript.wiki.git`). Werk die op hetzelfde moment bij als de app.
 
 ## Stack
 
@@ -215,7 +216,7 @@ Code, tabellen, kolommen en commits zijn Engels. Interfacetekst en documentatie 
 
 ## Commando's
 
-Leg deze vast in `docs/ontwikkelen.md` (`docker compose` in `docs/installeren.md`), en houd ze werkend:
+Leg deze vast in `docs/ontwikkelen.md` (`docker compose` in de wiki), en houd ze werkend:
 
 - `composer install && npm install`
 - `php artisan migrate --seed` (zet de demoproductie neer)

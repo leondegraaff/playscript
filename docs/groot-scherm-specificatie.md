@@ -10,7 +10,7 @@ Het scherm wordt gekoppeld met een QR-code. Daarna is de telefoon van iedere sch
 
 Op het scherm logt niemand in. Het toont één productie en kan aan het bord en het plan niets veranderen.
 
-De handleiding staat in `docs/groot-scherm.md`. De klikbare schets staat in `docs/design/fase-5/groot-scherm.html`.
+De handleiding staat in de [wiki](https://github.com/leondegraaff/playscript/wiki/Groot-scherm). De klikbare schets staat in `docs/design/fase-5/groot-scherm.html`.
 
 ## Afbakening
 
@@ -161,7 +161,7 @@ De server tekent de QR-code als SVG met `bacon/bacon-qr-code`. Dat pakket zit al
 
 PlayScript gebruikt opmaak die een recente browser vraagt: Chrome 111, Safari 16.4 of Firefox 128, of nieuwer. De ingebouwde browser van een tv is vaak ouder, ook bij tv's van een paar jaar oud. Zo'n browser krijgt op `/scherm` de melding 'Deze browser is te oud' in plaats van een kapotte pagina.
 
-Een laptop, mini-pc of een ander kastje met een gewone, actuele browser aan de hdmi-ingang werkt altijd. Dat staat in de handleiding, `docs/groot-scherm.md`, en niet in de interface.
+Een laptop, mini-pc of een ander kastje met een gewone, actuele browser aan de hdmi-ingang werkt altijd. Dat staat in de handleiding en niet in de interface.
 
 ## Bouwstappen
 

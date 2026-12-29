@@ -13,7 +13,7 @@ Overleg eerst in een issue als je iets nieuws wilt bouwen of iets groots wilt ve
 1. Zet PlayScript lokaal op met [Ontwikkelen](docs/ontwikkelen.md).
 2. Houd een pull request bij één onderwerp en schrijf een test voor het nieuwe gedrag.
 3. Draai `composer test`, `npm test`, `npm run check` en `npm run types:check`.
-4. Verandert het gedrag, werk dan ook de documentatie in `docs/` bij.
+4. Verandert het gedrag, werk dan ook de documentatie in `docs/` bij. De handleidingen voor gebruikers staan in de [wiki](https://github.com/leondegraaff/playscript/wiki). Schrijf in je pull request wat daar moet veranderen.
 
 Code is Engels, de interface en de documentatie zijn Nederlands. De regels van het project en de vaste vertalingen staan in [CLAUDE.md](CLAUDE.md).
 

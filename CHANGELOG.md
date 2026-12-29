@@ -1,6 +1,6 @@
 # Versies
 
-Maak voor elke update een [back-up](docs/installeren.md#back-up). De database wordt bij het starten vanzelf bijgewerkt.
+Maak voor elke update een [back-up](https://github.com/leondegraaff/playscript/wiki/Bijwerken-en-backup#back-up). De database wordt bij het starten vanzelf bijgewerkt.
 
 ## 1.3.1
 
@@ -21,7 +21,7 @@ De database verandert niet.
 
 - E-mails komen van PlayScript en hebben het logo.
 
-Hoe het werkt, staat in [Vaste taken en de opruimlijst](docs/vaste-taken.md). De database krijgt nieuwe tabellen.
+Hoe het werkt, staat in [Vaste taken en de opruimlijst](https://github.com/leondegraaff/playscript/wiki/Vaste-taken-en-de-opruimlijst). De database krijgt nieuwe tabellen.
 
 ## 1.2.0
 
@@ -46,7 +46,7 @@ De database verandert.
 - De rolverdeling: per rol de scènes en clausen, en per speler op hoeveel repetities en voorstellingen die kan.
 - Helpers bij een taak.
 
-Hoe het werkt, staat in [Aanmelden en rollen](docs/aanmelden-en-rollen.md). De database krijgt nieuwe tabellen.
+Hoe het werkt, staat in [Aanmelden en rollen](https://github.com/leondegraaff/playscript/wiki/Aanmelden-en-rollen). De database krijgt nieuwe tabellen.
 
 ## 1.0.0
 

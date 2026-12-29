@@ -8,7 +8,7 @@ Aan het begin van een productie is er nog geen groep. De regie deelt één link,
 
 De regie laat mensen toe en deelt ze in voor één of meer functies. Daarna geven de spelers op wanneer ze kunnen. Op het scherm Rolverdeling ziet de regie hoe groot elke rol is, hoe vaak iemand kan en of dat past bij de tegenspelers. De regie schuift met rollen tot het klopt en stelt de verdeling dan vast.
 
-De handleiding staat in `docs/aanmelden-en-rollen.md`. De klikbare schetsen staan in `docs/design/aanmelden-rolverdeling/`.
+De handleiding staat in de [wiki](https://github.com/leondegraaff/playscript/wiki/Aanmelden-en-rollen). De klikbare schetsen staan in `docs/design/aanmelden-rolverdeling/`.
 
 ## Afbakening
 
