@@ -79,7 +79,7 @@ Hoe dat werkt, staat in de [handleiding](https://github.com/leondegraaff/playscr
 - **Techniek.** Een genummerde cuelijst voor licht en geluid, met een donker scherm om de voorstelling te volgen.
 - **Taken.** Al het werk van alle afdelingen op één bord, met een overzicht voor de regie. Vaste taken neem je over uit de vorige productie of plak je uit Excel.
 - **Opruimlijst.** Iedereen een klus na de laatste voorstelling, op de telefoon en op papier.
-- **Inventaris.** Welke spullen de groep heeft, met foto's, waar ze liggen en welke productie ze gebruikt.
+- **Inventaris.** Welke spullen de groep heeft, met foto's, waar ze liggen en wie ze heeft. Met labels om te scannen, op je eigen stickers of labelprinter.
 
 Hoe je vaste taken en de opruimlijst gebruikt, staat in de [handleiding](https://github.com/leondegraaff/playscript/wiki/Vaste-taken-en-de-opruimlijst).
 

@@ -2,7 +2,7 @@
 
 Maak voor elke update een [back-up](https://github.com/leondegraaff/playscript/wiki/Bijwerken-en-backup#back-up). De database wordt bij het starten vanzelf bijgewerkt.
 
-## Nog niet uitgebracht
+## 1.5.0
 
 **Nieuw**
 
@@ -17,7 +17,7 @@ Maak voor elke update een [back-up](https://github.com/leondegraaff/playscript/w
 - Is iets kapot terug, dan vul je meteen in om hoeveel stuks het gaat. Komt er maar een deel terug, dan blijft de rest openstaan.
 - 'Zet op plek' staat nu onder 'Kiezen', samen met het afdrukken van labels.
 
-De database verandert.
+Hoe het werkt, staat in [De inventaris](https://github.com/leondegraaff/playscript/wiki/Inventaris). De database krijgt nieuwe tabellen.
 
 ## 1.4.0
 
