@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schets: opruimlijst</title>
+<link rel="stylesheet" href="../fase-5/schets.css"><link rel="stylesheet" href="../aanmelden-rolverdeling/mensen.css"><link rel="stylesheet" href="taken.css"><script src="../fase-5/schets.js"></script><script src="../aanmelden-rolverdeling/mensen.js"></script><script src="opruimen.js"></script></head><body>
+<main>
+<header><div><h1>Afdelingen</h1><p class="sub" id="sub"></p></div><div class="acts"><button class="btn">Lijst overnemen</button><a class="btn" href="opruimen-print.html">Afdrukken</a><button class="btn main">Nieuwe klus</button></div></header>
+<nav class="tabs" aria-label="Afdelingen"></nav>
+<div class="with"><ul class="rows jobs"></ul><section class="card side" aria-label="Verdeling"></section></div>
+</main>
+<section class="phonewrap" aria-label="De telefoon van Nina"><p class="muted small">De telefoon van Nina</p><div class="phone"></div></section>
+<script>
+page('Afdelingen', [['Overzicht', '#'], ['Rekwisieten', '#'], ['Decor', '#'], ['Taken', 'taken.html'], ['Opruimen', 'opruimen.html']], 'Opruimen');
+let on = 7, helps = new Set();
+const load = (p) => jobs.filter((j) => j.who.includes(p)).length;
+function draw() {
+  const none = people.filter((p) => !load(p)), job = jobs[on];
+  $('#sub').textContent = `Na de voorstelling van za 17 apr · ${jobs.length} klussen · ${jobs.filter((j) => !j.who.length).length} zonder mensen`;
+  $('.jobs').innerHTML = jobs.map((j) => `<li data-on="${j.id === on}"><div><button class="open" data-job="${j.id}" aria-pressed="${j.id === on}">${j.what}</button>${j.done ? ' <span class="pill done">Klaar</span>' : ''}</div><p class="who">${j.who.map((w) => `<span class="pill">${w}</span>`).join('') || '<span class="pill quiet">Nog niemand</span>'}</p><p class="to">${j.to}${j.extra ? `${j.to ? '<br>' : ''}<span class="muted small">${j.extra}</span>` : ''}</p></li>`).join('');
+  const chip = (p) => `<button class="chip" data-person="${p}" aria-pressed="${job.who.includes(p)}">${p}</button>`;
+  $('.side').innerHTML = `<h2>${job.what}</h2><div class="chips">${chip(ALL)}${chip(REST)}</div><div><h3>Nog geen klus<span>${none.length}</span></h3><div class="chips">${none.map(chip).join('') || '<span class="muted">Niemand</span>'}</div></div><div><h3>Heeft al een klus<span>${people.length - none.length}</span></h3><div class="chips">${people.filter(load).map((p) => chip(p).replace(`${p}<`, `${p}${load(p) > 1 ? ` · ${load(p)}` : ''}<`)).join('')}</div></div>`;
+  const own = jobs.filter((j) => j.who.includes('Nina')), all = jobs.filter((j) => j.who.includes(ALL)), need = jobs.filter((j) => !j.done && !j.who.includes(ALL) && !j.who.includes(REST) && !j.who.includes('Nina') && j.who.length < 2);
+  const row = (j) => `<label class="check"><input type="checkbox" data-tick="${j.id}" ${j.done ? 'checked' : ''}><span>${j.what}${j.to ? `<br><span class="muted small">${j.to}</span>` : ''}</span></label>`;
+  $('.phone').innerHTML = `<div class="body"><h1>Opruimen</h1>${own.map((j) => `<section class="card mine"><p class="muted small">Jouw klus</p><h2>${j.what}</h2>${j.to ? `<p>${j.to}</p>` : ''}${j.extra ? `<p class="muted">${j.extra}</p>` : ''}<button class="btn ${j.done ? '' : 'main'}" data-ready="${j.id}">${j.done ? 'Toch niet klaar' : 'Klaar'}</button></section>`).join('')}<div><h3>Met iedereen</h3>${all.map(row).join('')}</div><div><h3>Hier is hulp nodig</h3><ul class="help">${need.map((j) => `<li><span>${j.what}<br><span class="muted small">${j.who.join(', ') || 'Nog niemand'}</span></span><button class="btn" data-help="${j.id}">Ik help</button></li>`).join('')}</ul></div></div>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; const { job, person, ready, help } = b.dataset, top = $('.phone .body').scrollTop;
+  if (job) on = +job;
+  if (person) { const w = jobs[on].who; jobs[on].who = w.includes(person) ? w.filter((x) => x !== person) : [...w, person]; }
+  if (ready) jobs[ready].done = !jobs[ready].done;
+  if (help) jobs[help].who.push('Nina');
+  if (job || person || ready || help) { draw(); $('.phone .body').scrollTop = help ? 0 : top; const k = Object.keys(b.dataset)[0]; $(`[data-${k}="${b.dataset[k]}"]`)?.focus({ preventScroll: true }); }
+});
+document.addEventListener('change', (e) => { if (e.target.dataset.tick) { jobs[e.target.dataset.tick].done = e.target.checked; draw(); } });
+draw();
+</script></body></html>

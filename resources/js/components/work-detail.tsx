@@ -96,9 +96,9 @@ export default function WorkDetail({
                         <Fact label={t('work.owner')}>
                             {work.owner ?? t('work.nobody')}
                         </Fact>
-                        {work.due_date && (
+                        {work.deadline && (
                             <Fact label={t('work.due')}>
-                                {dayLabel(work.due_date)}
+                                {dayLabel(work.deadline)}
                             </Fact>
                         )}
                         {typeof work.cost_cents === 'number' && (

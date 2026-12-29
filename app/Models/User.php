@@ -47,6 +47,12 @@ class User extends Authenticatable implements PasskeyUser
         'can_create_productions' => false,
     ];
 
+    protected static function booted(): void
+    {
+        // The name that a next production kept goes too.
+        static::deleting(fn (User $user) => Task::query()->where('previous_user_id', $user->id)->update(['previous_owner' => null, 'previous_user_id' => null]));
+    }
+
     /**
      * @return HasMany<ProductionMember, $this>
      */

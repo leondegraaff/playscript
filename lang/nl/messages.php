@@ -56,5 +56,9 @@ return [
     'scene_in_use' => 'Aan :title is al gewerkt. Deze scène kan niet terug naar gepland.',
     'voice_sample' => 'Goedenavond allemaal. Zo klink ik als ik een regel uit het stuk zeg. Hoor je mij goed?',
     'task_from_comment' => 'Scène :scene, :author: :body',
+    'cleanup_empty' => 'Er staan nog geen klussen op de lijst.',
+    'cleanup_changed' => 'De lijst is intussen gewijzigd. Probeer het opnieuw.',
+    'tasks_added' => '{1} 1 taak toegevoegd.|[2,*] :count taken toegevoegd.',
+    'task_names_twice' => 'Elke naam kan maar één keer.',
     'task_department' => 'Kies een afdeling waar je zelf bij hoort.',
 ];

@@ -21,6 +21,9 @@ interface Workable
 
     public function statusGroup(): StatusGroup;
 
+    /** The day it has to be done, from wherever that comes. */
+    public function deadline(): ?string;
+
     /** Past its deadline and not done. Calculated, never a status. */
     public function isLate(): bool;
 

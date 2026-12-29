@@ -104,7 +104,7 @@ function Item({ production, item }: { production: string; item: LookItem }) {
         item.is_mine
             ? item.acquire && t(`acquire.${item.acquire}`)
             : item.owner && t('looks.arranged_by', { name: item.owner }),
-        item.due_date && item.group !== 'done' && dayLabel(item.due_date),
+        item.deadline && item.group !== 'done' && dayLabel(item.deadline),
         item.cost_cents ? euro(item.cost_cents) : null,
     ].filter(Boolean);
 

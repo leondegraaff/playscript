@@ -4,6 +4,7 @@ import PageHeader from '@/components/page-header';
 import type { Tab } from '@/components/tab-nav';
 import TabNav from '@/components/tab-nav';
 import { t } from '@/lib/i18n';
+import { index as cleanup } from '@/routes/productions/cleanup';
 import { index as changes } from '@/routes/productions/costume-changes';
 import { index as tech } from '@/routes/productions/cues';
 import { index as overview } from '@/routes/productions/departments';
@@ -54,6 +55,9 @@ export default function DepartmentsPage({
         { label: t('set.title'), href: set(slug) },
         { label: t('cues.title'), href: tech(slug) },
         { label: t('tasks.title'), href: tasks(slug) },
+        ...(can.plan
+            ? [{ label: t('cleanup.title'), href: cleanup(slug) }]
+            : []),
     ];
 
     return (

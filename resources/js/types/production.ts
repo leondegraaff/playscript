@@ -165,6 +165,7 @@ export type CurrentProduction = ProductionSummary & {
         own_looks: boolean;
         close: boolean;
         plan: boolean;
+        arrange_work: boolean;
         oversee_planning: boolean;
         /** The kinds of marks this member may place. */
         annotate: AnnotationKind[];

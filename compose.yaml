@@ -31,6 +31,7 @@ x-app: &app
         MAIL_USERNAME: ${MAIL_USERNAME:-}
         MAIL_PASSWORD: ${MAIL_PASSWORD:-}
         MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-playscript@localhost}
+        MAIL_FROM_NAME: ${MAIL_FROM_NAME:-}
     volumes:
         - storage:/app/storage
     networks: [default, voices]

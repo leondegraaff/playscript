@@ -17,6 +17,7 @@ use App\Models\ProductionMember;
 use App\Models\Revision;
 use App\Models\Scene;
 use App\Support\ActorScript;
+use App\Support\CleanupList;
 use App\Support\DepartmentOverview;
 use App\Support\LineCast;
 use App\Support\Roles;
@@ -81,6 +82,7 @@ class ProductionController extends Controller
         $revision = $production->revisions()->first();
 
         return Inertia::render('productions/show', [
+            'cleanup' => CleanupList::today($production, $production->memberFor(request()->user()) ?? abort(404)),
             'scenes' => $production->scenes()->pluck('status')->countBy(fn (SceneStatus $status) => $status->value),
             'planned' => request()->user()->can('seePlan', $production)
                 ? $production->planScenes()->where('status', SceneStatus::Planned)->count()

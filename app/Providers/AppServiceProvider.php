@@ -38,6 +38,9 @@ class AppServiceProvider extends ServiceProvider
             TrustProxies::at($proxies);
         }
 
+        // One file with settings cannot read another.
+        config(['mail.from.name' => config('mail.from.name') ?: config('app.name')]);
+
         $this->configureDefaults();
 
         Relation::enforceMorphMap([

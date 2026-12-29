@@ -52,10 +52,15 @@ trait IsWork
         return $this->status->group();
     }
 
+    public function deadline(): ?string
+    {
+        return $this->due_date;
+    }
+
     public function isLate(): bool
     {
-        return $this->due_date !== null
-            && $this->due_date < LocalClock::today()
+        return $this->deadline() !== null
+            && $this->deadline() < LocalClock::today()
             && $this->statusGroup() !== StatusGroup::Done
             && ! $this->isOrphaned();
     }
@@ -106,6 +111,7 @@ trait IsWork
             'owner' => $this->owner?->display_name,
             'is_mine' => $this->isOwnedBy($member),
             'due_date' => $this->due_date,
+            'deadline' => $this->deadline(),
             'note' => $this->note,
             'can_edit' => $member->canEditWork($this),
             'can_progress' => $member->canProgressWork($this),

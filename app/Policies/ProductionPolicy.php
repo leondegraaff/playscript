@@ -93,6 +93,24 @@ class ProductionPolicy
         return $this->check($user, $production, fn (ProductionMember $member) => $member->canPlan());
     }
 
+    /**
+     * Dividing the tasks, and the cleaning up after an evening. What is over
+     * stays as it was.
+     */
+    public function arrangeWork(User $user, Production $production): Response
+    {
+        return $this->check($user, $production, fn (ProductionMember $member) => $member->canPlan() && $production->closed_at === null);
+    }
+
+    /**
+     * Making the list for the cleaning up. The others are not told that there
+     * is one.
+     */
+    public function makeCleanup(User $user, Production $production): Response
+    {
+        return $production->memberFor($user)?->canPlan() ? Response::allow() : Response::denyAsNotFound();
+    }
+
     public function overseePlanning(User $user, Production $production): Response
     {
         return $this->check($user, $production, fn (ProductionMember $member) => $member->canOverseePlanning());

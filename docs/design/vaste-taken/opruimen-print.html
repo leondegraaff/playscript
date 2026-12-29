@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schets: opruimlijst op papier</title>
+<link rel="stylesheet" href="../tokens.css"><script src="opruimen.js"></script><style>
+@font-face{font-family:Inter;src:url("../../../resources/fonts/inter-latin-400-normal.woff2")}
+@font-face{font-family:Inter;font-weight:700;src:url("../../../resources/fonts/inter-latin-700-normal.woff2")}
+@page{size:A4;margin:14mm}*{box-sizing:border-box;margin:0}body{font:15px/1.4 Inter,sans-serif;color:var(--print-ink);background:var(--print-empty);padding:24px}
+.a4{background:var(--print-paper);width:794px;min-height:1123px;margin:auto;padding:52px}h1{font-size:30px;line-height:1.15}.q{color:var(--print-muted)}
+ul{list-style:none;padding:0;margin-top:22px;border-top:2px solid var(--print-ink)}li{display:grid;grid-template-columns:24px 1.15fr 1.2fr 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--print-line)}
+li i{width:20px;height:20px;border:2px solid var(--print-ink);border-radius:3px}b.job{font-size:17px}
+@media print{body{background:none;padding:0}.a4{width:auto;min-height:0;padding:0}}</style></head><body><div class="a4"><h1>Opruimen</h1><p class="q">Voorjaarsstuk 2027 · na de voorstelling van zaterdag 17 april</p><ul></ul></div>
+<script>jobs[7].who = ['Elke', 'Sven'];
+document.querySelector('ul').innerHTML = jobs.map((j) => `<li><i></i><b class="job">${j.what}</b><span>${j.who.join(', ')}</span><span>${j.to}${j.to && j.extra ? '<br>' : ''}<span class="q">${j.extra}</span></span></li>`).join('');</script></body></html>

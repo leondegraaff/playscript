@@ -7,18 +7,18 @@ import type { Work } from '@/types';
 export default function WorkDue({
     work,
 }: {
-    work: Pick<Work, 'due_date' | 'is_late'>;
+    work: Pick<Work, 'deadline' | 'is_late'>;
 }) {
-    if (work.due_date === null) {
+    if (work.deadline === null) {
         return null;
     }
 
     return work.is_late ? (
         <Pill tone="negative">
             <span className="sr-only">{t('work_status.late')} </span>
-            {dayLabel(work.due_date)}
+            {dayLabel(work.deadline)}
         </Pill>
     ) : (
-        <span className="text-small text-muted">{dayLabel(work.due_date)}</span>
+        <span className="text-small text-muted">{dayLabel(work.deadline)}</span>
     );
 }

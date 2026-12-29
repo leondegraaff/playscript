@@ -229,6 +229,7 @@ Deze zet je in `.env`. Start daarna opnieuw met `docker compose up -d`.
 | `TRUSTED_PROXIES` | leeg | Het adres van de proxy die https verzorgt, of `*` als de poort alleen via die proxy bereikbaar is. Zonder deze instelling tellen alle bezoekers als één adres bij de limiet op het aantal pogingen |
 | `MAIL_MAILER` | `log` | `smtp` om e-mail te versturen |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` | | De gegevens van je mailserver |
+| `MAIL_FROM_NAME` | `APP_NAME` | De naam van de afzender |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | leeg | De sleutels voor pushmeldingen |
 | `VAPID_SUBJECT` | `APP_URL` | Wat de pushdienst als afzender ziet. Mag ook `mailto:naam@voorbeeld.nl` zijn. |
 | `TTS_ENABLED` | `1` | `0` zet de computerstem van de server uit |

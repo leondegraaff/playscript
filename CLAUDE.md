@@ -25,6 +25,7 @@ De naam staat op één plek (`config/app.php`, `APP_NAME`). Schrijf hem nergens 
 | `docs/fase-5-specificatie.md` | Wat fase 5 is: het ideeënbord en het scèneplan. Het datamodel en de zes bouwstappen staan erin. |
 | `docs/groot-scherm-specificatie.md` | Uitbreiding op fase 5: ideeën en scèneplan op een groot scherm. Met datamodel en bouwstappen. |
 | `docs/aanmelden-en-rolverdeling-specificatie.md` | Aanmelden met een groepslink, meer functies per persoon en de rolverdeling. Met datamodel en zes bouwstappen. De handleiding staat in `docs/aanmelden-en-rollen.md`. |
+| `docs/vaste-taken-specificatie.md` | Groepen en periodes voor taken, taken overnemen of plakken, en de opruimlijst per avond. Met datamodel en zes bouwstappen. De handleiding staat in `docs/vaste-taken.md`. |
 | `docs/design/README.md` | Welke ontwerpen er zijn en hoe je ze leest. |
 | `docs/design/tokens.css` | Kleuren, contouren, radii en lettertypes voor licht en donker. |
 | `voorbeelden/README.md` | Vier documenten van een echte productie en waarvoor je ze gebruikt. Alleen lokaal aanwezig, en de inhoud komt nergens in de repository terug. |
@@ -100,6 +101,9 @@ Bij tegenspraak gaat de specificatie voor het datamodel, en het datamodel voor h
 44. **De rolverdeling laat cijfers zien en geeft geen oordeel.** Geen score, geen voorstel, geen volgorde die de regie niet zelf koos.
 45. **Een concept van de rolverdeling is onzichtbaar.** Niets ervan komt bij spelers of afdelingen, ook niet via een melding, print of teller.
 46. **Rechten tellen op.** Een lid kan meer functies hebben. Vraag een recht aan het lid, nooit aan één functie.
+47. **Een deadline schuift alleen als de regie dat zegt.** Ook als de première verandert.
+48. **Overnemen kopieert het werk, niet de mensen.** Geen eigenaar, geen helper en geen naam op een klus gaat vanzelf mee.
+49. **Een opruimlijst is onzichtbaar tot hij is gedeeld.** Ook niet via een print, melding of teller.
 
 ## Taal en namen
 
@@ -177,6 +181,16 @@ Code, tabellen, kolommen en commits zijn Engels. Interfacetekst en documentatie 
 | hernummeren | renumber |
 | voorstelling volgen | follow mode |
 | losse taak | `Task` |
+| groep (van taken) | `TaskGroup` |
+| periode (van taken) | `TaskPeriod` |
+| uitleg | `instructions` |
+| première | `Premiere` |
+| vorige keer | `previous_owner`, `previous_note` |
+| overnemen | take over, `TaskTakeover` |
+| opruimlijst, klus | cleanup list, `CleanupJob` |
+| iedereen, wie er nog is | `everyone`, `last` |
+| de lijst delen, helpen | `cleanup_shared_at`, `is_helper` |
+| plakken uit Excel | paste (`lib/task-paste.ts`) |
 | takenbord | task board |
 | klaarleggen, tijdens, opruimen | `preset`, `during`, `strike` |
 | leestempo, gemeten duur | reading pace, measured duration |

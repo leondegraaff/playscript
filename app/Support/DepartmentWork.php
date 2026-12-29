@@ -35,7 +35,7 @@ class DepartmentWork
             ...$production->setElements()->with('owner')->get(),
             ...$production->lookItems()->with(['owner', 'look.casting.character', 'look.casting.generation'])->get(),
             ...$production->cues()->with(['owner', 'scene'])->get(),
-            ...$production->tasks()->with(['owner', 'helpers'])->get(),
+            ...$production->tasks()->with(['owner', 'helpers', 'group', 'period', 'previousMembers'])->get(),
         ];
 
         return collect($work);

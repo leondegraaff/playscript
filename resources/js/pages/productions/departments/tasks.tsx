@@ -6,8 +6,11 @@ import DepartmentsPage from '@/components/departments-page';
 import FormDialog from '@/components/form-dialog';
 import GroupFilter from '@/components/group-filter';
 import Pill from '@/components/pill';
+import PremiereNotice from '@/components/premiere-notice';
+import RowsDialog from '@/components/rows-dialog';
 import TaskDetail from '@/components/task-detail';
 import TaskFields from '@/components/task-fields';
+import TaskList from '@/components/task-list';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -18,14 +21,19 @@ import {
 import WorkDue from '@/components/work-due';
 import { useOpened } from '@/hooks/use-opened';
 import { t } from '@/lib/i18n';
+import { placeLabel } from '@/lib/tasks';
 import { cn } from '@/lib/utils';
 import { euro } from '@/lib/work';
 import * as taskRoutes from '@/routes/productions/tasks';
+import { create as paste } from '@/routes/productions/tasks/paste';
+import { create as takeOver } from '@/routes/productions/tasks/take-over';
 import { update as updateStatus } from '@/routes/productions/work';
 import type {
     CustomRole,
     Department,
     HelperOption,
+    PremiereChange,
+    TaskLayout,
     WorkCard,
     WorkGroup,
     WorkOwner,
@@ -39,6 +47,11 @@ const keyOf = ({ type, id }: WorkCard) => `${type}:${id}`;
 
 export default function Tasks({
     columns,
+    list,
+    taskGroups,
+    taskPeriods,
+    premiere,
+    premiereChange,
     counts,
     costs,
     departments,
@@ -47,9 +60,14 @@ export default function Tasks({
     members,
     helperOptions,
     customRoles,
-}: {
+}: TaskLayout & {
     /** Of what is done only the last ones; the total counts all. */
-    columns: Columns;
+    columns: Columns | null;
+    /** Instead of the columns, and with all that is done. */
+    list: WorkCard[] | null;
+    premiere: string | null;
+    /** For whoever decides about it. */
+    premiereChange: PremiereChange | null;
     counts: { total: number; late: number; unowned: number };
     costs: {
         departments: Partial<Record<Department | 'general', number>>;
@@ -60,6 +78,7 @@ export default function Tasks({
         department: Department | null;
         mine: boolean;
         only: 'late' | 'unowned' | null;
+        group: number | null;
     };
     /** The task that a link opens, on the board or not. */
     linked: WorkCard | null;
@@ -74,16 +93,19 @@ export default function Tasks({
     /** For who cannot see the card go. */
     const [announced, setAnnounced] = useState('');
     const tasks = [
-        ...groups.flatMap((group) => columns[group].cards),
+        ...(list ?? []),
+        ...groups.flatMap((group) => columns?.[group].cards ?? []),
         ...(linked ? [linked] : []),
     ].filter(({ type }) => type === 'task');
     const { opened, open, close } = useOpened(tasks);
+
+    const [dialog, setDialog] = useState<'groups' | 'periods' | null>(null);
 
     if (!production) {
         return null;
     }
 
-    const { slug } = production;
+    const { slug, can } = production;
     const move = (card: WorkCard, group: WorkGroup) =>
         router.put(
             updateStatus({ production: slug, type: card.type, id: card.id }),
@@ -112,21 +134,29 @@ export default function Tasks({
                     ),
             },
         );
-    const choose = (key: string) =>
+    const queryOf = (key: string): Record<string, string | number> =>
+        key === 'mine'
+            ? { mine: 1 }
+            : key === 'all'
+              ? {}
+              : key === filter.only
+                ? { only: key }
+                : key.startsWith('group:')
+                  ? { group: key.slice(6) }
+                  : { department: key };
+    const visit = (query: Record<string, string | number>) =>
         router.get(
-            taskRoutes.index.url(slug, {
-                query:
-                    key === 'mine'
-                        ? { mine: 1 }
-                        : key === 'all'
-                          ? {}
-                          : key === filter.only
-                            ? { only: key }
-                            : { department: key },
-            }),
+            taskRoutes.index.url(slug, { query }),
             {},
             { preserveScroll: true, preserveState: true, replace: true },
         );
+    const chosen =
+        filter.only ??
+        (filter.mine
+            ? 'mine'
+            : filter.group
+              ? `group:${filter.group}`
+              : (filter.department ?? 'all'));
     const known = [...departments, 'general' as const].filter(
         (key) =>
             costs.departments[key] !== undefined &&
@@ -145,47 +175,101 @@ export default function Tasks({
                     t('tasks.unowned', { count: counts.unowned }),
             ]}
             actions={
-                <FormDialog
-                    title={t('tasks.new')}
-                    submitLabel={t('common.add')}
-                    trigger={<Button>{t('tasks.new')}</Button>}
-                    form={taskRoutes.store.form(slug)}
-                    fields={(errors) => (
-                        <TaskFields
-                            members={members}
-                            helperOptions={helperOptions}
-                            customRoles={customRoles}
-                            errors={errors}
-                        />
+                <>
+                    {can.arrange_work && (
+                        <>
+                            <Button
+                                variant="outline"
+                                onClick={() => setDialog('groups')}
+                            >
+                                {t('tasks.groups')}
+                            </Button>
+                            <Button
+                                variant="outline"
+                                onClick={() => setDialog('periods')}
+                            >
+                                {t('tasks.periods')}
+                            </Button>
+                            <Button asChild variant="outline">
+                                <Link href={takeOver(slug)}>
+                                    {t('tasks.take_over')}
+                                </Link>
+                            </Button>
+                            <Button asChild variant="outline">
+                                <Link href={paste(slug)}>
+                                    {t('tasks.paste')}
+                                </Link>
+                            </Button>
+                        </>
                     )}
-                />
+                    <FormDialog
+                        title={t('tasks.new')}
+                        submitLabel={t('common.add')}
+                        trigger={<Button>{t('tasks.new')}</Button>}
+                        form={taskRoutes.store.form(slug)}
+                        fields={(errors) => (
+                            <TaskFields
+                                members={members}
+                                helperOptions={helperOptions}
+                                customRoles={customRoles}
+                                errors={errors}
+                            />
+                        )}
+                    />
+                </>
             }
         >
-            <div className="flex flex-wrap gap-2">
-                <GroupFilter
-                    groups={[
-                        { key: 'all', label: t('tasks.all') },
-                        ...departments.map((key) => ({
-                            key,
-                            label: t(`department.${key}`),
-                        })),
-                        { key: 'mine', label: t('tasks.mine') },
-                        // Only after a link from the overview.
-                        ...(filter.only
-                            ? [
-                                  {
-                                      key: filter.only,
-                                      label: t(`overview.${filter.only}`),
-                                  },
-                              ]
-                            : []),
-                    ]}
-                    chosen={
-                        filter.only ??
-                        (filter.mine ? 'mine' : (filter.department ?? 'all'))
-                    }
-                    onChoose={choose}
-                />
+            {premiereChange && (
+                <PremiereNotice production={slug} change={premiereChange} />
+            )}
+            <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="flex min-w-0 flex-1 flex-wrap gap-2 max-sm:basis-full">
+                    <GroupFilter
+                        groups={[
+                            { key: 'all', label: t('tasks.all') },
+                            ...departments.map((key) => ({
+                                key,
+                                label: t(`department.${key}`),
+                            })),
+                            ...taskGroups.map(({ id, name }) => ({
+                                key: `group:${id}`,
+                                label: name,
+                            })),
+                            { key: 'mine', label: t('tasks.mine') },
+                            // Only after a link from the overview.
+                            ...(filter.only
+                                ? [
+                                      {
+                                          key: filter.only,
+                                          label: t(`overview.${filter.only}`),
+                                      },
+                                  ]
+                                : []),
+                        ]}
+                        chosen={chosen}
+                        onChoose={(key) => visit(queryOf(key))}
+                    />
+                </div>
+                <div
+                    role="group"
+                    aria-label={t('tasks.view')}
+                    className="flex gap-2"
+                >
+                    {(['board', 'list'] as const).map((view) => (
+                        <Button
+                            key={view}
+                            variant={
+                                (list ? 'list' : 'board') === view
+                                    ? 'chosen'
+                                    : 'outline'
+                            }
+                            aria-pressed={(list ? 'list' : 'board') === view}
+                            onClick={() => visit({ ...queryOf(chosen), view })}
+                        >
+                            {t(`tasks.view.${view}`)}
+                        </Button>
+                    ))}
+                </div>
             </div>
             {known.length > 0 && (
                 <dl className="flex flex-wrap gap-x-6 gap-y-1 text-small">
@@ -214,82 +298,107 @@ export default function Tasks({
             <p role="status" className="sr-only">
                 {announced}
             </p>
-            <div className="grid items-start gap-4 md:grid-cols-3">
-                {groups.map((group) => (
-                    <section
-                        key={group}
-                        aria-labelledby={`column-${group}`}
-                        onDragOver={(event) => {
-                            if (dragged) {
+            {list && (
+                <TaskList
+                    production={slug}
+                    cards={list}
+                    periods={taskPeriods}
+                    premiere={premiere}
+                    canArrange={can.arrange_work}
+                    onOpen={open}
+                    onMove={move}
+                />
+            )}
+            {columns && (
+                <div className="grid items-start gap-4 md:grid-cols-3">
+                    {groups.map((group) => (
+                        <section
+                            key={group}
+                            aria-labelledby={`column-${group}`}
+                            onDragOver={(event) => {
+                                if (dragged) {
+                                    event.preventDefault();
+                                    setTarget(group);
+                                }
+                            }}
+                            onDrop={(event) => {
                                 event.preventDefault();
-                                setTarget(group);
-                            }
-                        }}
-                        onDrop={(event) => {
-                            event.preventDefault();
 
-                            if (dragged && dragged.group !== group) {
-                                move(dragged, group);
-                            }
+                                if (dragged && dragged.group !== group) {
+                                    move(dragged, group);
+                                }
 
-                            setDragged(null);
-                            setTarget(null);
-                        }}
-                        className={cn(
-                            'flex min-w-0 flex-col gap-2.5 rounded-lg bg-soft p-3',
-                            target === group &&
-                                dragged?.group !== group &&
-                                'outline-2 outline-green-bright',
-                        )}
-                    >
-                        <div className="flex justify-between gap-3 px-1">
-                            <h2
-                                id={`column-${group}`}
-                                className="font-semibold"
-                            >
-                                {t(`tasks.column.${group}`)}
-                            </h2>
-                            <span>{columns[group].total}</span>
-                        </div>
-                        {columns[group].cards.length > 0 && (
-                            <ul className="flex flex-col gap-2.5">
-                                {columns[group].cards.map((card) => (
-                                    <li
-                                        key={keyOf(card)}
-                                        draggable={card.can_progress}
-                                        onDragStart={(event) => {
-                                            event.dataTransfer.effectAllowed =
-                                                'move';
-                                            event.dataTransfer.setData(
-                                                'text/plain',
-                                                card.title,
-                                            );
-                                            setDragged(card);
-                                        }}
-                                        onDragEnd={() => {
-                                            setDragged(null);
-                                            setTarget(null);
-                                        }}
-                                        className={cn(
-                                            'rounded-md border bg-surface',
-                                            card.can_progress && 'cursor-grab',
-                                            dragged?.id === card.id &&
-                                                dragged.type === card.type &&
-                                                'opacity-50',
-                                        )}
-                                    >
-                                        <Card
-                                            card={card}
-                                            onOpen={() => open(card.id)}
-                                            onMove={(to) => move(card, to)}
-                                        />
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </section>
-                ))}
-            </div>
+                                setDragged(null);
+                                setTarget(null);
+                            }}
+                            className={cn(
+                                'flex min-w-0 flex-col gap-2.5 rounded-lg bg-soft p-3',
+                                target === group &&
+                                    dragged?.group !== group &&
+                                    'outline-2 outline-green-bright',
+                            )}
+                        >
+                            <div className="flex justify-between gap-3 px-1">
+                                <h2
+                                    id={`column-${group}`}
+                                    className="font-semibold"
+                                >
+                                    {t(`tasks.column.${group}`)}
+                                </h2>
+                                <span>{columns[group].total}</span>
+                            </div>
+                            {columns[group].cards.length > 0 && (
+                                <ul className="flex flex-col gap-2.5">
+                                    {columns[group].cards.map((card) => (
+                                        <li
+                                            key={keyOf(card)}
+                                            draggable={card.can_progress}
+                                            onDragStart={(event) => {
+                                                event.dataTransfer.effectAllowed =
+                                                    'move';
+                                                event.dataTransfer.setData(
+                                                    'text/plain',
+                                                    card.title,
+                                                );
+                                                setDragged(card);
+                                            }}
+                                            onDragEnd={() => {
+                                                setDragged(null);
+                                                setTarget(null);
+                                            }}
+                                            className={cn(
+                                                'rounded-md border bg-surface',
+                                                card.can_progress &&
+                                                    'cursor-grab',
+                                                dragged?.id === card.id &&
+                                                    dragged.type ===
+                                                        card.type &&
+                                                    'opacity-50',
+                                            )}
+                                        >
+                                            <Card
+                                                card={card}
+                                                onOpen={() => open(card.id)}
+                                                onMove={(to) => move(card, to)}
+                                            />
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </section>
+                    ))}
+                </div>
+            )}
+            {dialog && (
+                <RowsDialog
+                    title={t(`tasks.${dialog}`)}
+                    addLabel={t(`tasks.${dialog}.add`)}
+                    url={taskRoutes[dialog].url(slug)}
+                    rows={dialog === 'groups' ? taskGroups : taskPeriods}
+                    hasDates={dialog === 'periods'}
+                    onClose={() => setDialog(null)}
+                />
+            )}
             {opened && (
                 <TaskDetail
                     key={opened.id}
@@ -356,11 +465,7 @@ function Card({
                 )}
             </div>
             <p className="flex flex-wrap gap-1.5">
-                <Pill tone="outline">
-                    {card.department
-                        ? t(`department.${card.department}`)
-                        : t('tasks.general')}
-                </Pill>
+                <Pill tone="outline">{placeLabel(card)}</Pill>
                 {card.scenes && (
                     <span className="self-center text-small text-muted">
                         {card.scenes}

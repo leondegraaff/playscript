@@ -162,6 +162,7 @@ Iedereen kiest per soort melding hoe hij hem wil krijgen.
 | Script bijgewerkt | Aan | Uit |
 | Reactie op mijn opmerking | Uit | Uit |
 | Afmelding, alleen voor regie | Aan | Aan |
+| Opruimlijst gedeeld, zie `docs/vaste-taken-specificatie.md` | Aan | Aan |
 
 E-mail is de basis en moet werken zonder iets te installeren.
 

@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import WorkDue from '@/components/work-due';
 import { useOpened } from '@/hooks/use-opened';
 import { t } from '@/lib/i18n';
+import { placeLabel } from '@/lib/tasks';
 import { cn } from '@/lib/utils';
 import { euro } from '@/lib/work';
 import { store } from '@/routes/productions/tasks';
@@ -93,11 +94,7 @@ export default function MyTasks({
                         <Title card={card} onOpen={() => open(card.id)} />
                         {card.group !== 'done' && (
                             <p className="flex flex-wrap items-center gap-2 pb-2">
-                                <Pill tone="outline">
-                                    {card.department
-                                        ? t(`department.${card.department}`)
-                                        : t('tasks.general')}
-                                </Pill>
+                                <Pill tone="outline">{placeLabel(card)}</Pill>
                                 {card.is_helper && (
                                     <span className="text-small text-muted">
                                         {card.owner

@@ -77,7 +77,10 @@ Hoe dat werkt, staat in de [handleiding](docs/aanmelden-en-rollen.md).
 - **Rekwisieten.** Een lijst uit het script met eigenaar en status. Op de voorstellingsdag vink je alles af op je telefoon.
 - **Decor.** De stand per scène en wie wat verzet bij een wissel.
 - **Techniek.** Een genummerde cuelijst voor licht en geluid, met een donker scherm om de voorstelling te volgen.
-- **Taken.** Al het werk van alle afdelingen op één bord, met een overzicht voor de regie.
+- **Taken.** Al het werk van alle afdelingen op één bord, met een overzicht voor de regie. Vaste taken neem je over uit de vorige productie of plak je uit Excel.
+- **Opruimlijst.** Iedereen een klus na de laatste voorstelling, op de telefoon en op papier.
+
+Hoe je vaste taken en de opruimlijst gebruikt, staat in de [handleiding](docs/vaste-taken.md).
 
 ### Afdrukken
 
@@ -87,6 +90,7 @@ Alles komt als pdf op A4 uit hetzelfde script:
 - volledig script met alle notities
 - techniekversie met standby en GO
 - cuelijst, rekwisieten, decorwissels, kleedwissels en grimevolgorde
+- opruimlijst
 - scèneplan, voor wie meeschrijft
 - lookbook
 - oproeplijsten voor repetities en voorstellingen

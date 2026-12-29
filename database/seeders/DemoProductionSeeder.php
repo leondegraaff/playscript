@@ -2,9 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Actions\AddTasks;
 use App\Actions\SaveCharacter;
+use App\Actions\SaveEvent;
 use App\Enums\AnnotationType;
 use App\Enums\CharacterKind;
+use App\Enums\CleanupAudience;
 use App\Enums\EventKind;
 use App\Enums\GroupType;
 use App\Enums\MemberRole;
@@ -13,12 +16,14 @@ use App\Enums\SceneStatus;
 use App\Models\Application;
 use App\Models\Casting;
 use App\Models\Character;
+use App\Models\Event;
 use App\Models\Production;
 use App\Models\ProductionMember;
 use App\Models\Scene;
 use App\Models\User;
 use App\Support\AnnotationIndex;
 use App\Support\BlockContent;
+use App\Support\CleanupList;
 use App\Support\Group;
 use App\Support\IdeaBoard;
 use App\Support\Job;
@@ -123,6 +128,37 @@ class DemoProductionSeeder extends Seeder
         ['Nieuw', 'Mist, zo dik dat twee mensen langs elkaar lopen.'],
     ];
 
+    /** In days from the first performance. */
+    private const PERIODS = [
+        'Voorbereiden' => [-140, -61],
+        'Regelen' => [-60, -8],
+        'Voorstellingen' => [-7, 7],
+        'Na afloop' => [8, 30],
+    ];
+
+    /** Title, group, period, deadline in days, how to do it, and who did it last time with what they wrote. */
+    private const TASKS = [
+        ['Leesavond prikken', 'Randzaken', 'Voorbereiden', null, null, 'Hanna', null],
+        ['Zaal vastleggen', 'Randzaken', 'Regelen', -50, 'Vraag ook meteen de avond van de generale aan.', 'Joris', 'De sleutel ligt bij de beheerder.'],
+        ['Programmaboekje maken', 'Kaartverkoop en communicatie', 'Regelen', -21, 'Tekst rond, dan foto\'s, dan pas naar de drukker.', 'Merel', 'Honderd stuks was te weinig.'],
+        ['Bericht voor het buurtblad', 'Kaartverkoop en communicatie', 'Regelen', -28, null, null, null],
+        ['Barploeg voor beide avonden', 'Randzaken', 'Regelen', null, 'Vier mensen per avond.', 'Olga', null],
+        ['Bloemen voor de laatste avond', 'Randzaken', 'Voorstellingen', null, null, 'Roos', null],
+        ['Geleende spullen terugbrengen', 'Randzaken', 'Na afloop', null, 'Bel eerst of er iemand is.', 'Pim', null],
+    ];
+
+    /** Title, who, where to, what else, and the names. */
+    private const CLEANUP = [
+        ['Eigen spullen uit de kleedkamer', CleanupAudience::Everyone, 'Mee naar huis', 'Laat niets staan', []],
+        ['Podiumdelen', CleanupAudience::Everyone, 'Berging, achterin', 'Netjes opstapelen', []],
+        ['Lichtkamer uit elkaar halen', CleanupAudience::Members, 'Hout in de schuur', null, ['Oscar', 'Teun', 'Ravi']],
+        ['Doeken en vloerkleed', CleanupAudience::Members, 'Zolder', 'Opvouwen, kleed oprollen', ['Speler', 'Wende']],
+        ['Kleding', CleanupAudience::Members, 'Kledingzolder', 'Geleend apart hangen', ['Elin']],
+        ['Licht en kabels', CleanupAudience::Members, 'Techniekkast', 'Lampen eerst laten afkoelen', ['Techniek', 'Bram']],
+        ['Zaal stofzuigen', CleanupAudience::Members, null, 'Pas als het podium weg is', []],
+        ['Lampen uit en afsluiten', CleanupAudience::Last, null, null, []],
+    ];
+
     public function run(Production $production, ProductionMember $actor): void
     {
         $generations = collect(['A' => '1962', 'B' => '1998'])
@@ -199,6 +235,7 @@ class DemoProductionSeeder extends Seeder
         $this->plan($production);
         $this->ideas($production);
         $this->people($production);
+        $this->work($production);
     }
 
     /**
@@ -266,6 +303,58 @@ class DemoProductionSeeder extends Seeder
             'character_id' => $production->characters()->where('name', 'Burgemeester')->sole()->id,
             'production_member_id' => $production->members()->where('display_name', 'Joris')->sole()->id,
         ]);
+    }
+
+    /**
+     * The work of every year, two performances and who cleans up after the last.
+     */
+    private function work(Production $production): void
+    {
+        $premiere = LocalClock::now()->addWeeks(10);
+        $on = fn (int $days) => $premiere->addDays($days)->toDateString();
+        $director = $production->members()->orderBy('id')->firstOrFail();
+
+        app(AddTasks::class)->handle($production, $director, array_values(array_map(fn (array $task) => [
+            'title' => $task[0],
+            'group' => $task[1],
+            'period' => $task[2],
+            'due_date' => $task[3] === null ? null : $on($task[3]),
+            'instructions' => $task[4],
+            'previous_owner' => $task[5],
+            'previous_note' => $task[6],
+        ], self::TASKS)), array_map(fn (string $name, array $days) => [
+            'name' => $name,
+            'start_date' => $on($days[0]),
+            'end_date' => $on($days[1]),
+        ], array_keys(self::PERIODS), self::PERIODS));
+
+        foreach ([10, 11] as $weeks) {
+            $last = app(SaveEvent::class)->handle($production, new Event, [
+                'event' => [
+                    'kind' => EventKind::Performance,
+                    'date' => LocalClock::now()->addWeeks($weeks)->toDateString(),
+                    'start_time' => '19:30',
+                    'end_time' => '22:00',
+                ],
+                'groups' => [['key' => (new Group(GroupType::Everyone))->key(), 'call_time' => '18:00']],
+                'scenes' => [],
+                'tasks' => [],
+                'moments' => [],
+            ], publish: true);
+        }
+
+        $members = $production->members()->get()->keyBy('display_name');
+
+        foreach (self::CLEANUP as [$title, $audience, $destination, $extra, $names]) {
+            $job = CleanupList::add($last, compact('title', 'audience', 'destination', 'extra'));
+
+            foreach ($names as $name) {
+                CleanupList::assign($job, $members[$name], true);
+            }
+        }
+
+        // Without a message: these people do not exist.
+        $last->forceFill(['cleanup_shared_at' => now()])->save();
     }
 
     /**

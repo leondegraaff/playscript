@@ -138,6 +138,7 @@ class HandleInertiaRequests extends Middleware
                 'manage_music' => $member->canManageMusic(),
                 'close' => $member->canReviewRecordings(),
                 'plan' => $member->canPlan(),
+                'arrange_work' => $member->canPlan() && $member->production->closed_at === null,
                 'oversee_planning' => $member->canOverseePlanning(),
                 'annotate' => array_column($member->annotationTypes(), 'value'),
                 'manage' => array_column(array_filter(

@@ -38,6 +38,7 @@ export default function WorkFields({
     work,
     members,
     hasCosts,
+    previousOwner = null,
     hasOwner = true,
     onOwner,
     errors,
@@ -46,6 +47,8 @@ export default function WorkFields({
     work?: Partial<Work> & { acquire?: Acquire | null };
     members: WorkOwner[];
     hasCosts: boolean;
+    /** Did it before, so comes first. */
+    previousOwner?: number | null;
     /** Off when it can only be for oneself. */
     hasOwner?: boolean;
     onOwner?: (id: number | null) => void;
@@ -86,9 +89,20 @@ export default function WorkFields({
                             }
                         >
                             <option value="">{t('work.nobody')}</option>
-                            {members.map(({ id, display_name }) => (
+                            {[
+                                ...members.filter(
+                                    ({ id }) => id === previousOwner,
+                                ),
+                                ...members.filter(
+                                    ({ id }) => id !== previousOwner,
+                                ),
+                            ].map(({ id, display_name }) => (
                                 <option key={id} value={id}>
-                                    {display_name}
+                                    {id === previousOwner
+                                        ? t('work.did_before', {
+                                              name: display_name,
+                                          })
+                                        : display_name}
                                 </option>
                             ))}
                         </Select>

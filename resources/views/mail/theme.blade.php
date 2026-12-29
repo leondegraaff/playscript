@@ -11,7 +11,9 @@ h2 { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
 a { color: {{ $color['ink'] }}; }
 img { max-width: 100%; border: 0; }
 .header { padding: 24px 0 16px; text-align: center; }
-.header a { color: {{ $color['ink'] }}; font-family: Fraunces, Georgia, 'Times New Roman', serif; font-size: 18px; font-weight: 600; text-decoration: none; }
+.header a { color: {{ $color['ink'] }}; font-family: Fraunces, Georgia, 'Times New Roman', serif; font-size: 22px; font-weight: 600; text-decoration: none; }
+.header img, .header span { vertical-align: middle; }
+.header span { margin-left: 6px; }
 .inner-body { width: 570px; margin: 0 auto 32px; background-color: {{ $color['surface'] }}; border: 1.5px solid {{ $color['line'] }}; border-radius: 8px; }
 .content-cell { max-width: 100vw; padding: 28px; }
 .item { margin: 0; }

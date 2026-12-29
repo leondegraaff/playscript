@@ -23,6 +23,7 @@ use Illuminate\Support\Str;
  * @property int|null $year
  * @property string $slug
  * @property Carbon|null $closed_at
+ * @property string|null $premiere_on the day that the deadlines were counted from; the premiere itself is App\Support\Premiere
  * @property int $tight_change_seconds a change of costume in less time is too tight
  * @property int $reading_wpm
  * @property int $direction_seconds
@@ -74,6 +75,14 @@ class Production extends Model
     public function lookItems(): HasManyThrough
     {
         return $this->hasManyThrough(LookItem::class, Look::class);
+    }
+
+    /**
+     * @return HasManyThrough<CleanupJob, Event, $this>
+     */
+    public function cleanupJobs(): HasManyThrough
+    {
+        return $this->hasManyThrough(CleanupJob::class, Event::class);
     }
 
     /**
@@ -251,6 +260,27 @@ class Production extends Model
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class)->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<TaskGroup, $this>
+     */
+    public function taskGroups(): HasMany
+    {
+        return $this->hasMany(TaskGroup::class)->orderBy('position')->orderBy('id');
+    }
+
+    /**
+     * By when they begin; those without a date last, on every database.
+     *
+     * @return HasMany<TaskPeriod, $this>
+     */
+    public function taskPeriods(): HasMany
+    {
+        return $this->hasMany(TaskPeriod::class)
+            ->orderByRaw('case when start_date is null and end_date is null then 1 else 0 end')
+            ->orderByRaw('coalesce(start_date, end_date)')
+            ->orderBy('id');
     }
 
     /**

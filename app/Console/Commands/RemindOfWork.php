@@ -30,7 +30,7 @@ class RemindOfWork extends Command
         foreach (Production::query()->whereNull('closed_at')->get() as $production) {
             $work = DepartmentWork::of($production)
                 ->filter(fn (Workable&Model $work) => $work->getAttribute('owner_member_id') !== null
-                    && in_array($work->getAttribute('due_date'), $dates, true)
+                    && in_array($work->deadline(), $dates, true)
                     && $work->statusGroup() !== StatusGroup::Done
                     && ! $work->isOrphaned())
                 ->groupBy(fn (Workable&Model $work): int => (int) $work->getAttribute('owner_member_id'));

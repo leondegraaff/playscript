@@ -5,12 +5,14 @@ namespace App\Http\Controllers;
 use App\Enums\PrintDocument;
 use App\Models\Comment;
 use App\Models\Cue;
+use App\Models\Event;
 use App\Models\Production;
 use App\Models\Scene;
 use App\Models\SetElement;
 use App\Models\TechState;
 use App\Support\ActorScript;
 use App\Support\ChangeoverCalculator;
+use App\Support\CleanupList;
 use App\Support\CostumeChangeCalculator;
 use App\Support\CuePlaces;
 use App\Support\CueSheet;
@@ -92,6 +94,7 @@ class PrintController extends Controller
             PrintDocument::Cues => $this->cues($production, $sceneId),
             PrintDocument::CostumeChanges => $this->costumeChanges($request, $production),
             PrintDocument::Makeup => $this->makeup($request, $production, isset($options['event']) ? (int) $options['event'] : null),
+            PrintDocument::Cleanup => $this->cleanup($request, $production, isset($options['event']) ? (int) $options['event'] : null),
             PrintDocument::ScenePlan => $this->scenePlan($request, $production),
             PrintDocument::Lookbook, PrintDocument::Wardrobe => $this->looks($request, $production, isset($options['player']) ? (int) $options['player'] : null),
         };
@@ -101,10 +104,25 @@ class PrintController extends Controller
             'production' => $production,
             'version' => Paper::version($production, $data['revision'] ?? null),
             'title' => __("print.document.{$document->value}"),
-            'backUrl' => route('productions.print.index', $production),
+            'backUrl' => $data['backUrl'] ?? route('productions.print.index', $production),
             'styles' => Paper::styles(),
             'pdfUrl' => $isPdf ? null : route('productions.print.pdf', [$production, $document, ...array_filter($options, fn (mixed $value) => $value !== null)]),
         ])->render();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function cleanup(Request $request, Production $production, ?int $eventId): array
+    {
+        $member = $production->memberFor($request->user()) ?? abort(404);
+        $event = CleanupList::pick(ShowDays::of($production)->filter(fn (Event $event) => CleanupList::isSeenBy($event, $member)), $eventId) ?? abort(404);
+
+        return [
+            'event' => $event,
+            'jobs' => $event->cleanupJobs()->with('members')->get(),
+            'backUrl' => $member->canPlan() ? route('productions.cleanup.index', [$production, 'event' => $event->id]) : route('productions.cleanup.show', [$production, $event]),
+        ];
     }
 
     /**

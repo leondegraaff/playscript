@@ -1,0 +1,54 @@
+.tabs{overflow-x:auto}
+.phase h2{font:600 18px var(--font-serif);display:flex;gap:10px;align-items:baseline;margin-bottom:8px}
+.phase h2 .pill{align-self:center;font-size:12px}
+.phase h2 span:not(.pill){font:400 13px var(--font-sans);color:var(--color-muted)}
+.phases{display:grid;gap:22px}
+.with{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.rows{border:1.5px solid var(--color-line);border-radius:6px;background:var(--color-surface);overflow:hidden}
+.rows li{display:grid;grid-template-columns:44px minmax(0,1.6fr) minmax(0,1fr) 150px 74px;gap:12px;align-items:center;padding:4px 14px 4px 6px;min-height:58px}
+.rows li+li{border-top:1px solid var(--color-soft)}
+.rows li.on{background:var(--color-tint)}
+.open{border:0;background:none;text-align:left;min-height:44px;padding:0;font-weight:600;overflow-wrap:anywhere}
+.open:hover{text-decoration:underline}
+.open small{display:block;font-weight:400;font-size:12px;color:var(--color-muted)}
+.doneline .open{text-decoration:line-through;color:var(--color-muted);font-weight:400}
+.tick{width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+.when small{display:block;color:var(--color-muted);font-size:12px}
+.late{color:var(--color-negative-fg);font-weight:600}
+.rows .pill{justify-self:end}
+.detail{padding:18px;display:grid;gap:14px;position:sticky;top:24px}
+.detail h2{font:600 20px/1.25 var(--font-serif)}
+.detail h3{font-size:12px;font-weight:400;color:var(--color-muted);margin-bottom:3px}
+.last{border-left:3px solid var(--color-slate);padding-left:12px}
+[data-theme=dark] .last{border-color:var(--color-line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#take{width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 40px)}
+#take .pick{border:1.5px solid var(--color-line);border-radius:6px;background:var(--color-surface);margin-top:14px;max-height:380px;overflow-y:auto}
+#take .grp{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;background:var(--color-soft);font-weight:600;position:sticky;top:0}
+#take .one{display:grid;grid-template-columns:20px minmax(0,1fr) 190px;gap:10px;align-items:center;min-height:44px;padding:4px 14px;border-top:1px solid var(--color-soft)}
+#take .one span:last-child{text-align:right;color:var(--color-muted)}
+#take .one b{color:var(--color-ink);font-weight:600}
+#choose[aria-pressed=true]{background:var(--color-slate);color:var(--color-on-slate)}
+.bulk{flex-wrap:wrap}.bulk .in{width:auto;margin:0}
+#spans{width:min(640px,calc(100vw - 32px))}
+#spans li{display:grid;grid-template-columns:minmax(0,1fr) 150px 150px;gap:10px}
+#spans #more{margin-top:16px}
+/* opruimen */
+.jobs li{grid-template-columns:minmax(0,1.15fr) minmax(0,1.5fr) minmax(0,1fr);padding:10px 14px;align-items:start}
+.jobs .open{min-height:44px;margin:-7px 0}
+.jobs .to{padding-top:5px}
+.jobs .who{padding-top:4px}
+.jobs li[data-on=true]{background:var(--color-tint)}
+.side{display:grid;gap:18px;padding:16px;position:sticky;top:24px}
+.side h2{font:600 18px var(--font-serif)}
+.side h3{font-size:14px;font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between}
+.side h3 span{font-weight:400}
+.wrap{display:flex;flex-direction:column;gap:22px;align-items:stretch}
+.mine{border:2px solid var(--color-ink);padding:16px;display:grid;gap:10px}
+.mine h2{font:600 20px/1.25 var(--font-serif)}
+.help{display:grid;gap:10px}
+.help li{display:flex;justify-content:space-between;align-items:center;gap:10px}
+[data-theme=dark] .phone{border-color:var(--color-line)}
+.phone h3{font-size:15px;font-weight:600}
+@media(max-width:1180px){.with{grid-template-columns:minmax(0,1fr)}.detail,.side{position:static}}
+@media(max-width:767px){.rows li{grid-template-columns:44px minmax(0,1fr) auto;padding-right:12px}.rows li>.own{display:none}.rows li>.pill{display:none}.jobs li{grid-template-columns:minmax(0,1fr);padding:12px 14px;gap:4px}.two,#spans li{grid-template-columns:1fr}#spans li+li{border-top:1px solid var(--color-soft);margin-top:14px}#take .one{grid-template-columns:20px minmax(0,1fr)}#take .one span:last-child{grid-column:2;text-align:left}header .btn{flex:1}}

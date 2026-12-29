@@ -24,6 +24,8 @@ class EventList
         return $production->events()
             ->where(fn (Builder $query) => $query->seenBy($viewer))
             ->with(['groups', 'slots', 'attendees.member', 'scenes.scene', 'scenes.part', 'scenes.generation'])
+            // A list that is not shared is nobody else's business.
+            ->when($viewer->canPlan(), fn (Builder $query) => $query->withCount('cleanupJobs'))
             ->get()
             ->each->setRelation('production', $production);
     }
@@ -62,6 +64,7 @@ class EventList
                 ->merge($event->kind->isOpenToSignup() ? $event->groups->map(fn (EventGroup $row) => $row->group()->key()) : [])
                 ->unique()->values()->all(),
             'message' => ScheduleMessage::event($event),
+            'cleanup_jobs' => (int) $event->getAttribute('cleanup_jobs_count'),
             'can_edit' => $viewer->canPlanEvent($event->kind, $event->department),
         ];
     }

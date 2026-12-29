@@ -40,7 +40,7 @@ De schatting voor fase 4 is 129 tot 207 uur.
 
 Fase 1 en 2 kennen vijf afdelingen: techniek, decor, rekwisieten, band, en grime en kleding. Fase 4 geeft de eerste drie en de laatste een werkplek. De band heeft geen werkplek, wel taken.
 
-In de navigatie komt het onderdeel 'Afdelingen' op de plek waar tot nu toe 'Taken' stond. Daaronder staan acht tabs: Overzicht, Kostuum, Kleedwissels, Grime, Rekwisieten, Decor, Techniek en Taken. Op de tab Kleedwissels staat een teller met het aantal wissels dat te krap is.
+In de navigatie komt het onderdeel 'Afdelingen' op de plek waar tot nu toe 'Taken' stond. Daaronder staan acht tabs: Overzicht, Kostuum, Kleedwissels, Grime, Rekwisieten, Decor, Techniek en Taken. De regie heeft er ook een tab Opruimen, zie `docs/vaste-taken-specificatie.md`. Op de tab Kleedwissels staat een teller met het aantal wissels dat te krap is.
 
 ## Werk: één model voor alles
 
@@ -242,7 +242,9 @@ Een kaart verslepen zet de status op de eerste status van die groep. Wie preciez
 
 Een losse taak heeft een titel, een afdeling, en optioneel een eigenaar, een deadline, kosten en een notitie. 'Nieuwe taak' staat rechtsboven.
 
-Boven het bord staan de kosten per afdeling en het totaal. Filters voor afdeling en 'mijn taken'. De kolom klaar toont de laatste twintig; de teller toont het echte aantal. Wat vervallen is staat niet op het bord, wel bij de kosten en op de tab van zijn afdeling.
+Groepen, periodes, de uitleg bij een taak en de lijst naast het bord staan in `docs/vaste-taken-specificatie.md`.
+
+Boven het bord staan de kosten per afdeling en het totaal. Filters voor afdeling, groep en 'mijn taken'. De kolom klaar toont de laatste twintig; de teller toont het echte aantal. Wat vervallen is staat niet op het bord, wel bij de kosten en op de tab van zijn afdeling.
 
 Een losse taak opent op het bord. Een rekwisiet, decorstuk, onderdeel of cue opent in het paneel op zijn eigen tab. Met het toetsenbord en op de telefoon verplaats je een kaart uit zijn menu. Op het bord van een speler ontbreken de onderdelen van andermans looks.
 

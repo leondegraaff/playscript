@@ -10,6 +10,7 @@ import { t } from '@/lib/i18n';
 import { roleLabel } from '@/lib/members';
 import { sceneStatuses } from '@/lib/scenes';
 import { script } from '@/routes/productions';
+import { show as showCleanup } from '@/routes/productions/cleanup';
 import { open as openScript } from '@/routes/productions/script';
 import { destroy, store } from '@/routes/productions/closure';
 import { index as departmentsIndex } from '@/routes/productions/departments';
@@ -130,6 +131,7 @@ function DepartmentBars({
 }
 
 export default function Dashboard({
+    cleanup,
     scenes,
     planned,
     revision,
@@ -141,6 +143,8 @@ export default function Dashboard({
     departments,
     members,
 }: {
+    /** The lists of today, with the own jobs that are still open. */
+    cleanup: { id: number; start_time: string; jobs: string[] }[];
     revision: { number: number; summary: string } | null;
     /** The lines of this player that changed in the last revision. */
     changed: OpenItem[];
@@ -184,6 +188,27 @@ export default function Dashboard({
             <ClosedNotice />
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {cleanup.map(({ id, start_time, jobs }) => (
+                    <Card
+                        key={id}
+                        label={[
+                            t('cleanup.title'),
+                            // Two shows on one day each have a list.
+                            cleanup.length > 1 && start_time,
+                        ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                    >
+                        <p className="text-[22px] font-bold break-words">
+                            {jobs.join(', ') || t('cleanup.no_own')}
+                        </p>
+                        <TextLink
+                            href={showCleanup({ production: slug, event: id })}
+                        >
+                            {t('cleanup.open_list')}
+                        </TextLink>
+                    </Card>
+                ))}
                 <Card label={t('nav.script')}>
                     <p className="text-[22px] font-bold">
                         {scenesLabel(total)}

@@ -46,6 +46,8 @@ export type EventRow = {
     status: EventStatus;
     groups: string[];
     called: number;
+    /** How long the list for the cleaning up is; only the director knows. */
+    cleanup_jobs: number;
     cancelled: number;
     first_call: string | null;
     /** Taken and available, where people take a place themselves. */

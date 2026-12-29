@@ -320,7 +320,18 @@ function RowMenu({
             </DropdownMenu>
             <ConfirmDialog
                 title={t('event.remove_title', { event: name })}
-                description={t('common.irreversible')}
+                description={[
+                    event.cleanup_jobs > 0 &&
+                        t(
+                            event.cleanup_jobs === 1
+                                ? 'event.remove_cleanup_one'
+                                : 'event.remove_cleanup_many',
+                            { count: event.cleanup_jobs },
+                        ),
+                    t('common.irreversible'),
+                ]
+                    .filter(Boolean)
+                    .join(' ')}
                 open={isRemoving}
                 onOpenChange={setIsRemoving}
                 onConfirm={() =>

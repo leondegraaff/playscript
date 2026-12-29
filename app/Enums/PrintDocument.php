@@ -18,6 +18,8 @@ enum PrintDocument: string
     case Wardrobe = 'wardrobe';
     case CostumeChanges = 'costume-changes';
     case Makeup = 'makeup';
+    /** Only for the director until it is shared. */
+    case Cleanup = 'cleanup';
     /** Only for whoever writes. */
     case ScenePlan = 'scene-plan';
 }

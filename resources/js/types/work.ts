@@ -20,6 +20,8 @@ export type Work = {
     /** For whoever is looking to arrange. */
     is_mine: boolean;
     due_date: string | null;
+    /** Its own day, or the end of its period. */
+    deadline: string | null;
     note: string | null;
     /** Not there when this member may not know. */
     cost_cents?: number | null;
@@ -35,6 +37,19 @@ export type WorkCard = Work & {
     department: Department | null;
     /** 'Scène 1 en 4' */
     scenes: string | null;
+    /** Of a loose task only, as the fields below. */
+    task_group_id?: number | null;
+    task_group?: string | null;
+    task_period_id?: number | null;
+    /** In the production it was taken from, for whoever has it to do. */
+    previous?: {
+        owner: string | null;
+        note: string | null;
+        /** The same person here. */
+        member_id: number | null;
+    } | null;
+    /** How it is done, every year the same. */
+    instructions?: string | null;
     /** Of a loose task: who do it together with the owner. */
     helpers?: WorkOwner[];
     is_helper?: boolean;
@@ -42,6 +57,31 @@ export type WorkCard = Work & {
     can_manage?: boolean;
     /** Where it opens; the pages with tasks open those themselves. */
     url: string;
+};
+
+/** Tasks of a kind that no department has. */
+export type TaskGroup = { id: number; name: string };
+
+/** A part of the year. */
+export type TaskPeriod = {
+    id: number;
+    name: string;
+    start_date: string | null;
+    end_date: string | null;
+};
+
+/** The first performance moved, and this could go along. */
+export type PremiereChange = {
+    from: string;
+    to: string;
+    deadlines: number;
+    periods: number;
+};
+
+/** What both pages with tasks give the form. */
+export type TaskLayout = {
+    taskGroups: TaskGroup[];
+    taskPeriods: TaskPeriod[];
 };
 
 export type WorkOwner = { id: number; display_name: string };

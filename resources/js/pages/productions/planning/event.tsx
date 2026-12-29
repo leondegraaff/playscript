@@ -8,6 +8,7 @@ import ShareButton from '@/components/share-button';
 import SignupPanel, { Helpers } from '@/components/signup-panel';
 import { Button } from '@/components/ui/button';
 import { t } from '@/lib/i18n';
+import { show as cleanup } from '@/routes/productions/cleanup';
 import { index as makeup } from '@/routes/productions/makeup';
 import { hasCallSheet, longDayLabel, partLabel } from '@/lib/planning';
 import { cancellations, schedule } from '@/routes/productions/planning';
@@ -28,6 +29,8 @@ export type ShownEvent = EventSummary & {
     can_clock: boolean;
     /** An order for the make-up that this member may see. */
     has_makeup: boolean;
+    /** A list for the cleaning up that is shared. */
+    has_cleanup: boolean;
     address: string | null;
     contact_name: string | null;
     contact_phone: string | null;
@@ -143,6 +146,13 @@ export default function ShowEvent({
                                 })}
                             >
                                 {t('makeup.order')}
+                            </Link>
+                        </Button>
+                    )}
+                    {event.has_cleanup && (
+                        <Button variant="outline" asChild>
+                            <Link href={cleanup(place)}>
+                                {t('cleanup.title')}
                             </Link>
                         </Button>
                     )}

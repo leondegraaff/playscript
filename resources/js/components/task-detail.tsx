@@ -40,6 +40,29 @@ export default function TaskDetail({
             onRemove={taskRoutes.destroy(place)}
             onClose={onClose}
         >
+            {task.previous && (
+                <section className="rounded-md border px-4 py-3">
+                    <h3 className="text-muted">{t('tasks.previous')}</h3>
+                    {task.previous.owner && (
+                        <p className="font-semibold break-words">
+                            {task.previous.owner}
+                        </p>
+                    )}
+                    {task.previous.note && (
+                        <p className="break-words whitespace-pre-wrap">
+                            {task.previous.note}
+                        </p>
+                    )}
+                </section>
+            )}
+            {!task.can_edit && task.instructions && (
+                <section>
+                    <h3 className="text-muted">{t('tasks.instructions')}</h3>
+                    <p className="break-words whitespace-pre-wrap">
+                        {task.instructions}
+                    </p>
+                </section>
+            )}
             {!task.can_manage && task.helpers && task.helpers.length > 0 && (
                 <Facts>
                     <Fact label={t('tasks.helpers')}>

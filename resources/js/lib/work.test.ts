@@ -12,6 +12,7 @@ const work = (extra: Partial<Work> = {}): Work => ({
     owner: null,
     is_mine: false,
     due_date: null,
+    deadline: null,
     note: null,
     can_edit: true,
     can_progress: true,

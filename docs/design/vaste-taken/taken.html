@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schets: vaste taken</title>
+<link rel="stylesheet" href="../fase-5/schets.css"><link rel="stylesheet" href="../aanmelden-rolverdeling/mensen.css"><link rel="stylesheet" href="taken.css"><script src="../fase-5/schets.js"></script><script src="../aanmelden-rolverdeling/mensen.js"></script></head><body>
+<main>
+<header><div><h1>Afdelingen</h1><p class="sub" id="sub"></p></div><div class="acts"><button class="btn" id="periods">Periodes</button><button class="btn" id="over">Taken overnemen</button><button class="btn main">Nieuwe taak</button></div></header>
+<nav class="tabs" aria-label="Afdelingen"></nav>
+<div class="tools"><div class="chips" role="group" aria-label="Groep"></div><div class="acts"><button class="btn" id="choose" aria-pressed="false">Kies</button><div class="seg" role="group" aria-label="Weergave"><button aria-pressed="false">Bord</button><button aria-pressed="true">Lijst</button></div></div></div>
+<div class="bulk card" hidden><b></b><div class="acts"><select class="in" id="into" aria-label="Periode"></select><button class="btn" id="move">Zet in periode</button></div></div>
+<div class="with"><div class="phases"></div><section class="card detail" aria-label="Taak"></section></div>
+</main>
+<dialog id="spans"><form method="dialog"><h2>Periodes</h2><ul></ul><button class="btn" type="button" id="more">Nieuwe periode</button><footer><button class="btn" value="">Annuleren</button><button class="btn main" value="ok">Opslaan</button></footer></form></dialog>
+<dialog id="take"><form method="dialog"><h2>Taken overnemen</h2><div class="two"><label class="f">Uit<select class="in"><option>Voorjaarsstuk 2026</option><option>Voorjaarsstuk 2025</option></select></label><label class="f">Première<input class="in" type="date" value="2027-04-16"></label></div><div class="pick"></div><footer><button class="btn" value="">Annuleren</button><button class="btn main" value="ok"></button></footer></form></dialog>
+<script>
+page('Afdelingen', [['Overzicht', '#'], ['Kostuum', '#'], ['Rekwisieten', '#'], ['Decor', '#'], ['Techniek', '#'], ['Taken', 'taken.html'], ['Opruimen', 'opruimen.html']], 'Taken');
+const T = 'Toneel', K = 'Kaartverkoop en communicatie', Z = 'Randzaken';
+// naam, begin, eind
+let periods = [['Voorbereiden', '2026-10-01', '2026-12-31'], ['Regelen', '2027-01-01', '2027-04-04'], ['Rond de voorstelling', '2027-04-05', '2027-04-17'], ['Na afloop', '2027-04-18', '2027-05-16']];
+const first = new Date(2027, 3, 16), before = new Date(2026, 3, 17), today = new Date(2027, 2, 12);
+const day = (base, n) => new Date(base.getFullYear(), base.getMonth(), base.getDate() + n), show = (d) => d.toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
+const rel = (n) => (n === 0 ? 'op de premièredag' : `${Math.abs(n)} ${Math.abs(n) === 1 ? 'dag' : 'dagen'} ${n < 0 ? 'ervoor' : 'erna'}`);
+// titel, groep, fase, dagen, wie, stand, uitleg, notitie, vorig jaar wie, vorig jaar notitie
+const tasks = [
+  ['Leesavond prikken', T, 0, -150, 'Marit', 2, 'Kies een datum en polsen of er genoeg mensen kunnen.', '', 'Marit', ''],
+  ['Souffleur vragen', T, 1, -40, 'Hamza', 1, 'Iemand die vooraan zit met een geprint script en een zaklampje.', 'Olga denkt erover na.', 'Olga', 'Zat links vooraan, dat werkte goed.'],
+  ['Iemand die filmt', T, 1, null, null, 0, 'Vraag ook wie de film daarna monteert.', '', 'Pieter', 'Tweede camera gemist bij het slot.'],
+  ['Bericht voor het buurtblad', K, 1, -28, 'Lotte', 0, 'Een stukje van 150 woorden met een foto, en de datum waarop de kaartverkoop opengaat.', '', 'Lotte', 'De redactie sluit op woensdag om 12 uur.'],
+  ['Kaartverkoop openen', K, 1, -21, 'Lotte', 0, 'Website, sociale media en nieuwsbrief op hetzelfde moment.', '', 'Lotte', ''],
+  ['Barploeg voor beide avonden', Z, 1, -21, 'Wim', 1, 'Vier mensen per avond, van wie één de kas doet.', 'Vrijdag rond, zaterdag nog twee.', 'Wim', 'Drie was te weinig in de pauze.'],
+  ['Koks voor de speeldag', Z, 1, -14, 'Wim', 0, 'Koken voor iedereen tussen middag en avond. Geef het aantal eters door.', '', 'Yara', 'Pasta voor 40, precies genoeg.'],
+  ['Programmaboekje drukken', Z, 2, -2, 'Elke', 0, 'A5, dubbelgevouwen. Reken op één boekje per twee stoelen.', '', 'Elke', '120 gedrukt, 30 over.'],
+  ['Stoelen reserveren', K, 2, 0, null, 0, 'Een briefje op de stoelen voor genodigden, souffleur en wie niet speelt.', '', 'Joost', ''],
+  ['Opbrengst van de collecte tellen', Z, 3, 2, 'Pieter', 0, 'Met zijn tweeën. Geef het bedrag door voor het bericht na afloop.', '', 'Pieter', ''],
+  ['Geleend decor terugbrengen', T, 3, 7, 'Joost', 0, 'Regel een aanhanger.', '', 'Joost', 'Aanhanger was van Niels.'],
+].map(([title, group, phase, days, who, state, help, note, lastWho, lastNote], id) => ({ id, title, group, phase, days, who, state, help, note, lastWho, lastNote }));
+let group = null, on = 5, choosing = false, picked = new Set(); const states = ['Te doen', 'Bezig', 'Klaar'];
+const at = (s) => new Date(s + 'T00:00'), span = (p) => (p[1] && p[2] ? `${at(p[1]).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })} t/m ${at(p[2]).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })}` : '');
+const due = (t) => (t.days !== null ? day(first, t.days) : periods[t.phase]?.[2] ? at(periods[t.phase][2]) : null);
+const when = (t) => (due(t) ? show(due(t)) : 'Geen'), why = (t) => (t.days !== null ? rel(t.days) : due(t) ? 'eind van de periode' : '');
+const isLate = (t) => t.state < 2 && due(t) && due(t) < today;
+const isNow = (p) => p[1] && at(p[1]) <= today && today <= at(p[2]);
+const options = (now) => periods.map((p, i) => `<option value="${i}" ${i === now ? 'selected' : ''}>${esc(p[0])}</option>`).join('') + `<option value="-1" ${now in periods ? '' : 'selected'}>Zonder periode</option>`;
+const line = (p = ['', '', '']) => `<li><label class="f">Naam<input class="in" value="${esc(p[0])}" required></label><label class="f">Van<input class="in" type="date" value="${p[1] ?? ''}"></label><label class="f">Tot en met<input class="in" type="date" value="${p[2] ?? ''}"></label></li>`;
+function draw() {
+  const list = tasks.filter((t) => !group || (group === 'Mijn taken' ? t.who === 'Wim' : t.group === group));
+  $('#sub').textContent = `${tasks.length} taken · ${tasks.filter(isLate).length} te laat · ${tasks.filter((t) => !t.who).length} zonder eigenaar`;
+  $('.chips').innerHTML = [null, T, K, Z, 'Mijn taken'].map((g) => `<button class="chip" data-group="${g ?? ''}" aria-pressed="${g === group}">${g ?? 'Alles'}</button>`).join('');
+  $('.phases').innerHTML = [...periods, ['Zonder periode']].map((p, i) => [p, list.filter((t) => (i < periods.length ? t.phase === i : !(t.phase in periods)))]).filter(([, l]) => l.length).map(([p, l]) => `<section class="phase"><h2>${esc(p[0])}${isNow(p) ? '<span class="pill done">Nu</span>' : ''}<span>${[span(p), `${l.filter((t) => t.state === 2).length} van ${l.length} klaar`].filter(Boolean).join(' · ')}</span></h2><ul class="rows">${l.map((t) => `<li class="${t.id === on ? 'on' : ''} ${t.state === 2 ? 'doneline' : ''}"><label class="tick">${choosing ? `<input type="checkbox" data-pick="${t.id}" ${picked.has(t.id) ? 'checked' : ''} aria-label="Kies ${t.title}">` : `<input type="checkbox" data-done="${t.id}" ${t.state === 2 ? 'checked' : ''} aria-label="${t.title} klaar">`}</label><button class="open" data-open="${t.id}">${t.title}<small>${t.group}</small></button><span class="own ${t.who ? '' : 'muted'}">${t.who ?? `Niemand · vorig jaar ${t.lastWho}`}</span><span class="when ${isLate(t) ? 'late' : ''}">${when(t)}<small>${why(t)}</small></span><span class="pill ${['quiet', '', 'done'][t.state]}">${states[t.state]}</span></li>`).join('')}</ul></section>`).join('');
+  $('.bulk').hidden = !choosing; $('.bulk b').textContent = `${picked.size} ${picked.size === 1 ? 'taak' : 'taken'} gekozen`; $('#move').disabled = !picked.size; $('#choose').setAttribute('aria-pressed', choosing); $('#choose').textContent = choosing ? 'Klaar met kiezen' : 'Kies';
+  const t = tasks[on];
+  $('.detail').innerHTML = `<div><p class="muted small">${t.group}</p><h2>${t.title}</h2></div><div class="two"><div><h3>Eigenaar</h3><p>${t.who ?? 'Niemand'}</p></div><div><h3>Deadline</h3><p>${when(t)}<br><span class="muted small">${why(t)}</span></p></div></div><label><h3>Periode</h3><select class="in" id="one">${options(t.phase)}</select></label><div><h3>Uitleg</h3><p>${t.help}</p></div><label><h3>Notitie van dit jaar</h3><textarea class="in" rows="2">${t.note}</textarea></label><div class="last"><h3>Vorig jaar</h3><p><b>${t.lastWho}</b>${t.lastNote ? `<br>${t.lastNote}` : ''}</p></div><div class="acts"><button class="btn">Bewerk</button></div>`;
+}
+const count = () => { const n = document.querySelectorAll('#take .one input:checked').length; $('#take .main').textContent = `Neem ${n} ${n === 1 ? 'taak' : 'taken'} over`; $('#take .main').disabled = !n; };
+$('#take .pick').innerHTML = [T, K, Z].map((g) => `<div><label class="grp"><input type="checkbox" checked data-all>${g}</label>${tasks.filter((t) => t.group === g).map((t) => `<label class="one"><input type="checkbox" ${t.title === 'Iemand die filmt' ? '' : 'checked'}><span>${t.title}</span><span>${t.days === null ? 'eind van de periode' : `${show(day(before, t.days))} → <b>${show(day(first, t.days))}</b>`}</span></label>`).join('')}</div>`).join('');
+document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.group !== undefined) { group = b.dataset.group || null; draw(); } if (b.dataset.open) { on = +b.dataset.open; draw(); $(`[data-open="${on}"]`).focus({ preventScroll: true }); } if (b.id === 'choose') { choosing = !choosing; picked.clear(); $('#into').innerHTML = options(1); draw(); } if (b.id === 'move') { picked.forEach((id) => (tasks[id].phase = +$('#into').value)); picked.clear(); draw(); } if (b.id === 'periods') { $('#spans ul').innerHTML = periods.map(line).join(''); $('#spans').returnValue = ''; $('#spans').showModal(); } if (b.id === 'more') { $('#spans ul').insertAdjacentHTML('beforeend', line()); $('#spans li:last-child input').focus(); } if (b.id === 'over') { count(); $('#take').showModal(); } });
+$('#spans').addEventListener('close', () => { if ($('#spans').returnValue !== 'ok') return; periods = [...document.querySelectorAll('#spans li')].map((l) => [...l.querySelectorAll('input')].map((i) => i.value)); draw(); });
+document.addEventListener('change', (e) => { if (e.target.id === 'one') { tasks[on].phase = +e.target.value; draw(); $('#one').focus(); } if (e.target.dataset.pick) { const id = +e.target.dataset.pick; picked.has(id) ? picked.delete(id) : picked.add(id); draw(); $(`[data-pick="${id}"]`).focus({ preventScroll: true }); } if (e.target.dataset.done) { tasks[e.target.dataset.done].state = e.target.checked ? 2 : 0; draw(); } if (e.target.closest('.pick')) { if ('all' in e.target.dataset) e.target.closest('div').querySelectorAll('.one input').forEach((i) => (i.checked = e.target.checked)); count(); } });
+draw();
+</script></body></html>

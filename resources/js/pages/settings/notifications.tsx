@@ -22,7 +22,10 @@ type Preference = Record<Channel, boolean> & {
         | 'cancellation'
         | 'makeup_released'
         | 'work_assigned'
-        | 'work_due';
+        | 'work_due'
+        | 'admitted'
+        | 'casting_changed'
+        | 'cleanup_shared';
 };
 
 export default function Notifications({

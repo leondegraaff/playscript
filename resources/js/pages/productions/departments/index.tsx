@@ -155,8 +155,8 @@ function Card({ card }: { card: DepartmentCard }) {
                                 <span className="text-small text-muted">
                                     {[
                                         work.owner ?? t('work.nobody'),
-                                        work.due_date &&
-                                            dayLabel(work.due_date),
+                                        work.deadline &&
+                                            dayLabel(work.deadline),
                                     ]
                                         .filter(Boolean)
                                         .join(' · ')}

@@ -16,6 +16,7 @@ use App\Models\EventScene;
 use App\Models\Production;
 use App\Models\ProductionMember;
 use App\Notifications\MemberCancelled;
+use App\Support\CleanupList;
 use App\Support\EventPlaces;
 use App\Support\Group;
 use App\Support\LocalClock;
@@ -105,6 +106,7 @@ class MyScheduleController extends Controller
                 'status' => $event->status->value,
                 'can_clock' => Gate::allows('clock', $event),
                 'has_makeup' => ShowDays::withMakeup($production, $viewer)->contains($event),
+                'has_cleanup' => CleanupList::isShared($event),
                 'can_edit' => $viewer->canPlanEvent($event->kind, $event->department),
                 'scenes' => $event->scenes->map(fn (EventScene $row) => [
                     ...$row->only('id', 'start_time'),

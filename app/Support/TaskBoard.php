@@ -7,6 +7,7 @@ use App\Enums\Department;
 use App\Enums\StatusGroup;
 use App\Models\Production;
 use App\Models\ProductionMember;
+use App\Models\Task;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
@@ -35,15 +36,9 @@ class TaskBoard
     /**
      * @return array<string, array{total: int, cards: list<array<string, mixed>>}> by group
      */
-    public function columns(?Department $department, bool $isMine, ?string $only = null): array
+    public function columns(?Department $department, bool $isMine, ?string $only = null, ?int $group = null): array
     {
-        $chosen = $this->work->filter(fn (Workable $work) => ($department === null || $work->department() === $department)
-            && (! $isMine || $work->isFor($this->member))
-            && match ($only) {
-                'late' => $work->isLate(),
-                'unowned' => $this->isUnowned($work),
-                default => true,
-            });
+        $chosen = $this->chosen($department, $isMine, $only, $group);
         $columns = [];
 
         foreach (StatusGroup::cases() as $group) {
@@ -52,6 +47,31 @@ class TaskBoard
         }
 
         return $columns;
+    }
+
+    /**
+     * The same work under each other, all of it, by its deadline.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function list(?Department $department, bool $isMine, ?string $only = null, ?int $group = null): array
+    {
+        return $this->cards($this->chosen($department, $isMine, $only, $group), StatusGroup::Todo);
+    }
+
+    /**
+     * @return Collection<int, Workable&Model>
+     */
+    private function chosen(?Department $department, bool $isMine, ?string $only, ?int $group): Collection
+    {
+        return $this->work->filter(fn (Workable $work) => ($department === null || $work->department() === $department)
+            && ($group === null || ($work instanceof Task && $work->task_group_id === $group))
+            && (! $isMine || $work->isFor($this->member))
+            && match ($only) {
+                'late' => $work->isLate(),
+                'unowned' => $this->isUnowned($work),
+                default => true,
+            });
     }
 
     /**
@@ -135,7 +155,7 @@ class TaskBoard
     {
         $sorted = $group === StatusGroup::Done
             ? $work->sortByDesc(fn (Model $work) => (string) $work->getAttribute('updated_at'))->take(self::DONE_SHOWN)
-            : $work->sort(fn (Workable&Model $a, Workable&Model $b) => ($a->getAttribute('due_date') ?? '9999') <=> ($b->getAttribute('due_date') ?? '9999')
+            : $work->sort(fn (Workable&Model $a, Workable&Model $b) => ($a->deadline() ?? '9999') <=> ($b->deadline() ?? '9999')
                 // L2 comes before L10.
                 ?: strnatcasecmp($a->title(), $b->title()));
 

@@ -12,12 +12,15 @@ use App\Models\Scene;
 use App\Models\Task;
 use App\Support\DepartmentCosts;
 use App\Support\HelperOptions;
+use App\Support\Premiere;
 use App\Support\TaskBoard;
+use App\Support\TaskLayout;
 use App\Support\WorkFields;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -30,6 +33,8 @@ use Inertia\Response;
  */
 class TaskController extends Controller
 {
+    private const VIEW = 'tasks_view';
+
     public function index(Request $request, Production $production): Response
     {
         $member = $this->member($request, $production);
@@ -37,14 +42,21 @@ class TaskController extends Controller
         $department = Department::tryFrom($request->string('department')->toString());
         $isMine = $request->boolean('mine');
         $only = in_array($request->input('only'), ['late', 'unowned'], true) ? $request->input('only') : null;
+        $group = $production->taskGroups()->find($request->integer('group'))?->id;
+        $isList = $this->showsList($request);
         $linked = $production->tasks()->find($request->integer('open'));
 
         return Inertia::render('productions/departments/tasks', [
-            'columns' => $board->columns($department, $isMine, $only),
+            // One of the two, whichever this device shows.
+            'columns' => $isList ? null : $board->columns($department, $isMine, $only, $group),
+            'list' => $isList ? $board->list($department, $isMine, $only, $group) : null,
             'counts' => $board->counts(),
             'costs' => (new DepartmentCosts($production))->seenBy($member),
             'departments' => $board->departments(),
-            'filter' => ['department' => $department?->value, 'mine' => $isMine, 'only' => $only],
+            'filter' => ['department' => $department?->value, 'mine' => $isMine, 'only' => $only, 'group' => $group],
+            ...TaskLayout::of($production),
+            'premiere' => Premiere::date($production),
+            'premiereChange' => $request->user()->can('arrangeWork', $production) ? Premiere::change($production) : null,
             // Also when the board does not show it.
             'linked' => $linked === null ? null : $board->card($linked),
             'members' => $production->memberOptions(),
@@ -58,6 +70,7 @@ class TaskController extends Controller
 
         return Inertia::render('productions/tasks', [
             ...(new TaskBoard($production, $member))->mine(),
+            ...TaskLayout::of($production),
             'members' => $production->memberOptions(),
             ...$this->toHelp($production, $member),
         ]);
@@ -129,6 +142,20 @@ class TaskController extends Controller
         return back();
     }
 
+    /** The board or the list, as this device last chose. */
+    private function showsList(Request $request): bool
+    {
+        $view = $request->input('view');
+
+        if (in_array($view, ['board', 'list'], true)) {
+            Cookie::queue(Cookie::forever(self::VIEW, $view));
+
+            return $view === 'list';
+        }
+
+        return $request->cookie(self::VIEW) === 'list';
+    }
+
     /**
      * Who to choose from, for whoever may.
      *
@@ -172,6 +199,8 @@ class TaskController extends Controller
         $department = $request->has('department')
             ? Department::tryFrom($request->string('department')->toString())
             : $task?->department;
+        // A group is of the whole production.
+        $department = $request->filled('task_group_id') ? null : $department;
         $isManager = $member->canManageWork($department);
 
         if (! $isManager && $task?->department !== $department) {
@@ -188,6 +217,12 @@ class TaskController extends Controller
                 'helpers.*' => ['nullable', 'integer', Rule::exists('production_members', 'id')->where('production_id', $member->production_id)],
                 'title' => [$task === null ? 'required' : 'sometimes', 'string', 'max:100'],
                 'department' => ['nullable', Rule::enum(Department::class)],
+                'instructions' => ['nullable', 'string', 'max:2000'],
+                'task_period_id' => ['nullable', 'integer', Rule::exists('task_periods', 'id')->where('production_id', $member->production_id)],
+                // Whoever does not divide the work leaves it where it is.
+                'task_group_id' => ['nullable', 'integer', $member->canPlan()
+                    ? Rule::exists('task_groups', 'id')->where('production_id', $member->production_id)
+                    : Rule::in(array_filter([$task?->task_group_id]))],
             ]),
             ...($task === null && ! $isManager ? ['owner_member_id' => $member->id] : []),
         ];

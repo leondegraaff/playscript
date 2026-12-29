@@ -903,3 +903,32 @@ dd {
     margin-left: auto;
     color: var(--print-muted);
 }
+
+/* The list for the wall after the last evening */
+.cleanup .big-head h1 {
+    font-size: 34px;
+}
+
+.cleanup table {
+    font-size: 16px;
+}
+
+.cleanup :is(th, td) {
+    padding: 10px 8px;
+    border-bottom-color: var(--print-line);
+    overflow-wrap: anywhere;
+}
+
+.cleanup tbody th {
+    font-size: 18px;
+}
+
+.cleanup .quiet {
+    font-size: 14px;
+}
+
+.cleanup .check {
+    width: 22px;
+    height: 22px;
+    border-width: 2px;
+}

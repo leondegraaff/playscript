@@ -219,6 +219,7 @@ Alleen losse taken. Werk dat uit het script komt staat in zijn eigen tabel.
 | `title` | string | 'Posters ophangen' |
 | `status` | enum | `todo`, `doing`, `done` |
 | `owner_member_id`, `due_date`, `cost_cents`, `note` | | Zie de gedeelde velden |
+| `task_group_id`, `task_period_id`, `instructions` | nullable | Zie `docs/vaste-taken-specificatie.md`. Een taak heeft een `department` of een groep, nooit allebei. |
 | `created_by` | fk naar `production_members`, nullable | Leeg als die persoon de productie heeft verlaten; de taak blijft |
 | `done_at` | timestamp, nullable | |
 

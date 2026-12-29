@@ -112,7 +112,8 @@ return [
 
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
+        // Without one it is the name of the app; see App\Providers\AppServiceProvider.
+        'name' => env('MAIL_FROM_NAME'),
     ],
 
     'markdown' => [

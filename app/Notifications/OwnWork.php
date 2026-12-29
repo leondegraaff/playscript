@@ -38,7 +38,7 @@ abstract class OwnWork extends Notice
                 && $work->isFor($this->member)
                 && $work->statusGroup() !== StatusGroup::Done
                 && ! $work->isOrphaned())
-            ->sortBy(fn (Workable&Model $work) => $work->getAttribute('due_date') ?? '9999')
+            ->sortBy(fn (Workable&Model $work) => $work->deadline() ?? '9999')
             ->values();
         $only = $work->count() === 1 ? $work->first() : null;
 
@@ -58,8 +58,8 @@ abstract class OwnWork extends Notice
     {
         return array_values($work->map(fn (Workable&Model $work) => [
             'title' => $work->title(),
-            'lines' => $work->getAttribute('due_date') === null ? [] : [
-                (string) __($work->isLate() ? 'mail.notice.work_late' : 'mail.notice.work_due_on', ['date' => EventText::day((string) $work->getAttribute('due_date'))]),
+            'lines' => $work->deadline() === null ? [] : [
+                (string) __($work->isLate() ? 'mail.notice.work_late' : 'mail.notice.work_due_on', ['date' => EventText::day((string) $work->deadline())]),
             ],
         ])->all());
     }

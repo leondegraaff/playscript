@@ -8,6 +8,7 @@ use App\Enums\EventKind;
 use App\Enums\EventStatus;
 use App\Enums\SlotAssignment;
 use App\Support\LocalClock;
+use App\Support\Premiere;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -36,6 +37,8 @@ use Illuminate\Support\Carbon;
  * @property int|null $slot_minutes
  * @property SlotAssignment|null $slot_assignment
  * @property string|null $bring_along
+ * @property Carbon|null $cleanup_shared_at until then the list is there for the director only
+ * @property-read Production $production
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -59,9 +62,16 @@ class Event extends Model
             'end_time' => ClockTime::class,
             'status' => EventStatus::class,
             'published_at' => 'datetime',
+            'cleanup_shared_at' => 'datetime',
             'department' => Department::class,
             'slot_assignment' => SlotAssignment::class,
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(fn (Event $event) => Premiere::settle($event->production()->firstOrFail()));
+        static::deleted(fn (Event $event) => Premiere::settle($event->production()->firstOrFail()));
     }
 
     /** Clocked while the whole play is done. */
@@ -122,6 +132,14 @@ class Event extends Model
     public function production(): BelongsTo
     {
         return $this->belongsTo(Production::class);
+    }
+
+    /**
+     * @return HasMany<CleanupJob, $this>
+     */
+    public function cleanupJobs(): HasMany
+    {
+        return $this->hasMany(CleanupJob::class)->orderBy('position')->orderBy('id');
     }
 
     /**

@@ -5,7 +5,11 @@ use App\Models\Production;
 use App\Support\CastingFit;
 use App\Support\CastingPlan;
 use App\Support\ChangeoverCalculator;
+use App\Support\CleanupList;
+use App\Support\LocalClock;
+use App\Support\ShowDays;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Support\Facades\Notification;
 
 test('the demo has people to decide about and a casting on paper', function () {
     $this->seed(DatabaseSeeder::class);
@@ -28,4 +32,20 @@ test('the demo has text, marks, props and changeovers', function () {
         ->toEqualCanonicalizing(['sound' => 1, 'light' => 3, 'entrance' => 22, 'prop' => 1, 'set' => 1, 'question' => 1])
         ->and(Annotation::query()->whereNotNull('subject_id')->count())->toBe(24)
         ->and(array_map(fn (array $changeover) => count($changeover['changes']), ChangeoverCalculator::of($production)->changeovers()))->toBe([3, 1]);
+});
+
+test('the demo has the work of every year and a shared list for the cleaning up', function () {
+    Notification::fake();
+    $this->seed(DatabaseSeeder::class);
+    $production = Production::query()->sole();
+    $player = $production->members()->where('display_name', 'Speler')->sole();
+    $last = CleanupList::pick(ShowDays::of($production), null);
+
+    expect($production->taskPeriods()->count())->toBe(4)
+        ->and($production->tasks()->whereNotNull('previous_owner')->exists())->toBeTrue()
+        ->and($production->tasks()->whereNotNull('owner_member_id')->exists())->toBeFalse()
+        ->and($production->premiere_on)->toBe(LocalClock::now()->addWeeks(10)->toDateString())
+        ->and(CleanupList::isShared($last))->toBeTrue()
+        ->and(collect(CleanupList::forMember($last, $player))->where('is_mine', true)->pluck('title')->all())->toBe(['Doeken en vloerkleed']);
+    Notification::assertNothingSent();
 });
