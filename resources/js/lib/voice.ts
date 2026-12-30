@@ -73,6 +73,7 @@ export class VoicePlayer {
     private readonly clips = new Map<string, Promise<Clip>>();
     private readonly speakers: string[];
     /** Chrome forgets a voice that nobody holds on to. */
+    // eslint-disable-next-line no-unused-private-class-members
     private utterance: SpeechSynthesisUtterance | null = null;
 
     constructor(
