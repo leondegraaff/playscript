@@ -6,6 +6,10 @@ use App\Http\Controllers\Auth\LoginLinkController;
 use App\Http\Controllers\CastingController;
 use App\Http\Controllers\CastingDraftController;
 use App\Http\Controllers\CharacterController;
+use App\Http\Controllers\CharacterImageController;
+use App\Http\Controllers\CharacterNoteController;
+use App\Http\Controllers\CharacterPartController;
+use App\Http\Controllers\CharacterRelationController;
 use App\Http\Controllers\CleanupController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CostumeChangeController;
@@ -457,6 +461,24 @@ Route::middleware('auth')->group(function () {
             });
 
             Route::get('characters', [CharacterController::class, 'index'])->name('characters.index');
+            Route::get('characters/cast', [CharacterController::class, 'cast'])->name('characters.cast');
+            Route::get('characters/relations', [CharacterRelationController::class, 'index'])->name('relations.index');
+            Route::get('characters/{character}', [CharacterController::class, 'show'])->whereNumber('character')->name('characters.show');
+            Route::get('characters/{character}/images/{image}', [CharacterImageController::class, 'show'])->name('character-images.show');
+            Route::put('characters/{character}/note', [CharacterNoteController::class, 'update'])->name('character-notes.update');
+            Route::delete('characters/{character}/note', [CharacterNoteController::class, 'destroy'])->name('character-notes.destroy');
+
+            Route::middleware('can:changeDossiers,production')->group(function () {
+                Route::put('characters/{character}/parts', [CharacterPartController::class, 'update'])->name('character-parts.update');
+                Route::put('characters/{character}/parts/shared', [CharacterPartController::class, 'share'])->name('character-parts.share');
+                Route::delete('characters/{character}/parts/{part}', [CharacterPartController::class, 'destroy'])->name('character-parts.destroy');
+                Route::post('characters/{character}/images', [CharacterImageController::class, 'store'])->name('character-images.store');
+                Route::patch('characters/{character}/images/{image}', [CharacterImageController::class, 'update'])->name('character-images.update');
+                Route::delete('characters/{character}/images/{image}', [CharacterImageController::class, 'destroy'])->name('character-images.destroy');
+                Route::post('characters/relations', [CharacterRelationController::class, 'store'])->name('relations.store');
+                Route::patch('characters/relations/{characterRelation}', [CharacterRelationController::class, 'update'])->name('relations.update');
+                Route::delete('characters/relations/{characterRelation}', [CharacterRelationController::class, 'destroy'])->name('relations.destroy');
+            });
 
             Route::middleware('can:chooseVoices,production')->group(function () {
                 Route::put('characters/{character}/voice', [VoiceController::class, 'update'])->name('voices.update');

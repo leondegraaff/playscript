@@ -239,7 +239,7 @@ test('a player sees nothing of the paper on any page', function () {
     $member = $production->members()->whereHas('user', fn ($query) => $query->where('email', 'speler@example.com'))->sole();
     $secret = ProductionMember::factory()->for($production)->role(MemberRole::Actor)->create(['display_name' => 'GeheimeSpeler']);
     $this->actingAs($member->user);
-    $pages = ['show', 'script', 'characters.index', 'planning.schedule', 'planning.my-schedule', 'practice.index', 'tasks.mine', 'print.index', 'departments.index'];
+    $pages = ['show', 'script', 'characters.index', 'characters.cast', 'relations.index', 'planning.schedule', 'planning.my-schedule', 'practice.index', 'tasks.mine', 'print.index', 'departments.index'];
     $read = fn () => collect($pages)->filter(fn (string $page) => Route::has("productions.{$page}"))->mapWithKeys(function (string $page) use ($production) {
         $response = $this->get(route("productions.{$page}", $production));
 

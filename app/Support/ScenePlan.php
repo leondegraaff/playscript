@@ -72,7 +72,7 @@ class ScenePlan
     public function rows(): array
     {
         $inUse = array_flip(self::inUse($this->production));
-        $ideas = IdeaUses::byScene($this->production);
+        $ideas = IdeaUses::byThing($this->production, 'scene');
 
         return array_map(fn (int $id, array $item) => [
             'id' => $id,

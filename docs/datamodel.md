@@ -147,7 +147,18 @@ Alleen voor wie schrijft, zie `docs/fase-5-specificatie.md`.
 | `idea_stacks` | `production_id`, `name` string(100), `position` | De naam is uniek per productie |
 | `ideas` | `production_id`, `idea_stack_id` nullable, `created_by` lid nullable, `text`, `url`, `photo_path`, `position`, `parked_at` | Minstens een tekst, een link of een foto. Een nieuw kaartje komt bovenaan, dus `position` kan negatief zijn. Met `parked_at` ligt het in 'Niet nu' en is `idea_stack_id` leeg. |
 | `idea_replies` | `idea_id`, `production_member_id` nullable, `author`, `body` | `author` bewaart de naam als het lid weg is |
-| `idea_uses` | `idea_id`, `usable_type`, `usable_id`, `made_as` nullable | Wat er van een idee werd, of de scène waar het aan hangt. Verdwijnt met het ding of met het idee. |
+| `idea_uses` | `idea_id`, `usable_type`, `usable_id`, `made_as` nullable | Wat er van een idee werd, of de scène of het personage waar het aan hangt. Verdwijnt met het ding of met het idee. |
+
+### Personagedossier
+
+Alleen `App\Support\CharacterDossier` leest deze tabellen voor een pagina of een print, zie `docs/personagedossier-specificatie.md`.
+
+| Tabel | Kolommen | Opmerking |
+| --- | --- | --- |
+| `character_parts` | `production_id`, `character_id`, `kind`, `title` nullable, `content` json, `is_shared`, `position`, `version`, `updated_by` lid nullable | `PartContent` bepaalt per soort de velden. Een geheim is nooit te delen. |
+| `character_images` | `production_id`, `character_id`, `path`, `caption` nullable, `is_shared`, `is_portrait`, `position`, `uploaded_by` lid nullable | Hoogstens één portret en twaalf beelden per personage |
+| `character_relations` | `production_id`, `character_id`, `other_character_id`, `kind`, `label`, `end_kind` nullable, `end_label` nullable, `is_shared` | Het laagste id staat vooraan. Een leeg einde betekent dat er niets verandert. |
+| `character_notes` | `character_id`, `production_member_id`, `body` | Uniek samen. Verdwijnt met het lid. |
 
 ### `displays`
 

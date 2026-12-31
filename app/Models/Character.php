@@ -58,6 +58,34 @@ class Character extends Model
     }
 
     /**
+     * Not in the order of the page. For a page, ask App\Support\CharacterDossier.
+     *
+     * @return HasMany<CharacterPart, $this>
+     */
+    public function parts(): HasMany
+    {
+        return $this->hasMany(CharacterPart::class)->orderBy('position')->orderBy('id');
+    }
+
+    /**
+     * Of the players; not for whoever writes.
+     *
+     * @return HasMany<CharacterNote, $this>
+     */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(CharacterNote::class);
+    }
+
+    /**
+     * @return HasMany<CharacterImage, $this>
+     */
+    public function images(): HasMany
+    {
+        return $this->hasMany(CharacterImage::class)->orderBy('position')->orderBy('id');
+    }
+
+    /**
      * @return HasMany<Casting, $this>
      */
     public function castings(): HasMany

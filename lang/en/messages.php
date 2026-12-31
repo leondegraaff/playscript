@@ -75,4 +75,7 @@ return [
     'label_too_many' => 'Print at most :count labels at a time.',
     'inventory_place_full' => 'There are still items in :name.',
     'task_department' => 'Choose a department that you belong to.',
+    'part_changed' => 'Someone else has changed this section in the meantime. Compare the texts and save again.',
+    'part_gone' => 'Someone else has removed this section in the meantime. Save again to keep your text.',
+    'character_images_full' => 'A character has :count images at most.',
 ];

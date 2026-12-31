@@ -104,3 +104,9 @@ Datums en getallen volgen de taal van de lezer. Bedragen zijn in elke taal euro'
 | revisie | revision | Fassung | révision | revisión | revisione |
 | idee, stapel | idea, pile | Idee, Stapel | idée, pile | idea, montón | idea, pila |
 | groot scherm | big screen | Großer Bildschirm | grand écran | pantalla grande | schermo grande |
+| dossier | character profile | Figurenprofil | fiche personnage | ficha del personaje | scheda del personaggio |
+| levensloop | life story | Lebenslauf | parcours de vie | historia de vida | storia di vita |
+| wat drijft | what drives | was treibt … an | ce qui anime | qué mueve a | cosa spinge |
+| ontwikkeling | character arc | Entwicklung | évolution | evolución | evoluzione |
+| relatie | relationship | Beziehung | relation | relación | relazione |
+| aantekening | note | Notiz | note | nota | appunto |

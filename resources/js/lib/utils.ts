@@ -1,8 +1,28 @@
 import type { InertiaLinkProps } from '@inertiajs/react';
 import { clsx } from 'clsx';
 import type { ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { extendTailwindMerge } from 'tailwind-merge';
 import { region } from '@/lib/i18n';
+
+/** Our own sizes, or they pass for a colour and take the real one away. */
+const twMerge = extendTailwindMerge({
+    extend: {
+        classGroups: {
+            'font-size': [
+                {
+                    text: [
+                        'body',
+                        'ui',
+                        'small',
+                        'caption',
+                        'title',
+                        'title-mobile',
+                    ],
+                },
+            ],
+        },
+    },
+});
 
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));

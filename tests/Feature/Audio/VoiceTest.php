@@ -169,7 +169,7 @@ test('without the server the browser speaks, and nothing complains', function ()
     expect(openScene()->inertiaProps('speech'))->toBe(['clips' => [], 'is_complete' => true]);
     $this->actingAs($this->director)->post(route('productions.revisions.store', $this->production), ['summary' => 'Eerste'])->assertSessionHasNoErrors();
     Queue::assertNotPushed(MakeVoiceClips::class);
-    expect($this->get(route('productions.characters.index', $this->production))->inertiaProps('voices'))->toBe([]);
+    expect($this->get(route('productions.characters.cast', $this->production))->inertiaProps('voices'))->toBe([]);
 });
 
 test('a server that does not answer lets the job try again, and the page works', function () {
@@ -193,7 +193,7 @@ test('the director chooses a voice, and the lines are said again', function () {
     $choose('woman_low')->assertRedirect()->assertSessionHasNoErrors();
     expect(clipOf($this->line)->voice)->toBe('woman_low');
 
-    $page = $this->get(route('productions.characters.index', $this->production));
+    $page = $this->get(route('productions.characters.cast', $this->production));
     expect($page->inertiaProps('voices'))->toContain('man', 'woman_low')
         ->and(collect($page->inertiaProps('characters'))->firstWhere('id', $character->id)['voice'])->toBe('woman_low');
 

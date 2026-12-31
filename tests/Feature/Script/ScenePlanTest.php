@@ -19,15 +19,18 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** Words that are nowhere but in the plan. */
 const SECRETS = ['GeheimeTitel', 'GeheimePlek', 'GeheimeKern', 'KernVanEenSchets', 'GeheimPersonage', 'GeheimIdee', 'geheimelink', 'GeheimeStapel', 'GeheimeReactie'];
 
+/** Words of a dossier that only the writers and the director know. */
+const HIDDEN = ['VerborgenDeel', 'HetGeheim', 'VerborgenMoment', 'VerborgenBeeld', 'VerborgenRelatie', 'AndermansNotitie'];
+
 /** Pages without words: a picture, a sound, or the page of 'print.show' as a pdf. */
 const WITHOUT_WORDS = [
-    'productions.ideas.photo', 'productions.looks.photos.show', 'productions.music.recording.show', 'productions.practice.clip',
+    'productions.character-images.show', 'productions.ideas.photo', 'productions.looks.photos.show', 'productions.music.recording.show', 'productions.practice.clip',
     'productions.print.pdf', 'productions.planning.events.call-sheet.pdf', 'productions.props.photo',
     'productions.recording.audio', 'productions.set.photo', 'productions.set-elements.photo', 'productions.voices.sample',
 ];
 
 /** The pages that are about the plan, for whoever writes. */
-const WITH_PLAN = ['productions.casting.index', 'productions.ideas.index', 'productions.plan.index', 'productions.displays.index'];
+const WITH_PLAN = ['productions.casting.index', 'productions.characters.show', 'productions.ideas.index', 'productions.plan.index', 'productions.displays.index'];
 
 /**
  * The demo, with a plan that nobody but the writers may know of.
@@ -45,6 +48,8 @@ function demoWithPlan(): array
     $production->ideas()->create(['text' => 'GeheimIdee', 'url' => 'https://voorbeeld.nl/geheimelink', 'idea_stack_id' => $stack->id])
         ->replies()->create(['author' => 'Noor', 'body' => 'GeheimeReactie']);
 
+    hideInDossiers($production);
+
     foreach (['rehearsal', 'performance'] as $kind) {
         $event = $production->events()->create([
             'kind' => $kind, 'date' => now()->addWeek()->toDateString(), 'start_time' => '19:30', 'end_time' => '21:30', 'status' => 'published',
@@ -53,6 +58,31 @@ function demoWithPlan(): array
     }
 
     return [$production, $scene];
+}
+
+/** One of everything that a dossier can hide, with someone who is in the play. */
+function hideInDossiers(Production $production): void
+{
+    $character = $production->characters()->whereHas('castings')->firstOrFail();
+    $part = fn (string $kind, array $content, bool $isShared, ?string $title = null) => $character->parts()->create([
+        'production_id' => $production->id, 'kind' => $kind, 'title' => $title, 'content' => $content, 'is_shared' => $isShared,
+    ]);
+    $character->parts()->delete();
+    $part('custom', ['text' => 'VerborgenDeel'], false, 'VerborgenDeel');
+    // Even if it would be marked as shared.
+    $part('secret', ['text' => 'HetGeheim'], true);
+    $part('life', ['moments' => [
+        ['when' => 'Kind', 'what' => 'OpenMoment', 'is_secret' => false], ['when' => 'VerborgenMoment', 'what' => 'VerborgenMoment', 'is_secret' => true],
+    ]], true);
+    $character->images()->create(['production_id' => $production->id, 'path' => 'x.jpg', 'caption' => 'VerborgenBeeld', 'is_portrait' => true]);
+    $character->notes()->delete();
+    $character->notes()->create(['production_member_id' => $character->castings()->firstOrFail()->production_member_id, 'body' => 'AndermansNotitie']);
+    $production->characterRelations()->delete();
+    $known = $production->characters()->whereHas('castings')->whereKeyNot($character->id)->firstOrFail();
+    $planned = $production->characters()->where('name', 'GeheimPersonage')->firstOrFail();
+    $production->characterRelations()->create(['character_id' => $character->id, 'other_character_id' => $known->id, 'kind' => 'family', 'label' => 'VerborgenRelatie']);
+    // Shared, but with someone of the plan.
+    $production->characterRelations()->create(['character_id' => $character->id, 'other_character_id' => $planned->id, 'kind' => 'family', 'label' => 'VerborgenRelatie', 'is_shared' => true]);
 }
 
 /** @return list<RouteDefinition> every page of a production */
@@ -72,6 +102,7 @@ function addressesOf(RouteDefinition $route, Production $production, Scene $scen
         'document' => array_column(PrintDocument::cases(), 'value'),
         'event' => $production->events()->pluck('id')->all(),
         'look' => $production->looks()->pluck('id')->all(),
+        'character' => $production->characters()->pluck('id')->all(),
         'inventoryUse' => $production->inventoryUses()->pluck('id')->all(),
     ];
     $names = array_values(array_diff($route->parameterNames(), ['production']));
@@ -111,7 +142,7 @@ test('nothing of the plan is on any page of someone who does not write', functio
                 ? $response->streamedContent()
                 : (string) $response->getContent();
 
-            foreach (SECRETS as $secret) {
+            foreach ([...SECRETS, ...HIDDEN] as $secret) {
                 expect(str_contains($content, $secret))->toBeFalse("{$secret} is on {$url}");
             }
         }

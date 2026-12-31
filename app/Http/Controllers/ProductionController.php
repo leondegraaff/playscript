@@ -18,6 +18,7 @@ use App\Models\ProductionMember;
 use App\Models\Revision;
 use App\Models\Scene;
 use App\Support\ActorScript;
+use App\Support\CharacterDossier;
 use App\Support\CleanupList;
 use App\Support\DepartmentOverview;
 use App\Support\InventoryTransport;
@@ -82,6 +83,7 @@ class ProductionController extends Controller
 
     public function show(Production $production): Response
     {
+        $member = $production->memberFor(request()->user()) ?? abort(404);
         $canManageMembers = request()->user()->can('manageMembers', $production);
         $canClose = request()->user()->can('close', $production);
         $scenes = Scene::inOrder($production)->keyBy('id');
@@ -90,7 +92,8 @@ class ProductionController extends Controller
         $revision = $production->revisions()->first();
 
         return Inertia::render('productions/show', [
-            'cleanup' => CleanupList::today($production, $production->memberFor(request()->user()) ?? abort(404)),
+            'cleanup' => CleanupList::today($production, $member),
+            'roles' => (new CharacterDossier($production, $member))->own(),
             'scenes' => $production->scenes()->pluck('status')->countBy(fn (SceneStatus $status) => $status->value),
             'planned' => request()->user()->can('seePlan', $production)
                 ? $production->planScenes()->where('status', SceneStatus::Planned)->count()

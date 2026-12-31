@@ -6,7 +6,7 @@ import ConfirmDialog from '@/components/confirm-dialog';
 import DisplayLink from '@/components/display/link';
 import Field from '@/components/field';
 import FormDialog from '@/components/form-dialog';
-import type { IdeaAction } from '@/components/idea-card';
+import type { HangKind, IdeaAction } from '@/components/idea-card';
 import IdeaCard from '@/components/idea-card';
 import { HangDialog, MakeDialog } from '@/components/idea-dialogs';
 import IdeaEntry from '@/components/idea-entry';
@@ -49,10 +49,13 @@ export default function Ideas({
     stacks,
     ideas,
     scenes,
+    characters,
 }: {
     stacks: IdeaStack[];
     ideas: Idea[];
+    /** Both to hang an idea on. */
     scenes: IdeaScene[];
+    characters: { id: number; name: string }[];
 }) {
     const production = usePage().props.currentProduction;
     const [text, setText] = useState('');
@@ -87,6 +90,10 @@ export default function Ideas({
         action?.kind === 'edit' &&
         ideas.find(({ id }) => id === action.idea.id);
 
+    const hangs: HangKind[] = [
+        ...(scenes.length > 0 ? (['hang_scene'] as const) : []),
+        ...(characters.length > 0 ? (['hang_character'] as const) : []),
+    ];
     const cards = (list: Idea[]) =>
         list.map((idea, index) => (
             <IdeaCard
@@ -95,7 +102,7 @@ export default function Ideas({
                 idea={idea}
                 places={places}
                 canChange={canChange}
-                hasScenes={scenes.length > 0}
+                hangs={hangs}
                 isFirst={index === 0}
                 isLast={index === list.length - 1}
                 isDragged={drag.dragged === idea.id}
@@ -229,11 +236,22 @@ export default function Ideas({
                     onClose={close}
                 />
             )}
-            {action?.kind === 'hang' && (
+            {(action?.kind === 'hang_scene' ||
+                action?.kind === 'hang_character') && (
                 <HangDialog
                     production={slug}
                     idea={action.idea}
-                    scenes={scenes}
+                    kind={action.kind}
+                    things={
+                        action.kind === 'hang_character'
+                            ? characters
+                            : scenes.map(({ id, number, title }) => ({
+                                  id,
+                                  name: [number, title]
+                                      .filter(Boolean)
+                                      .join(' '),
+                              }))
+                    }
                     onClose={close}
                 />
             )}

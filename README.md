@@ -71,6 +71,12 @@ Hoe dat werkt, staat in de [handleiding](https://github.com/leondegraaff/playscr
 - **Offline.** Download een scène en oefen zonder internet.
 - **Voortgang.** De regie ziet hoe vaak een scène is geoefend en kan opnames beluisteren en afkeuren. Een speler ziet precies wat de regie van hem ziet.
 
+### Personages
+
+- **Dossier.** Karakter, achtergrond, levensloop, beelden en geheimen. Per deel kies je wat de spelers zien.
+- **Relaties.** Wie wat van elkaar is, aan het begin en aan het einde, in één beeld.
+- **Aantekeningen.** Een speler schrijft bij de eigen rol, alleen zichtbaar voor de regie.
+
 ### Werk per afdeling
 
 - **Kostuum en grime.** Een look per personage met foto's, onderdelen, status en kosten.

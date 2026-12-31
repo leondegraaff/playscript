@@ -81,4 +81,7 @@ return [
     'label_too_many' => 'Drucke höchstens :count Etiketten auf einmal.',
     'inventory_place_full' => 'In :name liegt noch etwas.',
     'task_department' => 'Wähle eine Abteilung, zu der du selbst gehörst.',
+    'part_changed' => 'Jemand anders hat diesen Abschnitt inzwischen geändert. Vergleiche die Texte und speichere noch einmal.',
+    'part_gone' => 'Jemand anders hat diesen Abschnitt inzwischen entfernt. Speichere noch einmal, um deinen Text zu behalten.',
+    'character_images_full' => 'Eine Figur hat höchstens :count Bilder.',
 ];

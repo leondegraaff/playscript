@@ -12,13 +12,18 @@ use Illuminate\Http\Request;
 class IdeaUseController extends Controller
 {
     /**
-     * Hangs the idea on a scene that is there already.
+     * Hangs the idea on a scene or a character that is there already.
      */
     public function store(Request $request, Production $production, Idea $idea): RedirectResponse
     {
-        $data = $request->validate(['scene' => ['required', 'integer']]);
-        $scene = $production->planScenes()->findOrFail((int) $data['scene']);
-        $idea->uses()->firstOrCreate(['usable_type' => 'scene', 'usable_id' => $scene->id]);
+        $data = $request->validate([
+            'scene' => ['required_without:character', 'integer'],
+            'character' => ['required_without:scene', 'integer'],
+        ]);
+        $thing = isset($data['scene'])
+            ? $production->planScenes()->findOrFail((int) $data['scene'])
+            : $production->characters()->findOrFail((int) $data['character']);
+        $idea->uses()->firstOrCreate(['usable_type' => IdeaUses::typeOf($thing), 'usable_id' => $thing->getKey()]);
 
         return back();
     }

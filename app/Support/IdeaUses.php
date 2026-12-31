@@ -7,6 +7,7 @@ use App\Models\Annotation;
 use App\Models\Block;
 use App\Models\Casting;
 use App\Models\Character;
+use App\Models\CharacterRelation;
 use App\Models\Idea;
 use App\Models\IdeaUse;
 use App\Models\Production;
@@ -115,15 +116,15 @@ class IdeaUses
     }
 
     /**
-     * The ideas that hang on the scenes of a production, by scene.
+     * The ideas that hang on the scenes, or on the characters, of a production.
      *
      * @return array<int, list<array{id: int, text: string|null, url: string|null}>>
      */
-    public static function byScene(Production $production): array
+    public static function byThing(Production $production, string $type): array
     {
         $found = [];
 
-        foreach (IdeaUse::query()->with('idea')->where('usable_type', 'scene')->whereRelation('idea', 'production_id', $production->id)->orderBy('id')->get() as $use) {
+        foreach (IdeaUse::query()->with('idea')->where('usable_type', $type)->whereRelation('idea', 'production_id', $production->id)->orderBy('id')->get() as $use) {
             $found[$use->usable_id][] = $use->idea->only('id', 'text', 'url');
         }
 
@@ -199,7 +200,11 @@ class IdeaUses
                 $thing instanceof Character => $marks->exists()
                     || Block::query()->where('character_id', $thing->id)->exists()
                     || Casting::query()->where('character_id', $thing->id)->exists()
-                    || $thing->plannedScenes()->exists(),
+                    || $thing->plannedScenes()->exists()
+                    || $thing->parts()->exists()
+                    || $thing->images()->exists()
+                    || $thing->notes()->exists()
+                    || CharacterRelation::query()->where('character_id', $thing->id)->orWhere('other_character_id', $thing->id)->exists(),
                 default => $marks->exists() || PropCheck::query()->where('prop_id', $thing->id)->exists(),
             };
     }

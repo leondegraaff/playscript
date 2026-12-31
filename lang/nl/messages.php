@@ -75,4 +75,7 @@ return [
     'label_too_many' => 'Druk hooguit :count labels tegelijk af.',
     'inventory_place_full' => 'Er ligt nog iets in :name.',
     'task_department' => 'Kies een afdeling waar je zelf bij hoort.',
+    'part_changed' => 'Iemand anders heeft dit deel intussen gewijzigd. Vergelijk de teksten en sla nog een keer op.',
+    'part_gone' => 'Iemand anders heeft dit deel intussen weggehaald. Sla nog een keer op om jouw tekst te bewaren.',
+    'character_images_full' => 'Een personage heeft hooguit :count beelden.',
 ];

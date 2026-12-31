@@ -334,3 +334,137 @@ export type Candidate = {
     has_scenes: number;
     clashes: { scene: string; roles: string[] }[];
 };
+
+export type DossierKind =
+    | 'intro'
+    | 'traits'
+    | 'background'
+    | 'life'
+    | 'drive'
+    | 'arc'
+    | 'voice'
+    | 'appearance'
+    | 'habits'
+    | 'beliefs'
+    | 'facts'
+    | 'secret'
+    | 'custom';
+
+export type DossierFact = { name: string | null; value: string | null };
+
+export type DossierMoment = {
+    when: string | null;
+    what: string | null;
+    /** Only told to whoever writes. */
+    is_secret?: boolean;
+};
+
+/** As App\Support\PartContent; each kind has some of these. */
+export type DossierContent = {
+    text?: string | null;
+    facts?: DossierFact[];
+    traits?: string[];
+    moments?: DossierMoment[];
+    wants?: string | null;
+    stops?: string | null;
+    fears?: string | null;
+    start?: string | null;
+    end?: string | null;
+    quote?: string | null;
+};
+
+export type DossierPart = {
+    kind: DossierKind;
+    /** Of a heading of one's own. */
+    title: string | null;
+    content: DossierContent;
+    /** The rest is only there for whoever writes. */
+    id?: number;
+    is_shared?: boolean;
+    version?: number;
+};
+
+export type DossierCharacter = {
+    id: number;
+    name: string;
+    kind: CharacterKind;
+    aliases: string[];
+    /** In one sentence. */
+    summary: string | null;
+    /** Where to read it. */
+    portrait: string | null;
+    /** Only for whoever can remove it. */
+    has_dossier?: boolean;
+};
+
+export type DossierImage = {
+    url: string;
+    caption: string | null;
+    /** The rest is only there for whoever writes. */
+    id?: number;
+    is_shared?: boolean;
+    is_portrait?: boolean;
+};
+
+/** What follows from the script and the other lists. */
+export type DossierPlay = {
+    /** In the order of the evening. */
+    scenes: {
+        id: number;
+        number: string | null;
+        title: string;
+        is_in: boolean;
+        /** By the plan and not by the text; only for whoever writes. */
+        is_planned?: boolean;
+        is_started?: boolean;
+    }[];
+    text: { lines: number; seconds: number };
+    together: { name: string; count: number }[];
+    props: string[];
+    players: { name: string; generation: string | null }[];
+    looks: { id: number; name: string; player: string }[];
+    ideas: { id: number; text: string | null; url: string | null }[];
+};
+
+export type DossierNotes = {
+    /** Of whoever reads this. */
+    own: string | null;
+    can_write: boolean;
+    /** Of the others, only for the director. */
+    players: { name: string; body: string }[];
+};
+
+export type DossierPerson = Pick<
+    DossierCharacter,
+    'id' | 'name' | 'kind' | 'summary' | 'portrait'
+>;
+
+export type RelationKind =
+    | 'family'
+    | 'love'
+    | 'friendship'
+    | 'work'
+    | 'conflict'
+    | 'other';
+
+export type Relation = {
+    /** Two characters, by id. */
+    a: number;
+    b: number;
+    kind: RelationKind;
+    label: string;
+    /** At the end of the play; null when nothing changes. */
+    end_kind: RelationKind | null;
+    end_label: string | null;
+    /** Only for whoever writes. */
+    id?: number;
+    is_shared?: boolean;
+};
+
+export type StagePair = { a: number; b: number; count: number };
+
+export type DossierCard = DossierCharacter & {
+    traits: string[];
+    parts: number;
+    players: string[];
+};

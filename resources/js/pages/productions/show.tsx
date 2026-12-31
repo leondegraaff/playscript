@@ -2,6 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import ClosedNotice from '@/components/closed-notice';
 import ConfirmDialog from '@/components/confirm-dialog';
+import Face from '@/components/dossier/face';
 import { LanguageOptions } from '@/components/language-select';
 import PageHeader from '@/components/page-header';
 import ProgressBar from '@/components/progress-bar';
@@ -12,6 +13,7 @@ import { t } from '@/lib/i18n';
 import { roleLabel } from '@/lib/members';
 import { sceneStatuses } from '@/lib/scenes';
 import { script } from '@/routes/productions';
+import { show as showCharacter } from '@/routes/productions/characters';
 import { show as showCleanup } from '@/routes/productions/cleanup';
 import { open as openScript } from '@/routes/productions/script';
 import { destroy, store } from '@/routes/productions/closure';
@@ -20,7 +22,12 @@ import { index as departmentsIndex } from '@/routes/productions/departments';
 import { index as applicationsIndex } from '@/routes/productions/applications';
 import { index as membersIndex } from '@/routes/productions/members';
 import { show as showScene } from '@/routes/productions/scenes';
-import type { Department, SceneRef, SceneStatus } from '@/types';
+import type {
+    Department,
+    DossierCharacter,
+    SceneRef,
+    SceneStatus,
+} from '@/types';
 
 function Card({ label, children }: { label: string; children: ReactNode }) {
     return (
@@ -133,8 +140,33 @@ function DepartmentBars({
     );
 }
 
+/** Who someone plays, with the way to the dossier. */
+function RoleCard({
+    production,
+    role: { id, name, kind, portrait, summary },
+}: {
+    production: string;
+    role: DossierCharacter;
+}) {
+    return (
+        <Card label={t('dashboard.role')}>
+            <div className="flex w-full items-center gap-3 py-1">
+                <Face name={name} kind={kind} portrait={portrait} />
+                <p className="min-w-0 text-[22px] font-bold break-words">
+                    {name}
+                </p>
+            </div>
+            {summary && <p className="text-muted">{summary}</p>}
+            <TextLink href={showCharacter({ production, character: id })}>
+                {t('dossier.open')}
+            </TextLink>
+        </Card>
+    );
+}
+
 export default function Dashboard({
     cleanup,
+    roles,
     scenes,
     planned,
     revision,
@@ -149,6 +181,8 @@ export default function Dashboard({
 }: {
     /** The lists of today, with the own jobs that are still open. */
     cleanup: { id: number; start_time: string; jobs: string[] }[];
+    /** Who this member plays. */
+    roles: DossierCharacter[];
     revision: { number: number; summary: string } | null;
     /** The lines of this player that changed in the last revision. */
     changed: OpenItem[];
@@ -214,6 +248,9 @@ export default function Dashboard({
                             {t('cleanup.open_list')}
                         </TextLink>
                     </Card>
+                ))}
+                {roles.map((role) => (
+                    <RoleCard key={role.id} production={slug} role={role} />
                 ))}
                 <Card label={t('nav.script')}>
                     <p className="text-[22px] font-bold">

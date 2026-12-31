@@ -6,10 +6,16 @@ import Panel from '@/components/panel';
 import ShowDaySelect from '@/components/show-day-select';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import { roleName } from '@/components/view-select';
 import { t } from '@/lib/i18n';
 import type { PrintDocument, PrintOptions } from '@/lib/print';
-import { isAboutLooks, printDocuments, sceneLabel } from '@/lib/print';
+import {
+    isAboutLooks,
+    printDocuments,
+    sceneDocuments,
+    sceneLabel,
+} from '@/lib/print';
 import { today } from '@/lib/planning';
 import type { CastRole } from '@/lib/views';
 import { pdf, show } from '@/routes/productions/print';
@@ -22,6 +28,7 @@ type Props = {
     players: WorkOwner[];
     /** The evenings with an order for the make-up. */
     days: ShowDay[];
+    characters: { id: number; name: string }[];
     /** For whoever writes. */
     has_plan: boolean;
 };
@@ -58,12 +65,16 @@ function DocumentCard({
     revisions,
     players,
     days,
+    characters,
+    has_plan: canWrite,
 }: Props & { production: string; document: PrintDocument }) {
     const hasOwnRoles = roles.some(({ is_mine }) => is_mine);
     const [role, setRole] = useState(hasOwnRoles ? 'mine' : '');
     const [scene, setScene] = useState('');
     const [revision, setRevision] = useState('');
     const [player, setPlayer] = useState('');
+    const [character, setCharacter] = useState('');
+    const [isHidden, setIsHidden] = useState(false);
     const [event, setEvent] = useState<number | null>(
         (days.find(({ date }) => date >= today()) ?? days.at(-1))?.id ?? null,
     );
@@ -72,6 +83,8 @@ function DocumentCard({
     const query: PrintOptions = {
         ...(scene === 'whole' ? { whole: 1 } : scene ? { scene } : {}),
         ...(player ? { player } : {}),
+        ...(character ? { character } : {}),
+        ...(isHidden ? { hidden: 1 } : {}),
         ...(document === 'makeup' && event ? { event } : {}),
         ...(isScript && role ? { role } : {}),
         ...(isScript && revision ? { revision } : {}),
@@ -139,7 +152,41 @@ function DocumentCard({
             {document === 'makeup' && event !== null && (
                 <ShowDaySelect days={days} value={event} onChange={setEvent} />
             )}
-            {!isLooks && document !== 'scene-plan' && (
+            {document === 'dossier' && (
+                <>
+                    <Field name="character" label={t('print.whom')}>
+                        <Select
+                            id="character"
+                            value={character}
+                            onChange={({ target }) =>
+                                setCharacter(target.value)
+                            }
+                        >
+                            <option value="">
+                                {t('print.all_characters')}
+                            </option>
+                            {characters.map(({ id, name }) => (
+                                <option key={id} value={id}>
+                                    {name}
+                                </option>
+                            ))}
+                        </Select>
+                    </Field>
+                    {canWrite && (
+                        <div className="flex items-center justify-between gap-3">
+                            <span aria-hidden="true">
+                                {t('print.with_hidden')}
+                            </span>
+                            <Switch
+                                checked={isHidden}
+                                onCheckedChange={setIsHidden}
+                                label={t('print.with_hidden')}
+                            />
+                        </div>
+                    )}
+                </>
+            )}
+            {(document === 'script' || sceneDocuments.includes(document)) && (
                 <Field name={`scene-${document}`} label={t('print.which')}>
                     <Select
                         id={`scene-${document}`}

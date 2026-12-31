@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PrintDocument;
+use App\Models\Character;
 use App\Models\Comment;
 use App\Models\Cue;
 use App\Models\Event;
@@ -12,6 +13,7 @@ use App\Models\SetElement;
 use App\Models\TechState;
 use App\Support\ActorScript;
 use App\Support\ChangeoverCalculator;
+use App\Support\CharacterDossier;
 use App\Support\CleanupList;
 use App\Support\CostumeChangeCalculator;
 use App\Support\CuePlaces;
@@ -59,6 +61,8 @@ class PrintController extends Controller
                 ? $production->members()->whereHas('castings')->orderBy('display_name')->get()->map->only('id', 'display_name')
                 : [],
             'days' => ShowDays::options(ShowDays::withMakeup($production, $member)),
+            // As they are on paper: without who is only in the plan.
+            'characters' => array_values((new CharacterDossier($production, $member, asPlayer: true))->characters()->map(fn (Character $character) => $character->only('id', 'name'))->all()),
             'has_plan' => $request->user()->can('seePlan', $production),
         ]);
     }
@@ -84,6 +88,8 @@ class PrintController extends Controller
             'whole' => ['nullable', 'boolean'],
             'player' => ['nullable', 'integer'],
             'event' => ['nullable', 'integer'],
+            'character' => ['nullable', 'integer'],
+            'hidden' => ['nullable', 'boolean'],
         ]);
         $sceneId = isset($options['scene']) ? (int) $options['scene'] : null;
 
@@ -99,6 +105,7 @@ class PrintController extends Controller
             PrintDocument::Cleanup => $this->cleanup($request, $production, isset($options['event']) ? (int) $options['event'] : null),
             PrintDocument::InventoryCollect, PrintDocument::InventoryReturn => $this->transport($request, $production, $document === PrintDocument::InventoryReturn),
             PrintDocument::ScenePlan => $this->scenePlan($request, $production),
+            PrintDocument::Dossier => $this->dossier($request, $production, isset($options['character']) ? (int) $options['character'] : null, (bool) ($options['hidden'] ?? false)),
             PrintDocument::Lookbook, PrintDocument::Wardrobe => $this->looks($request, $production, isset($options['player']) ? (int) $options['player'] : null),
         };
 
@@ -302,6 +309,27 @@ class PrintController extends Controller
             'duration' => $plan->duration(),
             'characters' => $plan->characters->keyBy('id'),
             'minutes' => fn (int $seconds) => __('print.minutes', ['count' => max(1, (int) round($seconds / 60))]),
+        ];
+    }
+
+    /**
+     * Without what is hidden, also for whoever writes: that paper goes to the
+     * players. Only on request, and then it says so on every page.
+     *
+     * @return array<string, mixed>
+     */
+    private function dossier(Request $request, Production $production, ?int $characterId, bool $withHidden): array
+    {
+        $member = $production->memberFor($request->user()) ?? abort(404);
+        $withHidden = $withHidden && $member->canEditScript();
+        $dossiers = (new CharacterDossier($production, $member, asPlayer: ! $withHidden))->papers($characterId);
+        abort_if($characterId !== null && $dossiers === [], 404);
+
+        return [
+            'dossiers' => $dossiers,
+            'withHidden' => $withHidden,
+            'minutes' => fn (int $seconds) => __('print.minutes', ['count' => max(1, (int) round($seconds / 60))]),
+            ...($characterId === null ? [] : ['backUrl' => route('productions.characters.show', [$production, $characterId])]),
         ];
     }
 

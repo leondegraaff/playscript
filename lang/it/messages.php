@@ -81,4 +81,7 @@ return [
     'label_too_many' => 'Stampa al massimo :count etichette alla volta.',
     'inventory_place_full' => 'C\'è ancora qualcosa in :name.',
     'task_department' => 'Scegli un reparto di cui fai parte.',
+    'part_changed' => 'Nel frattempo qualcun altro ha modificato questa sezione. Confronta i testi e salva di nuovo.',
+    'part_gone' => 'Nel frattempo qualcun altro ha tolto questa sezione. Salva di nuovo per conservare il tuo testo.',
+    'character_images_full' => 'Un personaggio ha al massimo :count immagini.',
 ];

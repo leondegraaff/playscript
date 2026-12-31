@@ -25,4 +25,6 @@ enum PrintDocument: string
     case InventoryReturn = 'inventory-return';
     /** Only for whoever writes. */
     case ScenePlan = 'scene-plan';
+    /** What a player may know, unless whoever writes asks for more. */
+    case Dossier = 'dossier';
 }

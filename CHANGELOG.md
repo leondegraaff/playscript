@@ -2,6 +2,18 @@
 
 Maak voor elke update een [back-up](https://github.com/leondegraaff/playscript/wiki/Bijwerken-en-backup#back-up). De database wordt bij het starten vanzelf bijgewerkt.
 
+## 1.7.0
+
+**Nieuw**
+
+- Elk personage heeft een dossier: karakter, achtergrond, levensloop, wat het drijft, een geheim, beelden en eigen kopjes. Je kiest per deel of iedereen het ziet of alleen schrijvers en regie.
+- PlayScript laat in het dossier zelf zien in welke scènes een personage zit, hoeveel tekst het heeft en met wie het vaak op toneel staat.
+- Leg vast wat personages van elkaar zijn, aan het begin en aan het einde van het stuk, en zie het in één beeld.
+- Een speler vindt de eigen rol op het dashboard en schrijft er aantekeningen bij. Alleen de regie leest mee.
+- Hang een idee aan een personage, en druk dossiers af.
+
+De spelers, stemmen en generaties staan nu op de tab Bezetting. Hoe het werkt, staat in [Personages](https://github.com/leondegraaff/playscript/wiki/Personages). De database krijgt vier nieuwe tabellen.
+
 ## 1.6.0
 
 **Nieuw**

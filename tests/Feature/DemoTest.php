@@ -5,6 +5,7 @@ use App\Models\Production;
 use App\Support\CastingFit;
 use App\Support\CastingPlan;
 use App\Support\ChangeoverCalculator;
+use App\Support\CharacterDossier;
 use App\Support\CleanupList;
 use App\Support\InventoryTransport;
 use App\Support\LocalClock;
@@ -49,6 +50,23 @@ test('the demo has the work of every year and a shared list for the cleaning up'
         ->and(CleanupList::isShared($last))->toBeTrue()
         ->and(collect(CleanupList::forMember($last, $player))->where('is_mine', true)->pluck('title')->all())->toBe(['Doeken en vloerkleed']);
     Notification::assertNothingSent();
+});
+
+test('the demo has a dossier with something of everything that can be hidden', function () {
+    $this->seed(DatabaseSeeder::class);
+    $production = Production::query()->sole();
+    $page = fn (string $name, bool $asPlayer) => (new CharacterDossier($production, $production->members()->orderBy('id')->firstOrFail(), $asPlayer))
+        ->page($production->characters()->where('name', $name)->sole());
+    [$all, $shared] = [$page('Maria', false), $page('Maria', true)];
+    $kinds = fn (array $page) => array_column($page['parts'], 'kind');
+
+    expect($kinds($all))->toContain('secret')
+        ->and($kinds($shared))->toContain('intro')->not->toContain('secret')
+        ->and(count($kinds($shared)))->toBeLessThan(count($kinds($all)) - 1)
+        ->and(count($shared['relations']))->toBeLessThan(count($all['relations']))
+        ->and(collect($all['parts'])->firstWhere('kind', 'life')['content']['moments'])->toHaveCount(4)
+        ->and(collect($shared['parts'])->firstWhere('kind', 'life')['content']['moments'])->toHaveCount(3)
+        ->and($all['notes']['players'])->toHaveCount(1);
 });
 
 test('the demo has an inventory with something of everything in it', function () {

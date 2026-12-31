@@ -9,11 +9,13 @@ use App\Actions\TakeFromInventory;
 use App\Enums\AnnotationType;
 use App\Enums\CharacterKind;
 use App\Enums\CleanupAudience;
+use App\Enums\DossierPart;
 use App\Enums\EventKind;
 use App\Enums\GroupType;
 use App\Enums\ItemKind;
 use App\Enums\MemberRole;
 use App\Enums\PropStatus;
+use App\Enums\RelationKind;
 use App\Enums\SceneStatus;
 use App\Models\Application;
 use App\Models\Casting;
@@ -32,6 +34,7 @@ use App\Support\IdeaBoard;
 use App\Support\InventoryTransport;
 use App\Support\Job;
 use App\Support\LocalClock;
+use App\Support\PartContent;
 use App\Support\RunningOrder;
 use App\Support\SpeakerNames;
 use Illuminate\Database\Seeder;
@@ -134,6 +137,40 @@ class DemoProductionSeeder extends Seeder
         'De boot die niet kwam' => ['Het dorp geeft Antoon de schuld en Maria spreekt het niet tegen.', 7, ['Maria', 'Antoon', 'Kapitein', 'Vissersvrouw']],
         'Weer licht' => [null, null, []],
         'De laatste wacht' => ['Antoon draagt de sleutel over en blijft toch zitten.', null, ['Antoon', 'Vuurtoreninspecteur']],
+    ];
+
+    /** Which part, whether the players know it, and what it says. */
+    private const DOSSIERS = [
+        'Maria' => [
+            [DossierPart::Intro, true, ['text' => 'Vrouw van de vuurtorenwachter, houdt het licht en het huis draaiend.', 'facts' => [
+                ['name' => 'Leeftijd', 'value' => '68'], ['name' => 'Woont', 'value' => 'In de vuurtoren'],
+            ]]],
+            [DossierPart::Traits, true, ['traits' => ['Trouw', 'Scherp', 'Praat niet graag over vroeger'], 'text' => null]],
+            [DossierPart::Background, true, ['text' => 'Opgegroeid in het dorp, dochter van een zeilmaker. Ze kwam voor een zomer naar de vuurtoren en ging niet meer weg.']],
+            [DossierPart::Life, true, ['moments' => [
+                ['when' => '17 jaar', 'what' => 'Doet voor het eerst zelf de lamp aan', 'is_secret' => false],
+                ['when' => '19 jaar', 'what' => 'Trouwt met Antoon', 'is_secret' => false],
+                ['when' => '24 jaar', 'what' => 'Schrijft drie brieven en verstopt ze achter een plank', 'is_secret' => true],
+                ['when' => 'Nu', 'what' => 'De lamp gaat voorgoed uit', 'is_secret' => false],
+            ]]],
+            [DossierPart::Drive, true, ['wants' => 'Dat het licht blijft branden', 'stops' => 'Antoon wil weg', 'fears' => 'Dat de brieven gevonden worden']],
+            [DossierPart::Arc, false, ['start' => 'Zwijgt om de vrede te bewaren', 'end' => 'Leest de brieven zelf voor']],
+            [DossierPart::Voice, true, ['quote' => 'Een lamp kan niet moe zijn.', 'text' => 'Korte zinnen. Staat altijd met een hand op iets van hout.']],
+            [DossierPart::Secret, false, ['text' => 'De derde brief was voor de postbode.']],
+        ],
+        'Antoon' => [
+            [DossierPart::Intro, true, ['text' => 'Laatste wachter van de vuurtoren, en moe van het wachten.', 'facts' => [['name' => 'Leeftijd', 'value' => '71']]]],
+            [DossierPart::Traits, true, ['traits' => ['Koppig', 'Zacht voor dieren'], 'text' => null]],
+            [DossierPart::Secret, false, ['text' => 'Hij wist al jaren van de brieven.']],
+        ],
+    ];
+
+    /** Between whom, what it is, what it is at the end, and whether the players know it. */
+    private const RELATIONS = [
+        ['Maria', 'Antoon', RelationKind::Love, 'Getrouwd', RelationKind::Conflict, 'Praten niet meer', true],
+        ['Maria', 'Postbode', RelationKind::Friendship, 'Drinken samen koffie', null, null, true],
+        ['Maria', 'Postbode', RelationKind::Love, 'Oude liefde', null, null, false],
+        ['Antoon', 'Burgemeester', RelationKind::Work, 'De gemeente betaalt de lamp', RelationKind::Conflict, 'De lamp moet uit', true],
     ];
 
     private const STACKS = ['Personages', 'Grappen', 'Einde'];
@@ -257,6 +294,7 @@ class DemoProductionSeeder extends Seeder
 
         $this->plan($production);
         $this->ideas($production);
+        $this->dossiers($production);
         $this->people($production);
         $this->work($production);
         $this->inventory($production);
@@ -448,6 +486,39 @@ class DemoProductionSeeder extends Seeder
         $idea = $production->ideas()->where('text', self::IDEAS[0][1])->sole();
         $idea->uses()->create(['usable_type' => 'scene', 'usable_id' => $production->planScenes()->where('title', 'De boot die niet kwam')->sole()->id]);
         $idea->replies()->create(['production_member_id' => $writer->id, 'author' => $writer->display_name, 'body' => 'Dit kan na de brieven.']);
+    }
+
+    /**
+     * Two that are far along, with parts that the players do not know of.
+     */
+    private function dossiers(Production $production): void
+    {
+        $characters = $production->characters()->get()->keyBy('name');
+
+        foreach (self::DOSSIERS as $name => $parts) {
+            foreach ($parts as $position => [$kind, $isShared, $content]) {
+                $characters[$name]->parts()->create([
+                    'production_id' => $production->id,
+                    'kind' => $kind,
+                    'content' => PartContent::clean($kind, $content),
+                    'is_shared' => $isShared,
+                    'position' => $position,
+                ]);
+            }
+        }
+
+        foreach (self::RELATIONS as [$one, $two, $kind, $label, $endKind, $endLabel, $isShared]) {
+            $pair = [$characters[$one]->id, $characters[$two]->id];
+            $production->characterRelations()->create([
+                'character_id' => min($pair), 'other_character_id' => max($pair), 'kind' => $kind, 'label' => $label,
+                'end_kind' => $endKind, 'end_label' => $endLabel, 'is_shared' => $isShared,
+            ]);
+        }
+
+        $characters['Maria']->notes()->create([
+            'production_member_id' => $production->members()->where('display_name', 'Speler')->sole()->id,
+            'body' => 'Ze kijkt pas naar Antoon als hij wegkijkt.',
+        ]);
     }
 
     /**

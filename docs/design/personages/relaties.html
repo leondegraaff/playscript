@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schets: relaties</title>
+<link rel="stylesheet" href="../fase-5/schets.css"><link rel="stylesheet" href="../aanmelden-rolverdeling/mensen.css"><link rel="stylesheet" href="dossier.css"><script src="../fase-5/schets.js"></script><script src="../aanmelden-rolverdeling/mensen.js"></script><script src="dossier.js"></script></head><body>
+<main>
+<header><div><h1>Personages</h1></div><button class="btn main">Relatie toevoegen</button></header>
+<nav class="tabs" aria-label="Personages"></nav>
+<div class="tools"><div class="seg" role="group" aria-label="Weergave"><button data-view="ties" aria-pressed="true">Relaties</button><button data-view="stage" aria-pressed="false">Samen op toneel</button></div>
+<div class="seg" id="when" role="group" aria-label="Moment"><button data-end="" aria-pressed="true">Begin van het stuk</button><button data-end="1" aria-pressed="false">Einde</button></div>
+<button class="btn" id="as" aria-pressed="false">Bekijk als speler</button></div>
+<div class="kinds" role="group" aria-label="Soort relatie"></div>
+<div class="split rel"><div class="web" id="web"></div><section class="card side" aria-live="polite"></section></div>
+</main>
+<script>
+page('Personages', tabs, 'Relaties');
+const state = { view: 'ties', end: false, pick: null, player: false, off: new Set(), moved: {} }, el = $('#web');
+function side() {
+  const id = state.pick, stage = state.view === 'stage';
+  if (!id) return `<h2>${stage ? 'Vaakst samen' : 'Iedereen'}</h2><ul class="list">${stage
+    ? Object.keys(cast).flatMap((a, i, l) => l.slice(i + 1).map((b) => [a, b, together(a, b)])).sort((x, y) => y[2] - x[2]).slice(0, 6).map(([a, b, n]) => `<li><b>${cast[a].name} en ${cast[b].name}<span class="muted">${n}</span></b></li>`).join('')
+    : Object.keys(cast).map((c) => `<li><b>${cast[c].name}</b><span class="muted">${cast[c].short}</span></li>`).join('')}</ul>`;
+  const rows = stage
+    ? Object.keys(cast).filter((c) => c !== id).map((c) => [c, together(id, c)]).sort((x, y) => y[1] - x[1]).map(([c, n]) => `<li><b>${cast[c].name}<span class="muted">${n || 'nooit'}</span></b></li>`)
+    : ties.filter((t) => (t.a === id || t.b === id) && !(t.secret && state.player)).map((t) => `<li><b>${cast[other(t, id)].name}</b><span class="step">${sample(t.from[0])}${t.from[1]}</span>${t.to[1] === t.from[1] ? '' : `<span class="step">${sample(t.to[0])}${t.to[1]}</span>`}${t.secret ? `<span>${lock}</span>` : ''}</li>`);
+  return `<div class="whois">${face(id)}<div><h2>${cast[id].name}</h2><p class="muted">${cast[id].short}</p></div></div><ul class="list">${rows.join('')}</ul><a class="btn" href="personage.html">Open dossier</a>`;
+}
+function draw() {
+  web(el, state); $('.side').innerHTML = side();
+  $('.kinds').hidden = $('#when').hidden = state.view === 'stage';
+  $('.kinds').innerHTML = Object.entries(kinds).map(([k, l]) => `<button class="chip" data-kind="${k}" aria-pressed="${!state.off.has(k)}">${sample(k)}${l}</button>`).join('');
+}
+let drag = null;
+el.onpointerdown = (e) => { const n = e.target.closest('[data-node]'); if (n) drag = { id: n.dataset.node, x: e.clientX, y: e.clientY, far: false }; };
+onpointermove = (e) => { if (!drag) return; if (!drag.far && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return; drag.far = true; const r = el.getBoundingClientRect(), c = (v) => Math.min(95, Math.max(5, v)); state.moved[drag.id] = [c((e.clientX - r.x) / r.width * 100), c((e.clientY - r.y) / r.height * 100)]; web(el, state); };
+onpointerup = () => { if (drag && !drag.far) { state.pick = state.pick === drag.id ? null : drag.id; draw(); } drag = null; };
+el.onkeydown = (e) => { const n = e.target.closest('[data-node]'); if (n && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); state.pick = state.pick === n.dataset.node ? null : n.dataset.node; draw(); } };
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const press = (g) => g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  if (b.dataset.view) { state.view = b.dataset.view; press(b.parentElement); draw(); }
+  if (b.dataset.end !== undefined) { state.end = !!b.dataset.end; press(b.parentElement); draw(); }
+  if (b.dataset.kind) { const k = b.dataset.kind; state.off.has(k) ? state.off.delete(k) : state.off.add(k); draw(); }
+  if (b.id === 'as') { state.player = !state.player; b.setAttribute('aria-pressed', state.player); b.textContent = state.player ? 'Terug naar schrijver' : 'Bekijk als speler'; draw(); }
+});
+onresize = draw; draw();
+</script></body></html>

@@ -53,6 +53,15 @@ class ProductionPolicy
         return $response->allowed() && $production->closed_at !== null ? Response::deny() : $response;
     }
 
+    /**
+     * Who the characters are, and who may read which part of it. The others
+     * get the same answer whether something is there or not.
+     */
+    public function changeDossiers(User $user, Production $production): Response
+    {
+        return $this->changePlan($user, $production);
+    }
+
     public function annotate(User $user, Production $production, AnnotationType $type): Response
     {
         return $this->check($user, $production, fn (ProductionMember $member) => $member->canAnnotate($type));

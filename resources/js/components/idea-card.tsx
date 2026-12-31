@@ -17,7 +17,7 @@ import type { Place } from '@/lib/ideas';
 import { ideaName, isSame, placeOf, shortUrl } from '@/lib/ideas';
 import { cn } from '@/lib/utils';
 import { planVisit } from '@/lib/visits';
-import { index as characters } from '@/routes/productions/characters';
+import { show as showCharacter } from '@/routes/productions/characters';
 import { destroy as detach, undo } from '@/routes/productions/idea-uses';
 import { photo } from '@/routes/productions/ideas';
 import { index as plan } from '@/routes/productions/plan';
@@ -26,8 +26,11 @@ import { show as showScene } from '@/routes/productions/scenes';
 import type { Idea, IdeaThing, IdeaUse } from '@/types';
 
 export type IdeaAction =
-    | { kind: 'edit' | 'remove' | 'hang'; idea: Idea }
+    | { kind: 'edit' | 'remove' | HangKind; idea: Idea }
     | { kind: 'make'; thing: IdeaThing; idea: Idea };
+
+/** On what is there already. */
+export type HangKind = 'hang_scene' | 'hang_character';
 
 const things: IdeaThing[] = ['scene', 'character', 'prop'];
 
@@ -38,7 +41,7 @@ function placeOfUse(
 ): string {
     switch (type) {
         case 'character':
-            return characters.url(production);
+            return showCharacter.url({ production, character: id });
         case 'prop':
             return props.url(production, { query: { open: id } });
         default:
@@ -53,7 +56,7 @@ export default function IdeaCard({
     idea,
     places,
     canChange,
-    hasScenes,
+    hangs,
     isFirst,
     isLast,
     isDragged,
@@ -68,7 +71,7 @@ export default function IdeaCard({
     places: { name: string; place: Place }[];
     canChange: boolean;
     /** To hang it on. */
-    hasScenes: boolean;
+    hangs: HangKind[];
     isFirst: boolean;
     isLast: boolean;
     isDragged: boolean;
@@ -200,15 +203,14 @@ export default function IdeaCard({
                                 </DropdownMenuItem>
                             ))}
                             <DropdownMenuSeparator />
-                            {hasScenes && (
+                            {hangs.map((kind) => (
                                 <DropdownMenuItem
-                                    onSelect={() =>
-                                        onAction({ kind: 'hang', idea })
-                                    }
+                                    key={kind}
+                                    onSelect={() => onAction({ kind, idea })}
                                 >
-                                    {t('ideas.hang')}
+                                    {t(`ideas.${kind}`)}
                                 </DropdownMenuItem>
-                            )}
+                            ))}
                             <DropdownMenuItem
                                 disabled={isFirst}
                                 onSelect={() => onMove(-1)}

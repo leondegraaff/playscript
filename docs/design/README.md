@@ -14,6 +14,7 @@ Deze map bevat de ontwerpen van alle fases en vervangt de eerdere versie in haar
 | `aanmelden-rolverdeling/` | Schetsen van het aanmelden via een groepslink en de rolverdeling. Nog een voorstel. |
 | `vaste-taken/` | Schetsen van taken die elk jaar terugkomen en de opruimlijst, uitgewerkt in `docs/vaste-taken-specificatie.md`. |
 | `inventaris/` | Schetsen van de inventaris: spullen, plekken met contactpersoon, kiezen vanuit Rekwisieten en de telefoon, uitgewerkt in `docs/inventaris-specificatie.md`. Ook labels, scannen en uitlenen (`labels.html`, `scannen.html`, `uitgeleend.html`). |
+| `personages/` | Schetsen van het personagedossier en de relaties, uitgewerkt in `docs/personagedossier-specificatie.md`. Begin bij `dossiers.html`. |
 | `fase-5/` | Schetsen van het ideeënbord, het scèneplan en het grote scherm. Open de html-bestanden in een browser. Wat je invult, wordt niet bewaard. |
 
 `schermafbeeldingen/` en `html/` staan niet in de repository. Ze tonen andere namen dan de specificaties; daar zijn alle namen verzonnen.

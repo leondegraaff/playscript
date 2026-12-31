@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Character;
 use App\Models\Idea;
 use App\Models\IdeaReply;
 use App\Models\IdeaStack;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 class IdeaBoard
 {
     /**
-     * @return array{stacks: list<array<string, mixed>>, ideas: list<array<string, mixed>>, scenes: list<array<string, mixed>>}
+     * @return array{stacks: list<array<string, mixed>>, ideas: list<array<string, mixed>>, scenes: list<array<string, mixed>>, characters: list<array<string, mixed>>}
      */
     public static function toArray(Production $production, ProductionMember $member): array
     {
@@ -37,6 +38,7 @@ class IdeaBoard
             ])->all()),
             // To hang an idea on.
             'scenes' => self::scenes($production),
+            'characters' => array_values($production->characters()->get()->map(fn (Character $character) => $character->only('id', 'name'))->all()),
         ];
     }
 

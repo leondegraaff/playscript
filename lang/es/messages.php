@@ -81,4 +81,7 @@ return [
     'label_too_many' => 'Imprime como máximo :count etiquetas a la vez.',
     'inventory_place_full' => 'Todavía hay objetos en :name.',
     'task_department' => 'Elige un departamento del que formes parte.',
+    'part_changed' => 'Otra persona ha cambiado este apartado mientras tanto. Compara los textos y guarda otra vez.',
+    'part_gone' => 'Otra persona ha quitado este apartado mientras tanto. Guarda otra vez para conservar tu texto.',
+    'character_images_full' => 'Un personaje tiene como máximo :count imágenes.',
 ];

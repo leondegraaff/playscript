@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schets: alle dossiers</title>
+<link rel="stylesheet" href="../fase-5/schets.css"><link rel="stylesheet" href="../aanmelden-rolverdeling/mensen.css"><link rel="stylesheet" href="dossier.css"><script src="../fase-5/schets.js"></script><script src="../aanmelden-rolverdeling/mensen.js"></script><script src="dossier.js"></script></head><body>
+<main>
+<header><h1>Personages</h1><button class="btn main">Personage toevoegen</button></header>
+<nav class="tabs" aria-label="Personages"></nav>
+<div class="dossiers"></div>
+</main>
+<script>
+page('Personages', tabs, 'Dossiers');
+const more = {
+  hanna: [['Koppig', 'Zorgzaam', 'Altijd te laat'], 'Marijke', 9], ilse: [['Nieuwsgierig', 'Ongeduldig'], 'Fenna', 7], bram: [['Trouw', 'Onhandig', 'Zingt vals'], 'Tijs', 6], douwe: [['Handig', 'Zwijgzaam', 'Koppig'], 'Joris', 10],
+  vera: [['Slim', 'Wantrouwig'], 'Noor', 4], reiziger: [['Beleefd', 'Altijd alleen'], 'Koen', 2], knipper: [[], null, 0],
+};
+$('.dossiers').innerHTML = Object.entries(cast).map(([id, c]) => { const [traits, actor, n] = more[id]; return `<a class="card dcard" href="personage.html"><div class="whois">${face(id)}<div><h2>${c.name}</h2><p class="muted">${c.lead ? 'Hoofdrol' : 'Bijrol'}</p></div></div><p>${c.short}</p>${traits.length ? `<p class="traits">${traits.map((t) => `<span class="pill">${t}</span>`).join('')}</p>` : ''}<p class="foot"><span>${actor ?? 'Nog geen speler'}</span><span>${n ? `${n} delen` : 'Nog leeg'}</span></p></a>`; }).join('');
+</script></body></html>

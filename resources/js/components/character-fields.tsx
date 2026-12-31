@@ -9,7 +9,7 @@ export default function CharacterFields({
     character,
     errors,
 }: {
-    character?: Character;
+    character?: Pick<Character, 'name' | 'aliases' | 'kind'>;
     errors: Record<string, string>;
 }) {
     return (

@@ -27,6 +27,7 @@ De naam staat op één plek (`config/app.php`, `APP_NAME`). Schrijf hem nergens 
 | `docs/aanmelden-en-rolverdeling-specificatie.md` | Aanmelden met een groepslink, meer functies per persoon en de rolverdeling. Met datamodel en zes bouwstappen. De handleiding staat in de wiki. |
 | `docs/vaste-taken-specificatie.md` | Groepen en periodes voor taken, taken overnemen of plakken, en de opruimlijst per avond. Met datamodel en zes bouwstappen. De handleiding staat in de wiki. |
 | `docs/inventaris-specificatie.md` | De inventaris: spullen, plekken met contactpersoon, kiezen vanuit een afdeling, ophalen en terugbrengen. Met datamodel en zes bouwstappen. De handleiding staat in de wiki. |
+| `docs/personagedossier-specificatie.md` | Het personagedossier: delen, wie wat ziet, beelden, relaties en aantekeningen van de speler. Met datamodel en zes bouwstappen. De handleiding staat in de wiki. |
 | `docs/talen-specificatie.md` | De talen van de interface en van het script, een taal toevoegen en de woordenlijst met theatertermen. |
 | `docs/design/README.md` | Welke ontwerpen er zijn en hoe je ze leest. |
 | `docs/design/tokens.css` | Kleuren, contouren, radii en lettertypes voor licht en donker. |
@@ -111,6 +112,9 @@ Bij tegenspraak gaat de specificatie voor het datamodel, en het datamodel voor h
 51. **In gebruik wordt berekend.** Het volgt uit wat producties hebben gekozen en nog niet hebben teruggebracht, uit wat is uitgeleend en uit hoeveel stuks er kapot zijn, in `InventoryAvailability`. Er is geen veld 'vrij'.
 52. **Wie je moet bellen is niet voor iedereen.** Adres, eigenaar, contactpersoon en wie iets leent gaan alleen naar wie iets mag ophalen.
 53. **Een label vertelt een vreemde alleen van wie het is.** Naam, telefoonnummer en e-mailadres van de groep, zoals bij Beheer ingevuld. Niet wat het is, waar het hoort of wie het heeft.
+54. **Een verborgen deel bestaat niet voor wie het niet mag zien.** Geen kopje, geen aantal, geen gat, ook niet via een print of een directe URL. Alleen `CharacterDossier` leest een dossier.
+55. **Delen is een keuze van een mens.** Alles in een dossier begint verborgen, en een geheim is niet te delen.
+56. **De aantekening is van de speler.** Alleen de speler en de regie lezen hem, en dat staat erbij.
 
 ## Taal en namen
 
@@ -233,6 +237,18 @@ Code, tabellen, kolommen en commits zijn Engels. Interfacetekst en documentatie 
 | helper | helper |
 | koppelen, afstandsbediening | pairing, remote |
 | uitlichten | focus |
+| dossier | `CharacterDossier` |
+| deel (van een dossier) | `CharacterPart`, `DossierPart` |
+| in het kort, karakter, achtergrond, levensloop | `intro`, `traits`, `background`, `life` |
+| wat drijft, ontwikkeling, stem en houding | `drive`, `arc`, `voice` |
+| uiterlijk, gewoontes, geloof en overtuiging, goed om te weten | `appearance`, `habits`, `beliefs`, `facts` |
+| geheim, eigen kopje | `secret`, `custom` |
+| gedeeld (deel, relatie, beeld) | `is_shared` |
+| relatie | `CharacterRelation`, `RelationKind` |
+| familie, liefde, vriendschap, werk, ruzie, anders | `family`, `love`, `friendship`, `work`, `conflict`, `other` |
+| samen op toneel | `StagePairs` |
+| beeld, portret | `CharacterImage`, `is_portrait` |
+| aantekening | `CharacterNote` |
 | taal (van een persoon, van het script) | `Language`, `users.language`, `productions.language` |
 
 ## Commando's

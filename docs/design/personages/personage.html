@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schets: dossier van een personage</title>
+<link rel="stylesheet" href="../fase-5/schets.css"><link rel="stylesheet" href="../aanmelden-rolverdeling/mensen.css"><link rel="stylesheet" href="dossier.css"><script src="../fase-5/schets.js"></script><script src="../aanmelden-rolverdeling/mensen.js"></script><script src="dossier.js"></script></head><body>
+<main>
+<nav class="tabs" aria-label="Personages"></nav>
+<header><a class="back" href="dossiers.html">Alle dossiers</a><div class="acts"><button class="btn" id="as">Bekijk als speler</button><button class="btn">Afdrukken</button></div></header>
+<div class="hero"><span class="face lead" aria-hidden="true">D</span><div><h1>Douwe</h1><p>Broer van Hanna. Komt na elf jaar terug en zegt niet waarom.</p>
+<dl class="facts"><div><dt>Leeftijd</dt><dd>46</dd></div><div><dt>Beroep</dt><dd>Monteur</dd></div><div><dt>Geboren</dt><dd>Aan boord</dd></div><div><dt>Woont</dt><dd>Aan de overkant</dd></div></dl></div></div>
+<div class="dossier"><div class="col" id="left"></div><div class="col" id="right"></div></div>
+</main>
+<script>
+page('Personages', tabs, 'Dossiers');
+let player = false;
+const part = (title, body, hid) => (hid && player ? '' : `<section class="card part ${hid ? 'hid' : ''}"><h2>${title}<span style="display:flex;gap:8px;align-items:center">${hid ? lock : ''}${player ? '' : `<button aria-label="${title} bewerken">${icon('pen')}</button>`}</span></h2>${body}</section>`);
+const auto = (title, body) => `<section class="card part"><h2>${title}</h2>${body}</section>`;
+const pic = (sky, sea, d) => `<svg viewBox="0 0 120 90" role="img" aria-label="Sfeerbeeld"><rect width="120" height="90" style="fill:var(${sky})"/><rect y="58" width="120" height="32" style="fill:var(${sea})"/>${d}</svg>`;
+const story = 'Douwe groeide op aan boord, samen met Hanna. Hun vader leerde hem de motor kennen voordat hij kon lezen. Na de begrafenis vertrok hij zonder afscheid. Hij werkte in drie havens en stuurde elk jaar een kaart zonder afzender.';
+const life = [['Kind', 'Slaapt in de stuurhut, naast de motor'], ['Zestien', 'Vaart het veer voor het eerst alleen'], ['Vijfendertig', 'Vader overlijdt. Ruzie met Hanna over het veer'], ['Dezelfde week', 'Vertrekt met de nachtboot'], ['Een jaar terug', 'Neemt werk aan bij de brug', 1], ['Nu', 'Stapt op bij de eerste overtocht', 0, 1]];
+const fresh = ['Gewoontes', 'Uiterlijk', 'Geloof en overtuiging', 'Eigen kopje'];
+let edit = null;
+const editor = () => `<section class="card part"><h2>Achtergrond</h2><textarea class="in" aria-label="Achtergrond">${story}</textarea><div class="editrow"><div class="seg" role="group" aria-label="Wie ziet dit"><button aria-pressed="true">Iedereen</button><button aria-pressed="false">Schrijvers en regie</button></div><div class="acts"><button class="btn" data-stop>Annuleren</button><button class="btn main" data-stop>Opslaan</button></div></div></section>`;
+function draw() {
+  $('#left').innerHTML = [
+    part('Karakter', `<p class="traits">${['Handig', 'Zwijgzaam', 'Koppig', 'Grapt als het spannend wordt', 'Slaapt slecht'].map((t) => `<span class="pill">${t}</span>`).join('')}</p><p>Helpt iedereen, maar vraagt zelf nooit om hulp. Wordt boos als iemand zijn gereedschap leent.</p>`),
+    edit === 'Achtergrond' && !player ? editor() : part('Achtergrond', `<p>${story}</p>`),
+    part('Levensloop', `<ul class="life">${life.filter((l) => !(l[2] && player)).map(([when, what, secret, now]) => `<li class="${now ? 'now' : ''}"><b>${when}</b><span class="${secret ? 'secret' : ''}">${secret ? icon('lock') + ' ' : ''}${what}</span></li>`).join('')}</ul>`),
+    part('Wat drijft Douwe', '<dl class="drive"><div><dt>Wil</dt><dd>Dat Hanna hem weer aankijkt</dd></div><div><dt>Houdt tegen</dt><dd>Zijn trots</dd></div><div><dt>Bang voor</dt><dd>Dat het veer zonder hem beter vaart</dd></div></dl>'),
+    part('Geheim', '<p>Hij werkt aan de brug die het veer overbodig maakt. Vera is de enige die het weet.</p>', true),
+    part('Ontwikkeling', `<div class="arc"><div><small>Begin</small>Ontwijkt elke vraag met een grap</div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg><div><small>Einde</small>Durft te blijven</div></div>`),
+    part('Stem en houding', '<p class="quote">Komt goed.</p><p>Praat zacht en maakt zinnen niet af. Veegt steeds zijn handen schoon, ook als ze schoon zijn.</p>'),
+    part('Goed om te weten', '<p>Een veerman vaart op het getij, dus zijn dag begint steeds op een ander uur. Douwe draagt geen horloge.</p>'),
+    player ? '' : `<section class="addpart"><h2>Deel toevoegen</h2><div class="chips">${fresh.map((f) => `<button class="chip">${f}</button>`).join('')}</div></section>`,
+  ].join('');
+  $('#right').innerHTML = [
+    part('Beelden', `<div class="pics">${pic('--color-soft', '--color-slate', '<path d="M30 58h60l-8 12H40z" style="fill:var(--mark-sound)"/><path d="M50 58V38h22v20z" style="fill:var(--color-paper)"/>')}${pic('--color-tint', '--color-green', '<path d="M0 50h120M20 50V22M100 50V22M20 22q40 40 80 0" style="fill:none;stroke:var(--color-ink);stroke-width:3"/>')}${pic('--mark-question-bg', '--mark-direction', '<circle cx="60" cy="50" r="15" style="fill:var(--mark-light)"/>')}</div>`),
+    auto('In het stuk', `<div class="track">${scenes.map(([t, w], i) => `<span class="${w.includes('douwe') ? 'in-it' : ''}" title="${t}">${i + 1}</span>`).join('')}</div><ul class="rows"><li><span>Tekst</span><span>84 regels, 11 min</span></li><li><span>Vaakst samen met</span><span>Hanna en Bram</span></li></ul>`),
+    auto('Hoort erbij', '<ul class="rows"><li><span>Speler</span><span>Joris</span></li><li><span>Look</span><span>Overall, pet</span></li><li><span>Rekwisieten</span><span>Gereedschapskist, kaart</span></li>' + (player ? '' : '<li><span>Ideeën</span><span>2 kaartjes</span></li>') + '</ul>'),
+    part('Relaties', `<div class="web mini"></div><ul class="rows"><li><span>Hanna</span><span class="muted">Elf jaar geen contact</span></li>${player ? '' : '<li><span>Vera</span><span class="muted">Bouwen samen de brug</span></li>'}</ul><a class="btn" href="relaties.html">Alle relaties</a>`),
+    `<section class="card part"><h2>Aantekeningen van Joris</h2><p>Ik denk dat hij de kaarten schreef omdat hij niet durfde te bellen.</p><p class="muted small">Zichtbaar voor Joris en de regie</p></section>`,
+  ].join('');
+  web($('.mini'), { view: 'ties', player, quiet: 1, only: player ? ['douwe', 'hanna'] : ['douwe', 'hanna', 'vera'], pick: 'douwe', place: { douwe: [50, 72], hanna: [player ? 50 : 20, 20], vera: [80, 20] } });
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b?.getAttribute('aria-label') === 'Achtergrond bewerken') { edit = 'Achtergrond'; draw(); $('textarea').focus(); } if (b && 'stop' in b.dataset) { edit = null; draw(); } });
+$('#as').onclick = (e) => { player = !player; e.target.textContent = player ? 'Terug naar schrijver' : 'Bekijk als speler'; draw(); };
+onresize = draw; draw();
+</script></body></html>

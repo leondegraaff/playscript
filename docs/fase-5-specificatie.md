@@ -23,7 +23,7 @@ Alleen schrijvers, regie en beheerder zien deze schermen.
 | Scèneplan met per scène een kern, plek, personages en verwachte duur | Ja |
 | Overzicht van personages per scène | Ja |
 | Het scèneplan printen | Ja |
-| Personages uitdiepen: achtergrond, wil, onderlinge verhoudingen | Nee, volgende stap |
+| Personages uitdiepen: achtergrond, wil, onderlinge verhoudingen | Nee, zie `docs/personagedossier-specificatie.md` |
 | Uitgangspunten: thema, publiek, gewenste duur, aantal spelers | Nee, volgende stap |
 | Sfeerbeelden per scène voor decor, kleding en licht | Nee, later |
 | Stemmen op ideeën | Nee |
@@ -65,6 +65,8 @@ In het menu van een kaartje staat 'Maak hiervan'.
 | Rekwisiet | Het venster voor een nieuw rekwisiet opent. De tekst staat klaar als notitie en de foto gaat mee. |
 
 Het kaartje blijft op het bord en toont waar het gebruikt is: 'Scène: Hoogwater'. Een klik opent dat. Eén kaartje kan vaker gebruikt worden. Met 'Hang aan een scène' komt het bij een scène die er al is, en dat is weer los te maken. Wordt de scène later verwijderd, dan verdwijnt alleen de verwijzing.
+
+Een kaartje hangt ook aan een scène of een personage dat er al is. Bij een personage staat het idee dan in het dossier, alleen voor wie schrijft.
 
 Een rekwisiet is daarna zichtbaar voor de afdeling rekwisieten, net als elk ander rekwisiet. Een personage blijft verborgen zolang het alleen in het plan voorkomt, zie 'Wat spelers zien'.
 

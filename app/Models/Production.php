@@ -184,6 +184,16 @@ class Production extends Model
     }
 
     /**
+     * For a page, ask App\Support\CharacterDossier.
+     *
+     * @return HasMany<CharacterRelation, $this>
+     */
+    public function characterRelations(): HasMany
+    {
+        return $this->hasMany(CharacterRelation::class)->orderBy('id');
+    }
+
+    /**
      * The characters that a member may know of. One that is only in planned
      * scenes gives the plan away, so just the writers see it.
      *

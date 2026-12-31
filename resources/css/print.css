@@ -1061,3 +1061,63 @@ dd {
         break-after: auto;
     }
 }
+
+/* The dossier of a character. */
+.dossier > section {
+    margin-top: 16px;
+}
+
+.dossier h2 {
+    margin-bottom: 4px;
+    break-after: avoid;
+    font-size: 17px;
+}
+
+.dossier p {
+    font-size: 15px;
+    line-height: 1.45;
+    white-space: pre-line;
+}
+
+.dossier .quote {
+    font-weight: 600;
+    font-style: italic;
+}
+
+.dossier table {
+    margin-top: 6px;
+    font-size: 15px;
+}
+
+.dossier table th {
+    width: 28%;
+    vertical-align: top;
+}
+
+.dossier table td {
+    white-space: pre-line;
+}
+
+.dossier .images {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.dossier figure {
+    margin: 0;
+    break-inside: avoid;
+}
+
+.dossier img {
+    width: 100%;
+    height: 58mm;
+    object-fit: contain;
+}
+
+.dossier figcaption {
+    margin-top: 4px;
+    color: var(--print-muted);
+    font-size: 13px;
+}

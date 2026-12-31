@@ -81,4 +81,7 @@ return [
     'label_too_many' => 'Imprime :count étiquettes au maximum à la fois.',
     'inventory_place_full' => 'Il y a encore des objets dans :name.',
     'task_department' => 'Choisis un pôle dont tu fais partie.',
+    'part_changed' => 'Quelqu\'un d\'autre a modifié cette rubrique entre-temps. Compare les textes et enregistre à nouveau.',
+    'part_gone' => 'Quelqu\'un d\'autre a retiré cette rubrique entre-temps. Enregistre à nouveau pour garder ton texte.',
+    'character_images_full' => 'Un personnage a :count images au maximum.',
 ];

@@ -1,4 +1,5 @@
 import CharacterFields from '@/components/character-fields';
+import type { HangKind } from '@/components/idea-card';
 import Field from '@/components/field';
 import FormDialog from '@/components/form-dialog';
 import PlanFields from '@/components/plan-fields';
@@ -9,7 +10,7 @@ import { store as storeCharacter } from '@/routes/productions/characters';
 import { store as storeUse } from '@/routes/productions/idea-uses';
 import { store as storeScene } from '@/routes/productions/plan';
 import { store as storeProp } from '@/routes/productions/props';
-import type { Idea, IdeaScene, IdeaThing } from '@/types';
+import type { Idea, IdeaThing } from '@/types';
 
 const NOTE_LENGTH = 2000;
 
@@ -122,34 +123,38 @@ function PropFields({
     );
 }
 
-/** Hangs an idea on a scene that is there already. */
+/** Hangs an idea on a scene or a character that is there already. */
 export function HangDialog({
     production,
     idea,
-    scenes,
+    kind,
+    things,
     onClose,
 }: {
     production: string;
     idea: Idea;
-    scenes: IdeaScene[];
+    kind: HangKind;
+    things: { id: number; name: string }[];
     onClose: () => void;
 }) {
+    const field = kind === 'hang_scene' ? 'scene' : 'character';
+
     return (
         <FormDialog
             open
             onOpenChange={onClose}
-            title={t('ideas.hang')}
+            title={t(`ideas.${kind}`)}
             form={storeUse.form({ production, idea: idea.id })}
             fields={(errors) => (
                 <Field
-                    name="scene"
-                    label={t('ideas.scene')}
-                    error={errors.scene}
+                    name={field}
+                    label={t(`ideas.${field}`)}
+                    error={errors[field]}
                 >
-                    <Select id="scene" name="scene" required>
-                        {scenes.map(({ id, number, title }) => (
+                    <Select id={field} name={field} required>
+                        {things.map(({ id, name }) => (
                             <option key={id} value={id}>
-                                {[number, title].filter(Boolean).join(' ')}
+                                {name}
                             </option>
                         ))}
                     </Select>

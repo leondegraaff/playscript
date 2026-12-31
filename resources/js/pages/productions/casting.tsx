@@ -150,7 +150,7 @@ export default function Casting({
                     </div>
                 )}
             </PageHeader>
-            <CharactersTabs production={slug} />
+            <CharactersTabs />
 
             {!round && (
                 <p className="flex flex-wrap items-center gap-x-4 gap-y-2">

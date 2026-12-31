@@ -10,6 +10,7 @@ use App\Models\Block;
 use App\Models\Casting;
 use App\Models\Character;
 use App\Models\Production;
+use App\Support\CharacterDossier;
 use App\Support\IdeaUses;
 use App\Support\LookFiles;
 use App\Support\TtsGenerator;
@@ -25,7 +26,35 @@ class CharacterController extends Controller
 {
     public function index(Request $request, Production $production): Response
     {
-        return Inertia::render('productions/characters', [
+        $member = $production->memberFor($request->user()) ?? abort(404);
+
+        return Inertia::render('productions/characters', ['characters' => (new CharacterDossier($production, $member))->cards()]);
+    }
+
+    public function show(Request $request, Production $production, Character $character): Response
+    {
+        $member = $production->memberFor($request->user()) ?? abort(404);
+        $isPreview = $request->query('as') === 'player' && $member->canEditScript();
+        $dossier = new CharacterDossier($production, $member, $isPreview);
+
+        $page = $dossier->page($character);
+        $isOnlyPlanned = $production->charactersFor(null)->whereKey($character->id)->doesntExist();
+
+        return Inertia::render('productions/character', [
+            ...$page,
+            'is_preview' => $isPreview,
+            // Not for one that a player cannot open.
+            'can_preview' => $member->canEditScript() && ! $isOnlyPlanned,
+            'is_only_planned' => $isOnlyPlanned,
+        ]);
+    }
+
+    /**
+     * Who plays whom, and how they sound.
+     */
+    public function cast(Request $request, Production $production): Response
+    {
+        return Inertia::render('productions/cast', [
             'characters' => $production->charactersFor($production->memberFor($request->user()))
                 ->with(['aliases', 'castings'])
                 ->get()
@@ -80,7 +109,8 @@ class CharacterController extends Controller
 
         LookFiles::during($production, fn () => $character->delete());
 
-        return back();
+        // Its own page is gone.
+        return to_route('productions.characters.index', $production);
     }
 
     private function save(CharacterRequest $request, Production $production, Character $character, SaveCharacter $save): RedirectResponse
